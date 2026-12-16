@@ -126,14 +126,8 @@
   background-color: #0072bb;
 }
 
-@font-face {
-  font-family: "Averta";
-  src: url("/fonts/AvertaStandard.ttf") format("truetype");
-  font-style: normal;
-}
-
 .fonttAverta {
-  font-family: "Averta";
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 .GoogleButton {

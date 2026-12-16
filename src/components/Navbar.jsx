@@ -60,6 +60,26 @@ export default function Navbar() {
             );
           })}
 
+          <a
+            href="https://dhanakiist.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Visit Official Dhanak Website (dhanakiist.org)"
+            className="h-full inline-flex items-center gap-1 text-sm font-semibold text-[#1565c0] hover:text-[#0b2545] whitespace-nowrap transition-colors"
+          >
+            <span>Dhanak 2027</span>
+            <svg
+              className="w-3.5 h-3.5 opacity-80"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 11L11 5M6.5 5H11v4.5" />
+            </svg>
+          </a>
+
           {isLoggedIn && (
             <>
               <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
@@ -170,6 +190,16 @@ export default function Navbar() {
                 </Link>
               );
             })}
+
+            <a
+              href="https://dhanakiist.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between px-4 py-2.5 rounded-lg text-base font-semibold text-[#1565c0] hover:bg-sky-50 transition"
+            >
+              <span>Dhanak 2027 Official Website</span>
+              <span aria-hidden="true">↗</span>
+            </a>
 
             {isLoggedIn && (
               <div className="pt-2 mt-2 border-t border-slate-100 space-y-1.5">

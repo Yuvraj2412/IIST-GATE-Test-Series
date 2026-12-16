@@ -160,7 +160,7 @@ export default function RegisteredTests() {
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="cosmicHeader px-6 sm:px-8 py-5 text-white flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                   IGTS · GATE 2027 Schedule
                 </p>
                 <h1 className="text-xl sm:text-2xl font-bold mt-0.5">Your Mock Tests</h1>

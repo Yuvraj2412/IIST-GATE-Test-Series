@@ -20,6 +20,15 @@ const NavbarLite = () => {
           <Link href="/contact-us" className="hidden sm:inline hover:text-slate-900 transition">
             Support
           </Link>
+          <a
+            href="https://dhanakiist.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#1565c0] hover:text-[#0b2545] transition"
+          >
+            <span>Dhanak 2027</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </nav>
       </div>
     </header>

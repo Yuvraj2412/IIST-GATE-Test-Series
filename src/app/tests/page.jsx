@@ -86,7 +86,7 @@ export default function Tests() {
                 >
                   <div>
                     <div className="bg-slate-50 border-b border-slate-200/80 px-6 py-3.5 flex items-center justify-between">
-                      <span className="text-xs font-mono font-semibold text-slate-600 uppercase tracking-wider">
+                      <span className="text-xs font-semibold text-slate-600 uppercase tracking-[0.12em]">
                         {test.code} · GATE 2027
                       </span>
                       <span className="text-xs font-semibold text-emerald-700">
@@ -166,7 +166,7 @@ export default function Tests() {
                   and Mechanical (ME).
                 </p>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#0f4c81] bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-md self-start">
+              <span className="text-xs font-semibold text-[#0f4c81] bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-md self-start tabular-nums">
                 5:30 PM – 11:30 PM IST Window
               </span>
             </div>

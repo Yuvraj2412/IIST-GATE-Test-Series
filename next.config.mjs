@@ -1,8 +1,27 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: {
-        domains: ['ik.imagekit.io'], // Add 'ik.imagekit.io' to allowed domains
-    },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "ik.imagekit.io",
+      },
+    ],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/dhanak",
+        destination: "https://dhanakiist.org",
+        permanent: false,
+      },
+      {
+        source: "/dhanak-2027",
+        destination: "https://dhanakiist.org",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

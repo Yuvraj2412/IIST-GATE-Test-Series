@@ -2,35 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: "Averta";
-  src: url("/fonts/AvertaStandard.ttf") format("truetype");
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "cabinSketch";
-  src: url("/fonts/Cabin_Sketch/CabinSketch-Bold.ttf") format("truetype");
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LondrinaSketch";
-  src: url("/fonts/Londrina_Sketch/LondrinaSketch-Regular.ttf")
-    format("truetype");
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "MontserratBold";
-  src: url("/fonts/Montserrat-Medium.ttf") format("truetype");
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -40,11 +11,40 @@
   --brand-cosmic: #0b1526;
 }
 
+html {
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: "Averta", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .topSection {
@@ -61,14 +61,16 @@ body {
 }
 
 .heroText {
-  font-family: "MontserratBold", "Averta", sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   font-optical-sizing: auto;
+  letter-spacing: -0.025em;
   font-style: normal;
 }
 
 .gateTextFont {
-  font-family: "LondrinaSketch", "MontserratBold", sans-serif;
-  font-weight: 900;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   font-style: normal;
 }
 

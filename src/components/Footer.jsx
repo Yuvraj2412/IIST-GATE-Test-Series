@@ -94,6 +94,17 @@ const Footer = () => {
             <ul className="space-y-2 text-xs sm:text-sm whitespace-nowrap">
               <li>
                 <a
+                  href="https://dhanakiist.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-300 font-semibold hover:text-white transition inline-flex items-center gap-1"
+                >
+                  <span>Dhanak Website</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://www.instagram.com/dhanak.iist/"
                   target="_blank"
                   rel="noreferrer"
@@ -136,24 +147,35 @@ const Footer = () => {
           </div>
 
           {/* Dhanak 2027 Phoenix Signature */}
-          <div className="md:col-span-6 lg:col-span-3 flex items-center md:justify-end gap-3.5 pt-2 lg:pt-1">
-            <div className={`${caveat.className} text-right leading-tight -rotate-2`}>
-              <p className="text-[28px] font-bold text-white tracking-wide whitespace-nowrap">
-                Dhanak 2027
-              </p>
-              <p className="text-[22px] text-amber-400 font-semibold -mt-1 whitespace-nowrap">
-                Ember from Ashes
-              </p>
-            </div>
-            <div className="relative w-16 h-16 rounded-full overflow-hidden bg-black border border-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.32)] flex-shrink-0">
-              <Image
-                src="/images/dhanak-logo.png"
-                alt="Dhanak 2027 Phoenix"
-                fill
-                sizes="64px"
-                className="object-cover"
-              />
-            </div>
+          <div className="md:col-span-6 lg:col-span-3 flex items-center md:justify-end pt-2 lg:pt-1">
+            <a
+              href="https://dhanakiist.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Visit Official Dhanak Website (dhanakiist.org)"
+              className="group flex items-center gap-3.5 focus:outline-none"
+            >
+              <div className={`${caveat.className} text-right leading-tight -rotate-2`}>
+                <p className="text-[28px] font-bold text-white group-hover:text-sky-200 transition tracking-wide whitespace-nowrap">
+                  Dhanak 2027
+                </p>
+                <p className="text-[22px] text-amber-400 font-semibold -mt-1 whitespace-nowrap">
+                  Ember from Ashes
+                </p>
+                <p className="font-sans text-[10px] font-semibold uppercase tracking-wider text-sky-300/85 group-hover:text-sky-200 mt-0.5 whitespace-nowrap">
+                  dhanakiist.org ↗
+                </p>
+              </div>
+              <div className="relative w-16 h-16 rounded-full overflow-hidden bg-black border border-amber-400/60 group-hover:border-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.32)] group-hover:shadow-[0_0_30px_rgba(245,158,11,0.5)] transition flex-shrink-0">
+                <Image
+                  src="/images/dhanak-logo.png"
+                  alt="Dhanak 2027 Phoenix"
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                />
+              </div>
+            </a>
           </div>
         </div>
       </div>

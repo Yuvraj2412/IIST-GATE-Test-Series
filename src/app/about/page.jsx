@@ -62,7 +62,7 @@ export default function About() {
                 </div>
               </div>
               <div className="pt-2 border-t border-white/10">
-                <p className="text-xs font-mono uppercase tracking-wider text-amber-300">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-300">
                   Official Identity · 2027
                 </p>
                 <h2 className="text-lg font-bold text-white mt-1">
@@ -116,6 +116,15 @@ export default function About() {
                 >
                   Browse GATE 2027 Mocks
                 </Link>
+                <a
+                  href="https://dhanakiist.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#0f4c81] bg-sky-50 hover:bg-sky-100 border border-sky-200 transition"
+                >
+                  <span>Visit Dhanak Website (dhanakiist.org)</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
                 <Link
                   href="/contact-us"
                   className="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition"
@@ -138,6 +147,24 @@ export default function About() {
               </h2>
             </div>
             <div className="flex justify-center items-center gap-4">
+              <a
+                href="https://dhanakiist.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Official Dhanak Website"
+                title="dhanakiist.org"
+                className={style.button}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                  <circle cx="12" cy="12" r="9" />
+                  <path strokeLinecap="round" d="M3.6 9h16.8M3.6 15h16.8" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"
+                  />
+                </svg>
+              </a>
               <a
                 href="https://www.instagram.com/dhanak.iist/"
                 target="_blank"

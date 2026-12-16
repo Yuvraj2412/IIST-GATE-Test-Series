@@ -166,7 +166,7 @@ export default function Dashboard() {
           <aside className="lg:col-span-3 space-y-4">
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="cosmicHeader px-5 py-4 text-white">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                   IGTS · Dhanak 2027
                 </p>
                 <h2 className="text-lg font-bold mt-0.5">Candidate Portal</h2>

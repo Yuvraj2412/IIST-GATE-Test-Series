@@ -4,14 +4,8 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@font-face {
-  font-family: "Averta";
-  src: url("/fonts/AvertaStandard.ttf") format("truetype");
-  font-style: normal;
-}
-
 .fonttAverta {
-  font-family: "Averta", sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-weight: 700;
 }
 
