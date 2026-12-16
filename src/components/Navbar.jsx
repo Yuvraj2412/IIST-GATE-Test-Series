@@ -34,11 +34,11 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200">
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-6">
         <BrandLogo variant="light" size="md" href="/" />
 
-        {/* Flat, Direct Top-Level Links (Zero Hidden Dropdowns) */}
+        {/* Flat Top-Level Links */}
         <nav className="hidden lg:flex items-center gap-7 xl:gap-8 h-full">
           {PUBLIC_LINKS.map((link) => {
             const active = isActive(link.href);
@@ -46,15 +46,15 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative h-full inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`relative h-full inline-flex items-center text-sm whitespace-nowrap transition-colors ${
                   active
-                    ? "text-[#0f4c81] font-semibold"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "text-[#0b2545] font-bold"
+                    : "text-slate-600 font-medium hover:text-slate-900"
                 }`}
               >
                 {link.label}
                 {active && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0f4c81]" />
+                  <span className="absolute bottom-3 left-0 right-0 h-[2.5px] rounded-full bg-[#1565c0]" />
                 )}
               </Link>
             );
@@ -65,28 +65,28 @@ export default function Navbar() {
               <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
               <Link
                 href="/registered-tests"
-                className={`relative h-full inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`relative h-full inline-flex items-center text-sm whitespace-nowrap transition-colors ${
                   isActive("/registered-tests")
-                    ? "text-[#0f4c81] font-semibold"
-                    : "text-slate-700 hover:text-[#0f4c81]"
+                    ? "text-[#0b2545] font-bold"
+                    : "text-slate-700 font-medium hover:text-[#1565c0]"
                 }`}
               >
                 My Tests
                 {isActive("/registered-tests") && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0f4c81]" />
+                  <span className="absolute bottom-3 left-0 right-0 h-[2.5px] rounded-full bg-[#1565c0]" />
                 )}
               </Link>
               <Link
                 href="/dashboard/results"
-                className={`relative h-full inline-flex items-center text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`relative h-full inline-flex items-center text-sm whitespace-nowrap transition-colors ${
                   pathname?.startsWith("/dashboard/results")
-                    ? "text-[#0f4c81] font-semibold"
-                    : "text-slate-700 hover:text-[#0f4c81]"
+                    ? "text-[#0b2545] font-bold"
+                    : "text-slate-700 font-medium hover:text-[#1565c0]"
                 }`}
               >
                 Results
                 {pathname?.startsWith("/dashboard/results") && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0f4c81]" />
+                  <span className="absolute bottom-3 left-0 right-0 h-[2.5px] rounded-full bg-[#1565c0]" />
                 )}
               </Link>
             </>
@@ -103,28 +103,28 @@ export default function Navbar() {
                   await signOut();
                   window.location.href = "/";
                 }}
-                className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+                className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
               >
                 Logout
               </button>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] transition whitespace-nowrap"
+                className="inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#12519e] to-[#1976d2] hover:from-[#0e3f7d] hover:to-[#1565c0] shadow-sm transition whitespace-nowrap"
               >
                 Dashboard
               </Link>
             </div>
           ) : (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <Link
                 href="/sign-in"
-                className="hidden sm:inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition whitespace-nowrap"
+                className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-950 transition whitespace-nowrap"
               >
                 Sign In
               </Link>
               <Link
                 href="/sign-up"
-                className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] transition whitespace-nowrap"
+                className="inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#12519e] to-[#1976d2] hover:from-[#0e3f7d] hover:to-[#1565c0] shadow-sm transition whitespace-nowrap"
               >
                 Register
               </Link>
@@ -150,7 +150,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Spacious Flat Mobile Menu */}
+      {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-200 bg-white">
           <div className="px-4 py-4 space-y-1.5">
@@ -162,7 +162,7 @@ export default function Navbar() {
                   href={link.href}
                   className={`block px-4 py-2.5 rounded-lg text-base font-medium transition ${
                     active
-                      ? "bg-slate-100 text-[#0f4c81] font-semibold"
+                      ? "bg-sky-50 text-[#12519e] font-semibold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >

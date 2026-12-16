@@ -1,89 +1,103 @@
 import Link from "next/link";
+import Image from "next/image";
 import React from "react";
+import { Caveat } from "next/font/google";
 import BrandLogo from "./BrandLogo";
 import tests from "@/data/tests";
 
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+});
+
 const Footer = () => {
   return (
-    <footer className="bg-[#0b1526] text-slate-300 border-t border-slate-800">
-      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-slate-800/80">
-          <div className="md:col-span-4 space-y-4">
+    <footer className="relative bg-gradient-to-b from-[#07132c] via-[#050e21] to-[#040917] text-slate-300 border-t border-slate-800/90 overflow-hidden">
+      <div className="relative z-10 max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 pt-11 pb-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Brand Column */}
+          <div className="md:col-span-4 lg:col-span-3 space-y-3.5">
             <BrandLogo variant="dark" size="md" href="/" />
-            <p className="text-sm leading-relaxed text-slate-400 max-w-sm">
-              Official GATE 2027 Mock Test Series organised under{" "}
-              <span className="text-slate-200 font-medium">Dhanak 2027</span> by students of the
-              Indian Institute of Space Science and Technology (IIST), Valiamala, Thiruvananthapuram.
+            <p className="text-xs leading-relaxed text-slate-400 max-w-xs">
+              Official GATE 2027 Mock Test Series organised under Dhanak 2027 at the Indian
+              Institute of Space Science and Technology (IIST).
             </p>
-            <p className="text-xs text-slate-500">
-              An Institution under Department of Space, Government of India.
+            <p className="text-xs text-slate-400 pt-1">
+              © 2027 IGTS. All rights reserved.
             </p>
           </div>
 
-          <div className="md:col-span-3 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-              GATE 2027 Streams
+          {/* GATE 2027 Test Series */}
+          <div className="md:col-span-4 lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-6 space-y-2.5">
+            <h3 className="text-xs font-bold tracking-wide text-white">
+              GATE 2027 Test Series
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-xs sm:text-sm">
               <li>
-                <Link href="/tests" className="text-slate-400 hover:text-white transition">
+                <Link href="/tests" className="text-slate-300 hover:text-sky-300 transition">
                   All Mock Packages &amp; Schedule
                 </Link>
               </li>
               {tests.map((t) => (
                 <li key={t.id}>
-                  <Link href={`/tests/${t.id}`} className="text-slate-400 hover:text-white transition">
-                    {t.shortName} ({t.code})
+                  <Link
+                    href={`/tests/${t.id}`}
+                    className="text-slate-400 hover:text-sky-300 transition"
+                  >
+                    {t.shortName} | {t.code}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="md:col-span-3 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+          {/* Support & Policies */}
+          <div className="md:col-span-4 lg:col-span-2 lg:border-l lg:border-white/10 lg:pl-6 space-y-2.5">
+            <h3 className="text-xs font-bold tracking-wide text-white">
               Support &amp; Policies
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-xs sm:text-sm">
               <li>
-                <Link href="/about" className="text-slate-400 hover:text-white transition">
+                <Link href="/about" className="text-slate-400 hover:text-sky-300 transition">
                   About Dhanak 2027
                 </Link>
               </li>
               <li>
-                <Link href="/faqs" className="text-slate-400 hover:text-white transition">
+                <Link href="/faqs" className="text-slate-400 hover:text-sky-300 transition">
                   FAQs
                 </Link>
               </li>
               <li>
-                <Link href="/contact-us" className="text-slate-400 hover:text-white transition">
+                <Link href="/contact-us" className="text-slate-400 hover:text-sky-300 transition">
                   Contact Support
                 </Link>
               </li>
               <li>
-                <Link href="/terms-of-use" className="text-slate-400 hover:text-white transition">
-                  Terms of Use &amp; Refunds
+                <Link href="/terms-of-use" className="text-slate-400 hover:text-sky-300 transition">
+                  Terms of Use
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="text-slate-400 hover:text-white transition">
+                <Link href="/privacy-policy" className="text-slate-400 hover:text-sky-300 transition">
                   Privacy Policy
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="md:col-span-2 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-              Dhanak Channels
+          {/* Quick Links */}
+          <div className="md:col-span-6 lg:col-span-1 lg:border-l lg:border-white/10 lg:pl-6 space-y-2.5">
+            <h3 className="text-xs font-bold tracking-wide text-white whitespace-nowrap">
+              Quick Links
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-xs sm:text-sm whitespace-nowrap">
               <li>
                 <a
                   href="https://www.instagram.com/dhanak.iist/"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-slate-400 hover:text-white transition"
+                  className="text-slate-400 hover:text-sky-300 transition"
                 >
                   Instagram
                 </a>
@@ -93,7 +107,7 @@ const Footer = () => {
                   href="https://x.com/dhanakiist"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-slate-400 hover:text-white transition"
+                  className="text-slate-400 hover:text-sky-300 transition"
                 >
                   X / Twitter
                 </a>
@@ -103,7 +117,7 @@ const Footer = () => {
                   href="https://www.youtube.com/@DhanakIIST"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-slate-400 hover:text-white transition"
+                  className="text-slate-400 hover:text-sky-300 transition"
                 >
                   YouTube
                 </a>
@@ -113,27 +127,67 @@ const Footer = () => {
                   href="https://www.linkedin.com/in/dhanak-iist-b2ba83bb/"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-slate-400 hover:text-white transition"
+                  className="text-slate-400 hover:text-sky-300 transition"
                 >
                   LinkedIn
                 </a>
               </li>
             </ul>
           </div>
-        </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p>Copyright © 2027 Dhanak, Indian Institute of Space Science and Technology (IIST)</p>
-          <div className="flex items-center gap-4">
-            <Link href="/terms-of-use" className="hover:text-slate-300">
-              Terms of Use
-            </Link>
-            <Link href="/privacy-policy" className="hover:text-slate-300">
-              Privacy Policy
-            </Link>
+          {/* Dhanak 2027 Phoenix Signature */}
+          <div className="md:col-span-6 lg:col-span-3 flex items-center md:justify-end gap-3.5 pt-2 lg:pt-1">
+            <div className={`${caveat.className} text-right leading-tight -rotate-2`}>
+              <p className="text-[28px] font-bold text-white tracking-wide whitespace-nowrap">
+                Dhanak 2027
+              </p>
+              <p className="text-[22px] text-amber-400 font-semibold -mt-1 whitespace-nowrap">
+                Ember from Ashes
+              </p>
+            </div>
+            <div className="relative w-16 h-16 rounded-full overflow-hidden bg-black border border-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.32)] flex-shrink-0">
+              <Image
+                src="/images/dhanak-logo.png"
+                alt="Dhanak 2027 Phoenix"
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Sweeping Glowing Horizon Wave */}
+      <svg
+        viewBox="0 0 1440 60"
+        fill="none"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 w-full h-11 sm:h-12 pointer-events-none"
+      >
+        <defs>
+          <linearGradient id="igtsFooterWave" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#0284c7" stopOpacity="0.25" />
+            <stop offset="40%" stopColor="#38bdf8" stopOpacity="0.95" />
+            <stop offset="75%" stopColor="#0ea5e9" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.2" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 38 C 360 6, 760 48, 1120 20 C 1270 10, 1370 14, 1440 22"
+          stroke="url(#igtsFooterWave)"
+          strokeWidth="2.4"
+          fill="none"
+        />
+        <path
+          d="M0 44 C 370 14, 770 52, 1140 26 C 1280 18, 1380 20, 1440 28"
+          stroke="#38bdf8"
+          strokeOpacity="0.22"
+          strokeWidth="6"
+          fill="none"
+        />
+      </svg>
     </footer>
   );
 };

@@ -3,31 +3,83 @@ import NavbarHome from "@/components/NavbarHome.jsx";
 import Footer from "@/components/Footer.jsx";
 import Image from "next/image";
 import Link from "next/link";
+import { Caveat } from "next/font/google";
 import { useSelector } from "react-redux";
 import tests from "@/data/tests";
 import style from "@/components/styles/homeCSS.module.css";
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+});
+
+const STREAM_CARD_THEMES = {
+  "gate-mock-for-ece-electrical": {
+    cardBg:
+      "bg-gradient-to-br from-[#ebf3ff] via-[#f4f9ff] to-[#e2eeff] border-[#c8defc] hover:border-[#96c0fa]",
+    iconWrap: "bg-[#dceaff] text-[#1558b0] border-[#bfd7fc]",
+    topics: "Analog | Digital | Signals | Control | Networks",
+    icon: (
+      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <rect x="7" y="7" width="10" height="10" rx="2" />
+        <rect x="10" y="10" width="4" height="4" rx="0.75" />
+        <path strokeLinecap="round" d="M9 3v4M12 3v4M15 3v4M9 17v4M12 17v4M15 17v4M3 9h4M3 12h4M3 15h4M17 9h4M17 12h4M17 15h4" />
+      </svg>
+    ),
+  },
+  "gate-mock-for-aerospace": {
+    cardBg:
+      "bg-gradient-to-br from-[#efeeff] via-[#f6f5ff] to-[#e6e4ff] border-[#d3d0fb] hover:border-[#afaaf7]",
+    iconWrap: "bg-[#e3e0ff] text-[#3949ab] border-[#c8c3fa]",
+    topics: "Flight Mechanics | Propulsion | Aerodynamics & Space Dynamics",
+    icon: (
+      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M21 3L14.5 19.5l-3.2-6.3L5 10 21 3zM11.3 13.2L21 3"
+        />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.2 16.2l-2.7 2.7M5.5 14l-2 2" />
+      </svg>
+    ),
+  },
+  "gate-mock-for-mechanical": {
+    cardBg:
+      "bg-gradient-to-br from-[#e7faf5] via-[#f1fcf9] to-[#dbf5ee] border-[#bdebe0] hover:border-[#8cdbc9]",
+    iconWrap: "bg-[#d3f4eb] text-[#0f766e] border-[#b2e8da]",
+    topics: "Thermodynamics | Fluid Mechanics | SOM | Theory of Machines & Manufacturing",
+    icon: (
+      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <circle cx="12" cy="12" r="3.2" />
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+        />
+      </svg>
+    ),
+  },
+};
 
 export default function Home() {
   const { uid } = useSelector((state) => state.auth);
 
   const steps = [
     {
-      num: "01",
+      num: "1",
       title: "Select Stream & Pack",
-      description:
-        "Choose ECE & Electrical, Aerospace, or Mechanical. Enroll in Pack 1 or Pack 2 (3 mocks each at ₹120) or all 6 mocks (₹200).",
+      description: "Choose your desired subject stream and pack",
     },
     {
-      num: "02",
+      num: "2",
       title: "Attempt Live Exam",
-      description:
-        "Sign in under My Tests between 5:30 PM and 11:30 PM IST on your test date from a laptop or tablet for the 180-minute CBT.",
+      description: "Take the CBT within the scheduled window",
     },
     {
-      num: "03",
-      title: "Analyze Rank & Solutions",
-      description:
-        "Review sectional scores across General Aptitude and Core Engineering, accuracy breakdown, and projected GATE rank range.",
+      num: "3",
+      title: "Analyze Performance",
+      description: "Get detailed insights, rank band, and solutions",
     },
   ];
 
@@ -38,161 +90,220 @@ export default function Home() {
       <NavbarHome />
 
       <main className="flex-1 w-full">
-        {/* Clean Uncluttered Hero */}
-        <section className={`${style.bgHome} text-white`}>
-          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-7 space-y-6">
-                <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-amber-300">
+        {/* Cinematic Aerospace & IIST Campus Hero */}
+        <section className={`${style.bgHome} relative overflow-hidden text-white lg:min-h-[485px] flex items-center`}>
+          <div className="absolute inset-0 pointer-events-none">
+            <Image
+              src="/images/hero-space-bg.jpg"
+              alt="IIST GATE 2027 Aerospace Launch Banner"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[80%_bottom] sm:object-bottom"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#040c1f]/80 via-[#051128]/35 to-transparent lg:via-45%" />
+          </div>
+
+          <div className="relative z-10 w-full max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pt-16 sm:pb-24">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+              <div className="max-w-xl lg:max-w-2xl space-y-5">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-slate-200/95">
                   Indian Institute of Space Science &amp; Technology · Dhanak 2027
                 </p>
 
-                <h1 className="heroText text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-white">
-                  GATE 2027 Mock Test Series
+                <h1 className="heroText text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.08]">
+                  <span className="block text-white">GATE 2027</span>
+                  <span className="block text-[#29b6f6] mt-1">Mock Test Series</span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                <p className="text-sm sm:text-base lg:text-lg text-slate-100/95 leading-relaxed max-w-xl drop-shadow-sm">
                   Crafted by IIST top rankers and researchers to replicate official GATE difficulty,
-                  timing, and performance analytics for Electronics, Aerospace, and Mechanical
-                  Engineering aspirants.
+                  with in-depth analysis and performance tracking.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                   <Link
                     href="/tests"
-                    className="inline-flex items-center justify-center px-7 py-3.5 rounded-lg font-semibold text-sm sm:text-base text-[#0b1526] bg-white hover:bg-slate-100 transition"
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-[#1565c0] to-[#1e88e5] hover:from-[#11519c] hover:to-[#1674c9] shadow-lg shadow-sky-950/50 transition"
                   >
-                    Browse Mock Tests &amp; Schedule
+                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 2.5v11l9-5.5-9-5.5z" />
+                    </svg>
+                    <span>Browse Tests</span>
                   </Link>
                   <Link
                     href={uid ? "/registered-tests" : "/sign-up"}
-                    className="inline-flex items-center justify-center px-7 py-3.5 rounded-lg font-semibold text-sm sm:text-base text-white border border-white/25 hover:bg-white/10 transition"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full font-semibold text-sm sm:text-base text-white border border-white/45 bg-[#07152e]/60 hover:bg-white/15 backdrop-blur-sm transition"
                   >
-                    {uid ? "Open My Tests" : "Create Candidate Account"}
+                    <span>{uid ? "Open My Tests" : "Create Candidate Account"}</span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </div>
-
-                <p className="pt-2 text-sm text-slate-400">
-                  65 Questions · 100 Marks · 180-Min CBT Format · Starts ₹120 per pack
-                </p>
               </div>
 
-              {/* Clean Official Identity Frame (Zero Repetitive Lists Inside Hero) */}
-              <div className="lg:col-span-5 flex justify-center lg:justify-end">
-                <div className="w-full max-w-md bg-[#111e33] border border-white/15 rounded-2xl p-8 text-center space-y-6">
-                  <div className="flex items-center justify-center gap-6">
-                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-white border-2 border-white/25 flex-shrink-0">
-                      <Image
-                        src="/images/iist-logo.png"
-                        alt="IIST Official Seal"
-                        fill
-                        sizes="112px"
-                        className="object-cover"
-                        priority
-                      />
-                    </div>
-                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-black border-2 border-amber-400/50 flex-shrink-0">
-                      <Image
-                        src="/images/dhanak-logo.png"
-                        alt="Dhanak 2027 Phoenix Logo"
-                        fill
-                        sizes="112px"
-                        className="object-cover"
-                        priority
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5 pt-4 border-t border-white/10">
-                    <p className="text-sm font-bold text-white">
-                      IIST Thiruvananthapuram × Dhanak 2027
-                    </p>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      An Institution under Department of Space, Government of India
-                    </p>
-                  </div>
-                </div>
+              {/* Handwritten Callout in Upper-Right Sky */}
+              <div
+                className={`${caveat.className} hidden lg:flex flex-col items-end pr-1 xl:-mr-3 pt-1 select-none -rotate-6 text-right drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]`}
+              >
+                <p className="text-4xl xl:text-[42px] font-bold text-white leading-none whitespace-nowrap">
+                  Aim High.
+                </p>
+                <p className="text-3xl xl:text-[36px] font-semibold text-sky-100 leading-tight mt-0.5 whitespace-nowrap">
+                  Prepare Better.
+                </p>
+                <svg
+                  viewBox="0 0 180 14"
+                  fill="none"
+                  aria-hidden="true"
+                  className="w-36 h-3 mt-0.5 text-[#38bdf8]"
+                >
+                  <path
+                    d="M4 10 C 58 3, 122 2, 176 6"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Generous Engineering Branch Cards */}
-        <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200 mb-10">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                Select Your GATE 2027 Stream
-              </h2>
-              <p className="mt-2 text-base text-slate-600">
-                Choose a stream below to view test schedules, syllabus focus, and package pricing.
-              </p>
+        {/* Overlapping 4-Metric Pill Strip */}
+        <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-9 sm:-mt-10">
+          <div className="bg-gradient-to-r from-[#07152e] via-[#0b2147] to-[#07152e] text-white rounded-2xl lg:rounded-full border border-sky-300/20 shadow-[0_14px_34px_rgba(4,12,30,0.22)] px-5 sm:px-8 py-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-4 lg:gap-0 lg:divide-x lg:divide-white/15">
+              <div className="flex items-center gap-3 lg:justify-center lg:px-4">
+                <svg className="w-7 h-7 text-[#38bdf8] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="5" />
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                </svg>
+                <div className="leading-tight">
+                  <p className="text-xs sm:text-sm font-bold text-white">65 Questions</p>
+                  <p className="text-[11px] sm:text-xs text-slate-300">per Test</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 lg:justify-center lg:px-4">
+                <svg className="w-7 h-7 text-[#38bdf8] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" d="M5 19V13M10 19V9M15 19V6M20 19v-8" />
+                </svg>
+                <div className="leading-tight">
+                  <p className="text-xs sm:text-sm font-bold text-white">100 Marks</p>
+                  <p className="text-[11px] sm:text-xs text-slate-300">(180 Min)</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 lg:justify-center lg:px-4">
+                <svg className="w-7 h-7 text-[#38bdf8] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
+                </svg>
+                <div className="leading-tight">
+                  <p className="text-xs sm:text-sm font-bold text-white">Detailed Analysis</p>
+                  <p className="text-[11px] sm:text-xs text-slate-300">&amp; Performance Reports</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 lg:justify-center lg:px-4">
+                <svg className="w-7 h-7 text-[#38bdf8] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                </svg>
+                <div className="leading-tight">
+                  <p className="text-xs sm:text-sm font-bold text-white">GATE 2027 Focused</p>
+                  <p className="text-[11px] sm:text-xs text-slate-300">Full-Length CBT Mocks</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Select Your GATE 2027 Stream */}
+        <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div className="flex items-start gap-3">
+              <span className="w-1.5 h-8 rounded-full bg-[#1565c0] mt-0.5 flex-shrink-0" />
+              <div>
+                <h2 className="text-2xl sm:text-[28px] font-extrabold text-[#0b2545] tracking-tight">
+                  Select Your GATE 2027 Stream
+                </h2>
+                <p className="mt-1 text-sm sm:text-base text-slate-600">
+                  Choose from our expertly designed test series for your preparation journey.
+                </p>
+              </div>
             </div>
             <Link
               href="/tests#schedule"
-              className="text-sm font-semibold text-[#0f4c81] hover:underline whitespace-nowrap"
+              className="text-sm font-semibold text-[#1565c0] hover:text-[#0d3c78] hover:underline whitespace-nowrap"
             >
               View Master Exam Schedule →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
             {tests.map((test) => {
               const price = calculateDiscountedPrice(test.pricePerPack, test.discountRate);
               const comboPrice = calculateDiscountedPrice(
                 test.pricePerPack * 2,
                 test.comboDiscountRate
               );
+              const theme = STREAM_CARD_THEMES[test.id] || STREAM_CARD_THEMES["gate-mock-for-ece-electrical"];
+
               return (
                 <div
                   key={test.id}
-                  className="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between overflow-hidden"
+                  className={`relative rounded-2xl border p-6 shadow-sm transition-all flex flex-col justify-between ${theme.cardBg}`}
                 >
-                  <div className="p-7 space-y-5">
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="font-semibold text-slate-500 uppercase tracking-wider">
-                        {test.code} · 6 Mocks Total
-                      </span>
-                      <span className="font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded">
-                        {Math.round(test.discountRate * 100)}% Off
-                      </span>
-                    </div>
-
-                    <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center flex-shrink-0 p-2">
-                        <Image
-                          src={test.imageUrl}
-                          width={44}
-                          height={44}
-                          alt={test.altText}
-                          className="object-contain"
-                        />
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3.5">
+                        <div
+                          className={`w-14 h-14 rounded-xl border flex items-center justify-center flex-shrink-0 ${theme.iconWrap}`}
+                        >
+                          {theme.icon}
+                        </div>
+                        <h3 className="text-lg font-extrabold text-[#0b2545] leading-snug pt-0.5">
+                          {test.title}
+                        </h3>
                       </div>
-                      <h3 className="text-xl font-bold text-slate-900 leading-snug">
-                        {test.title}
-                      </h3>
+                      <span className="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-full bg-[#bbf7d0] text-[#14532d] flex-shrink-0">
+                        {Math.round(test.discountRate * 100)}% OFF
+                      </span>
                     </div>
 
-                    <p className="text-sm text-slate-600 leading-relaxed">{test.tagline}</p>
+                    <p className="mt-4 text-xs sm:text-[13px] font-medium text-slate-600 leading-relaxed">
+                      {theme.topics}
+                    </p>
                   </div>
 
-                  <div className="px-7 py-5 bg-slate-50/70 border-t border-slate-200 space-y-4">
-                    <div className="flex items-baseline justify-between tabular-nums">
-                      <div>
-                        <span className="text-xs text-slate-500 block">Pack 1 or 2 (3 Tests)</span>
-                        <span className="text-2xl font-bold text-slate-900">₹{price}/-</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-xs text-slate-500 block">Combo (6 Tests)</span>
-                        <span className="text-base font-bold text-[#0f4c81]">₹{comboPrice}/-</span>
-                      </div>
+                  <div className="mt-6 pt-4 border-t border-slate-900/10 space-y-3.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                      <span className="inline-flex items-center gap-1.5">
+                        <svg className="w-4 h-4 text-[#1565c0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                        </svg>
+                        Pack: 3 Tests
+                      </span>
+                      <span className="text-slate-400">|</span>
+                      <span>Combo (6 Tests): ₹{comboPrice}/-</span>
                     </div>
 
-                    <Link
-                      href={`/tests/${test.id}`}
-                      className="block w-full py-2.5 px-4 rounded-lg text-center text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] transition"
-                    >
-                      Explore Package &amp; Schedule
-                    </Link>
+                    <div className="flex items-center justify-between gap-3 pt-0.5">
+                      <div className="flex items-baseline gap-2 tabular-nums">
+                        <span className="text-2xl font-extrabold text-[#0b2545]">₹{price}/-</span>
+                        <span className="text-sm font-medium text-slate-400 line-through">
+                          ₹{test.pricePerPack}/-
+                        </span>
+                      </div>
+
+                      <Link
+                        href={`/tests/${test.id}`}
+                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0b2d64] hover:bg-[#081f47] shadow-sm transition whitespace-nowrap"
+                      >
+                        <span>Explore Package</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );
@@ -200,45 +311,103 @@ export default function Home() {
           </div>
         </section>
 
-        {/* How It Works */}
-        <section className="bg-white border-y border-slate-200 py-16 sm:py-20">
-          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                How Participation Works
-              </h2>
-              <p className="mt-2 text-base text-slate-600">
-                Simple enrollment to instant post-test analysis in three clear steps.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {steps.map((s) => (
-                <div
-                  key={s.num}
-                  className="bg-[#f8fafc] rounded-xl border border-slate-200 p-7 space-y-3"
-                >
-                  <span className="text-xs font-mono font-bold text-[#0f4c81] uppercase">
-                    Step {s.num}
-                  </span>
-                  <h3 className="text-lg font-bold text-slate-900">{s.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{s.description}</p>
+        {/* Bottom Split: How Participation Works + Be a Part of GATE 2027 Banner */}
+        <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16 sm:pb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left: Horizontal Connected 3-Step Flow */}
+            <div className="lg:col-span-7 space-y-7">
+              <div className="flex items-start gap-3">
+                <span className="w-1.5 h-8 rounded-full bg-[#1565c0] mt-0.5 flex-shrink-0" />
+                <div>
+                  <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#0b2545] tracking-tight">
+                    How Participation Works
+                  </h2>
+                  <p className="mt-1 text-sm sm:text-base text-slate-600">
+                    A simple and seamless process to start your GATE preparation.
+                  </p>
                 </div>
-              ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 relative">
+                {steps.map((s, idx) => (
+                  <div key={s.num} className="relative flex flex-col items-center sm:items-center text-center">
+                    {/* Connecting Arrow Line on Desktop/Tablet */}
+                    {idx < steps.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="hidden sm:flex items-center absolute top-4 left-[58%] w-[84%] pointer-events-none"
+                      >
+                        <div className="h-[1.5px] w-full bg-slate-300" />
+                        <svg className="w-3.5 h-3.5 text-slate-400 -ml-1.5 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 3l5 5-5 5" />
+                        </svg>
+                      </div>
+                    )}
+
+                    <div className="relative z-10 w-8 h-8 rounded-full bg-gradient-to-b from-[#29b6f6] to-[#1565c0] text-white font-bold text-sm flex items-center justify-center shadow-sm">
+                      {s.num}
+                    </div>
+                    <h3 className="mt-3 text-sm sm:text-base font-extrabold text-[#0b2545]">
+                      {s.title}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed max-w-[200px]">
+                      {s.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="border border-slate-200 border-l-4 border-l-[#0f4c81] rounded-lg p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-sm text-slate-700 leading-relaxed">
-                <strong className="text-slate-900">Device &amp; Window Requirement:</strong> Live
-                exams run <strong>5:30 PM – 11:30 PM IST</strong> on scheduled dates using a{" "}
-                <strong>laptop, desktop, or tablet browser</strong> in full-screen mode.
-              </p>
-              <Link
-                href="/faqs"
-                className="text-sm font-semibold text-[#0f4c81] hover:underline whitespace-nowrap"
-              >
-                Read FAQs →
-              </Link>
+            {/* Right: Be a Part of GATE 2027 Space Card */}
+            <div className="lg:col-span-5">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#06142e] via-[#0b224c] to-[#081a3b] border border-sky-300/20 p-6 sm:p-7 text-white shadow-lg">
+                {/* Subtle Blueprint Rocket Illustration on Right */}
+                <svg
+                  viewBox="0 0 120 160"
+                  fill="none"
+                  aria-hidden="true"
+                  className="absolute -right-2 -bottom-3 w-28 h-36 text-sky-300/15 pointer-events-none"
+                >
+                  <path
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    d="M60 10 C45 38, 42 75, 42 120 L78 120 C78 75, 75 38, 60 10 Z"
+                  />
+                  <path stroke="currentColor" strokeWidth="1.5" d="M42 85 L26 125 L42 120 M78 85 L94 125 L78 120" />
+                  <circle cx="60" cy="58" r="9" stroke="currentColor" strokeWidth="1.5" />
+                  <path stroke="currentColor" strokeWidth="1.5" d="M48 120 L44 146 L60 134 L76 146 L72 120" />
+                </svg>
+
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-sky-400/10 border border-sky-300/20 flex items-center justify-center text-[#38bdf8] flex-shrink-0 mt-0.5">
+                      <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 19h16M6 16v-4M11 16V9M16 16V6" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l6-4 5-2m0 0h-3.5M16 4v3.5" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-semibold text-sky-200">
+                        Be a Part of
+                      </p>
+                      <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                        GATE 2027
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                        Where preparation meets precision.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/faqs"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#0b2545] font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap self-start sm:self-end"
+                  >
+                    <span>View FAQs</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </section>

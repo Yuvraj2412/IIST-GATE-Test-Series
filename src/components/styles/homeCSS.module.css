@@ -1,5 +1,4 @@
 .bgHome {
-  background: linear-gradient(180deg, #0b1526 0%, #0f1d33 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #050e21;
   width: 100%;
 }
