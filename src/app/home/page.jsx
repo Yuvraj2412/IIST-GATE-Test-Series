@@ -3,14 +3,15 @@ import NavbarHome from "@/components/NavbarHome.jsx";
 import Footer from "@/components/Footer.jsx";
 import Image from "next/image";
 import Link from "next/link";
-import { Caveat } from "next/font/google";
+import { Playfair_Display } from "next/font/google";
 import { useSelector } from "react-redux";
 import tests from "@/data/tests";
 import style from "@/components/styles/homeCSS.module.css";
 
-const caveat = Caveat({
+const displaySerif = Playfair_Display({
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["500", "600"],
+  style: ["italic"],
   display: "swap",
 });
 
@@ -141,29 +142,20 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Handwritten Callout in Upper-Right Sky */}
+              {/* Refined Editorial Callout in Upper-Right Sky */}
               <div
-                className={`${caveat.className} hidden lg:flex flex-col items-end pr-1 xl:-mr-3 pt-1 select-none -rotate-6 text-right drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]`}
+                className={`${displaySerif.className} hidden lg:flex flex-col items-end pr-1 xl:-mr-2 pt-2 select-none text-right drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]`}
               >
-                <p className="text-4xl xl:text-[42px] font-bold text-white leading-none whitespace-nowrap">
+                <p className="text-[32px] xl:text-[36px] font-semibold italic tracking-tight text-white leading-none whitespace-nowrap">
                   Aim High.
                 </p>
-                <p className="text-3xl xl:text-[36px] font-semibold text-sky-100 leading-tight mt-0.5 whitespace-nowrap">
+                <p className="text-[24px] xl:text-[28px] font-medium italic tracking-tight text-sky-200 leading-tight mt-1.5 whitespace-nowrap">
                   Prepare Better.
                 </p>
-                <svg
-                  viewBox="0 0 180 14"
-                  fill="none"
+                <span
                   aria-hidden="true"
-                  className="w-36 h-3 mt-0.5 text-[#38bdf8]"
-                >
-                  <path
-                    d="M4 10 C 58 3, 122 2, 176 6"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                  className="mt-3 h-[2px] w-28 rounded-full bg-gradient-to-r from-transparent via-[#38bdf8]/80 to-[#38bdf8]"
+                />
               </div>
             </div>
           </div>
