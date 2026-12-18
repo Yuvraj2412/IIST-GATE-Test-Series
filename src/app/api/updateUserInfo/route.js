@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/libs/supabase/admin";
 import { requireProfile } from "@/libs/supabase/server";
+import { isValidBranch } from "@/data/branches";
 
 export async function POST(req) {
     try {
@@ -10,9 +11,17 @@ export async function POST(req) {
         const { name, mobile, branch, college } = await req.json();
 
         const mobileStr = String(mobile ?? "").trim();
-        if (!name || !branch || !college || !/^\d{10}$/.test(mobileStr)) {
+        const cleanBranch = String(branch ?? "").trim();
+        if (!name || !cleanBranch || !college || !/^\d{10}$/.test(mobileStr)) {
             return NextResponse.json(
                 { msg: "Please provide valid name, 10-digit mobile, branch, and college." },
+                { status: 400 }
+            );
+        }
+
+        if (!isValidBranch(cleanBranch)) {
+            return NextResponse.json(
+                { msg: "Please select one of the supported GATE streams: ECE, Aerospace, or Mechanical." },
                 { status: 400 }
             );
         }

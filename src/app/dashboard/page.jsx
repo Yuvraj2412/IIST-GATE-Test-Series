@@ -9,7 +9,7 @@ import Loader from "@/components/Loader";
 import PortalSubNav from "@/components/PortalSubNav";
 import Link from "next/link";
 
-const STANDARD_BRANCHES = ["ECE", "Aerospace", "Mechanical", "Physics"];
+const STANDARD_BRANCHES = ["ECE", "Aerospace", "Mechanical"];
 
 const getBranchName = (branch) => {
   switch (branch) {
@@ -35,7 +35,6 @@ export default function Dashboard() {
   const [mobileNumber, setMobileNumber] = useState("");
   const [collegeName, setCollegeName] = useState("");
   const [selectedBranch, setSelectedBranch] = useState("");
-  const [otherBranch, setOtherBranch] = useState("");
   const [uid, setUid] = useState("");
   const [category, setCategory] = useState("General");
   const [question, setQuestion] = useState("");
@@ -59,13 +58,7 @@ export default function Dashboard() {
           setName(u.name || "");
           setCollegeName(u.college || "");
           setMobileNumber(u.mobile ? String(u.mobile) : "");
-          if (u.branch && !STANDARD_BRANCHES.includes(u.branch)) {
-            setSelectedBranch("other");
-            setOtherBranch(u.branch);
-          } else {
-            setSelectedBranch(u.branch || "");
-            setOtherBranch("");
-          }
+          setSelectedBranch(STANDARD_BRANCHES.includes(u.branch) ? u.branch : "");
           setRegisteredTests(u.registeredTests || []);
         } else if (resjson.msg === "No user found") {
           router.push("/sign-up?oauth=google");
@@ -119,9 +112,9 @@ export default function Dashboard() {
   };
 
   const updateuserInfo = async () => {
-    const finalBranch = selectedBranch === "other" ? otherBranch.trim() : selectedBranch.trim();
-    if (!name.trim() || !collegeName.trim() || !finalBranch || !/^\d{10}$/.test(mobileNumber.trim())) {
-      toast.error("Please enter valid name, 10-digit mobile, branch, and college.");
+    const finalBranch = selectedBranch.trim();
+    if (!name.trim() || !collegeName.trim() || !STANDARD_BRANCHES.includes(finalBranch) || !/^\d{10}$/.test(mobileNumber.trim())) {
+      toast.error("Please enter valid name, 10-digit mobile, branch (ECE, Aerospace, or Mechanical), and college.");
       return;
     }
 
@@ -214,6 +207,12 @@ export default function Dashboard() {
                           Admin Controls
                         </p>
                       </div>
+                      <Link
+                        href="/admin"
+                        className="col-span-2 lg:col-span-1 w-full text-left px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-[#1565c0] hover:bg-[#0d4a94] transition block"
+                      >
+                        Admin Console →
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setCurrOption("addFaq")}
@@ -447,30 +446,14 @@ export default function Dashboard() {
                         <select
                           value={selectedBranch}
                           onChange={(e) => setSelectedBranch(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
                         >
                           <option value="">Select Branch</option>
-                          <option value="ECE">ECE</option>
-                          <option value="Aerospace">Aerospace Engineering</option>
-                          <option value="Mechanical">Mechanical Engineering</option>
-                          <option value="Physics">Physics</option>
-                          <option value="other">Other</option>
+                          <option value="ECE">Electronics &amp; Communication Engineering (ECE)</option>
+                          <option value="Aerospace">Aerospace Engineering (AE)</option>
+                          <option value="Mechanical">Mechanical Engineering (ME)</option>
                         </select>
                       </div>
-
-                      {selectedBranch === "other" && (
-                        <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
-                            Enter Your Branch *
-                          </label>
-                          <input
-                            type="text"
-                            value={otherBranch}
-                            onChange={(e) => setOtherBranch(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
-                          />
-                        </div>
-                      )}
 
                       <div>
                         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">

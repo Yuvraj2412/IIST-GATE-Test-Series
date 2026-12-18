@@ -16,11 +16,13 @@ function resolveSafeNext(rawNext) {
   return value;
 }
 
-// OAuth (Google) and password-recovery links land here with a `code`.
-// We exchange it for a session (stored in cookies) and continue to `next`.
+// OAuth (Google) and custom SMTP password-recovery links land here with `code` or `token_hash`.
+// We exchange/verify it for a session (stored in cookies) and continue to `next`.
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type");
   const cookieStore = await cookies();
   const next = resolveSafeNext(
     searchParams.get("next") || cookieStore.get("igts_oauth_next")?.value
@@ -35,6 +37,20 @@ export async function GET(request) {
       return response;
     }
     console.error("Auth callback error:", error.message);
+  }
+
+  if (tokenHash && type) {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type,
+    });
+    if (!error) {
+      const response = NextResponse.redirect(`${origin}${next}`);
+      response.cookies.delete("igts_oauth_next");
+      return response;
+    }
+    console.error("Auth OTP verification error:", error.message);
   }
 
   const errorDescription = searchParams.get("error_description") || "Authentication failed";

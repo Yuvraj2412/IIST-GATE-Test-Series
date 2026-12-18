@@ -4,6 +4,7 @@ import { getSupabaseAdmin, withId } from "@/libs/supabase/admin";
 import { findOverlappingRegistration } from "@/libs/supabase/testAccess";
 import { sendMail } from "@/libs/mail";
 import { registrationEmail } from "@/components/registrationEmail";
+import { dispatchWebhooks } from "@/libs/webhooks";
 
 /** Reads trimmed Razorpay server credentials from environment variables. */
 export function getRazorpayConfig() {
@@ -191,6 +192,23 @@ export async function finalizeVerifiedOrderRegistration({
       console.error("Confirmation email failed (non-fatal):", mailError);
     }
   }
+
+  const webhookPayload = {
+    registrationId: newRegistration.id,
+    userId: profile.id,
+    name: candidateName,
+    email: profile.email,
+    branch: profile.branch,
+    college: profile.college,
+    test: resolvedTest,
+    stream: testName,
+    pack,
+    amount: payment.amount,
+    paymentId: pid,
+    orderId: oid,
+  };
+  void dispatchWebhooks("test.enrolled", webhookPayload);
+  void dispatchWebhooks("payment.captured", webhookPayload);
 
   return { registration: withId(newRegistration), alreadyFinalized: false };
 }

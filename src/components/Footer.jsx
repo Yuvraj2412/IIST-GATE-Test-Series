@@ -147,15 +147,15 @@ const Footer = () => {
           </div>
 
           {/* Dhanak 2027 Phoenix Signature */}
-          <div className="md:col-span-6 lg:col-span-3 flex items-center md:justify-end pt-2 lg:pt-1">
+          <div className="md:col-span-6 lg:col-span-3 flex items-center justify-start md:justify-end pt-2 lg:pt-1">
             <a
               href="https://dhanakiist.org"
               target="_blank"
               rel="noopener noreferrer"
               title="Visit Official Dhanak Website (dhanakiist.org)"
-              className="group flex items-center gap-3.5 focus:outline-none"
+              className="group flex flex-row-reverse md:flex-row items-center gap-3.5 focus:outline-none"
             >
-              <div className="text-right leading-none">
+              <div className="text-left md:text-right leading-none">
                 <p
                   className={`${cinzel.className} text-[30px] font-semibold tracking-[0.08em] uppercase bg-gradient-to-b from-[#fff1e4] via-[#f8c9a6] to-[#e48a5c] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(228,138,92,0.25)] whitespace-nowrap`}
                 >

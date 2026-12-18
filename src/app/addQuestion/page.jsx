@@ -305,7 +305,7 @@ export default function AddQuestionPage() {
                                         <div>
                                             <label className="block font-semibold mb-2">Domain</label>
                                             <div className="flex flex-wrap gap-4">
-                                                {["ECE", "Aerospace", "Mechanical", "Physics"].map((domain) => (
+                                                {["ECE", "Aerospace", "Mechanical"].map((domain) => (
                                                     <label key={domain} className="flex items-center space-x-2">
                                                         <input
                                                             type="radio"

@@ -2,12 +2,13 @@ import nodemailer from "nodemailer";
 
 function buildTransports() {
   const transports = [];
+  const customFrom = (process.env.MAIL_FROM || "").trim();
 
   if (process.env.MAIL_HOST && process.env.MAIL_USER && process.env.MAIL_PASS) {
     const port = Number(process.env.MAIL_PORT || 465);
     transports.push({
       name: "primary-smtp",
-      from: process.env.MAIL_USER,
+      from: customFrom || process.env.MAIL_USER.trim(),
       transport: nodemailer.createTransport({
         host: process.env.MAIL_HOST.trim(),
         port,
@@ -24,7 +25,7 @@ function buildTransports() {
   if (process.env.SMTP_EMAIL && process.env.SMTP_PASSWORD) {
     transports.push({
       name: "gmail-smtp",
-      from: process.env.SMTP_EMAIL.trim(),
+      from: customFrom || process.env.SMTP_EMAIL.trim(),
       transport: nodemailer.createTransport({
         service: "gmail",
         auth: {
@@ -37,6 +38,16 @@ function buildTransports() {
   }
 
   return transports;
+}
+
+export function getSupportEmail() {
+  return (
+    process.env.CONTACT_EMAIL ||
+    process.env.MAIL_FROM ||
+    process.env.MAIL_USER ||
+    process.env.SMTP_EMAIL ||
+    "dhanak2k25@gmail.com"
+  ).trim();
 }
 
 export async function sendMail({
@@ -52,12 +63,14 @@ export async function sendMail({
     throw new Error("No SMTP email transport is configured.");
   }
 
+  const fromDisplayName = (process.env.MAIL_FROM_NAME || "IGTS · Dhanak 2027").trim();
+
   let lastError = null;
   for (const entry of transports) {
     try {
       await entry.transport.verify();
       const sendResult = await entry.transport.sendMail({
-        from: `"IGTS · Dhanak 2027" <${entry.from}>`,
+        from: `"${fromDisplayName}" <${entry.from}>`,
         to,
         ...(replyTo ? { replyTo } : {}),
         subject,

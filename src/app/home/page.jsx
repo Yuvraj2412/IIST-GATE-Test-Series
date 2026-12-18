@@ -18,8 +18,9 @@ const displaySerif = Playfair_Display({
 const STREAM_CARD_THEMES = {
   "gate-mock-for-ece-electrical": {
     cardBg:
-      "bg-gradient-to-br from-[#ebf3ff] via-[#f4f9ff] to-[#e2eeff] border-[#c8defc] hover:border-[#96c0fa]",
-    iconWrap: "bg-[#dceaff] text-[#1558b0] border-[#bfd7fc]",
+      "bg-gradient-to-br from-[#ebf3ff] via-[#f4f9ff] to-[#e2eeff] border-[#c8defc] hover:border-[#96c0fa] dark:from-[#0f2242] dark:via-[#0d1c36] dark:to-[#0a162c] dark:border-sky-400/25 dark:hover:border-sky-400/50",
+    iconWrap:
+      "bg-[#dceaff] text-[#1558b0] border-[#bfd7fc] dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/30",
     topics: "Analog | Digital | Signals | Control | Networks",
     icon: (
       <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -31,8 +32,9 @@ const STREAM_CARD_THEMES = {
   },
   "gate-mock-for-aerospace": {
     cardBg:
-      "bg-gradient-to-br from-[#efeeff] via-[#f6f5ff] to-[#e6e4ff] border-[#d3d0fb] hover:border-[#afaaf7]",
-    iconWrap: "bg-[#e3e0ff] text-[#3949ab] border-[#c8c3fa]",
+      "bg-gradient-to-br from-[#efeeff] via-[#f6f5ff] to-[#e6e4ff] border-[#d3d0fb] hover:border-[#afaaf7] dark:from-[#191d45] dark:via-[#121636] dark:to-[#0d112b] dark:border-indigo-400/25 dark:hover:border-indigo-400/50",
+    iconWrap:
+      "bg-[#e3e0ff] text-[#3949ab] border-[#c8c3fa] dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/30",
     topics: "Flight Mechanics | Propulsion | Aerodynamics & Space Dynamics",
     icon: (
       <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -47,8 +49,9 @@ const STREAM_CARD_THEMES = {
   },
   "gate-mock-for-mechanical": {
     cardBg:
-      "bg-gradient-to-br from-[#e7faf5] via-[#f1fcf9] to-[#dbf5ee] border-[#bdebe0] hover:border-[#8cdbc9]",
-    iconWrap: "bg-[#d3f4eb] text-[#0f766e] border-[#b2e8da]",
+      "bg-gradient-to-br from-[#e7faf5] via-[#f1fcf9] to-[#dbf5ee] border-[#bdebe0] hover:border-[#8cdbc9] dark:from-[#0b2a33] dark:via-[#0a212b] dark:to-[#081924] dark:border-teal-400/25 dark:hover:border-teal-400/50",
+    iconWrap:
+      "bg-[#d3f4eb] text-[#0f766e] border-[#b2e8da] dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-400/30",
     topics: "Thermodynamics | Fluid Mechanics | SOM | Theory of Machines & Manufacturing",
     icon: (
       <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -102,10 +105,10 @@ export default function Home() {
               sizes="100vw"
               className="object-cover object-[80%_bottom] sm:object-bottom"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#040c1f]/80 via-[#051128]/35 to-transparent lg:via-45%" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#040c1f]/90 via-[#051128]/55 to-[#051128]/25 sm:from-[#040c1f]/80 sm:via-[#051128]/35 sm:to-transparent lg:via-45%" />
           </div>
 
-          <div className="relative z-10 w-full max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pt-16 sm:pb-24">
+          <div className="relative z-10 w-full max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
               <div className="max-w-xl lg:max-w-2xl space-y-5">
                 <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-slate-200/95">
@@ -162,9 +165,9 @@ export default function Home() {
         </section>
 
         {/* Overlapping 4-Metric Pill Strip */}
-        <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-9 sm:-mt-10">
-          <div className="bg-gradient-to-r from-[#07152e] via-[#0b2147] to-[#07152e] text-white rounded-2xl lg:rounded-full border border-sky-300/20 shadow-[0_14px_34px_rgba(4,12,30,0.22)] px-5 sm:px-8 py-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-4 lg:gap-0 lg:divide-x lg:divide-white/15">
+        <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-8 sm:-mt-10">
+          <div className="bg-gradient-to-r from-[#07152e] via-[#0b2147] to-[#07152e] text-white rounded-2xl lg:rounded-full border border-sky-300/20 shadow-[0_14px_34px_rgba(4,12,30,0.22)] px-4 sm:px-8 py-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-3 sm:gap-x-4 lg:gap-0 lg:divide-x lg:divide-white/15">
               <div className="flex items-center gap-3 lg:justify-center lg:px-4">
                 <svg className="w-7 h-7 text-[#38bdf8] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="12" cy="12" r="9" />
@@ -268,21 +271,21 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-900/10 space-y-3.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                  <div className="mt-6 pt-4 border-t border-slate-900/10 dark:border-white/10 space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                       <span className="inline-flex items-center gap-1.5">
-                        <svg className="w-4 h-4 text-[#1565c0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg className="w-4 h-4 text-[#1565c0] dark:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                         </svg>
                         Pack: 3 Tests
                       </span>
-                      <span className="text-slate-400">|</span>
+                      <span className="text-slate-400 hidden sm:inline">|</span>
                       <span>Combo (6 Tests): ₹{comboPrice}/-</span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-0.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
                       <div className="flex items-baseline gap-2 tabular-nums">
-                        <span className="text-2xl font-extrabold text-[#0b2545]">₹{price}/-</span>
+                        <span className="text-2xl font-extrabold text-[#0b2545] dark:text-white">₹{price}/-</span>
                         <span className="text-sm font-medium text-slate-400 line-through">
                           ₹{test.pricePerPack}/-
                         </span>
@@ -290,7 +293,7 @@ export default function Home() {
 
                       <Link
                         href={`/tests/${test.id}`}
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0b2d64] hover:bg-[#081f47] shadow-sm transition whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0b2d64] hover:bg-[#081f47] dark:bg-[#1565c0] dark:hover:bg-[#1976d2] shadow-sm transition whitespace-nowrap"
                       >
                         <span>Explore Package</span>
                         <span aria-hidden="true">→</span>
@@ -393,7 +396,7 @@ export default function Home() {
 
                   <Link
                     href="/faqs"
-                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#0b2545] font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap self-start sm:self-end"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-white dark:bg-white hover:bg-slate-100 dark:hover:bg-slate-100 text-[#0b2545] dark:text-[#0b2545] font-bold text-xs sm:text-sm shadow-sm transition whitespace-nowrap self-start sm:self-end"
                   >
                     <span>View FAQs</span>
                     <span aria-hidden="true">→</span>

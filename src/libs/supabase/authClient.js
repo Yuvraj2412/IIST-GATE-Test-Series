@@ -102,7 +102,13 @@ export async function signInWithGoogle(nextPath) {
 }
 
 export async function sendPasswordResetEmail(email) {
-  const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`;
-  const { error } = await getSupabaseBrowserClient().auth.resetPasswordForEmail(email, { redirectTo });
-  if (error) throw error;
+  const res = await fetch("/api/auth/reset-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Failed to send password reset email.");
+  }
 }

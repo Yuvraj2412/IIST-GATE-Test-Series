@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin, withId } from "@/libs/supabase/admin";
 import { getAuthUser } from "@/libs/supabase/server";
 import { normalizeEmail, verifyVerificationToken } from "@/libs/supabase/signupOtpToken";
+import { isValidBranch } from "@/data/branches";
+import { dispatchWebhooks } from "@/libs/webhooks";
 
 async function ensureUniqueUsername(requested, email) {
     const supabase = getSupabaseAdmin();
@@ -44,6 +46,13 @@ export async function POST(req) {
         if (!cleanName || !cleanCollege || !cleanBranch || !/^\d{10}$/.test(mobileStr)) {
             return NextResponse.json(
                 { msg: "Please provide valid name, 10-digit mobile number, branch, and college." },
+                { status: 400 }
+            );
+        }
+
+        if (!isValidBranch(cleanBranch)) {
+            return NextResponse.json(
+                { msg: "Please select one of the supported GATE streams: ECE, Aerospace, or Mechanical." },
                 { status: 400 }
             );
         }
@@ -98,6 +107,15 @@ export async function POST(req) {
                 .single();
 
             if (insertErr) throw insertErr;
+
+            void dispatchWebhooks("user.registered", {
+                userId: createdUser.id,
+                name: createdUser.name,
+                email: createdUser.email,
+                branch: createdUser.branch,
+                college: createdUser.college,
+                provider: "google",
+            });
 
             return NextResponse.json(
                 { msg: "User Created", nUser: withId(createdUser) },
@@ -194,6 +212,15 @@ export async function POST(req) {
             }
             throw insertErr;
         }
+
+        void dispatchWebhooks("user.registered", {
+            userId: createdUser.id,
+            name: createdUser.name,
+            email: createdUser.email,
+            branch: createdUser.branch,
+            college: createdUser.college,
+            provider: "email",
+        });
 
         return NextResponse.json(
             { msg: "User Created", nUser: withId(createdUser) },

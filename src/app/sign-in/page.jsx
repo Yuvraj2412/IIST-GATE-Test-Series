@@ -275,7 +275,7 @@ const SignIn = () => {
                         if (e.key === "Enter") handleSignIn();
                       }}
                       placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81]"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81]"
                     />
                   </div>
 
@@ -301,7 +301,7 @@ const SignIn = () => {
                         if (e.key === "Enter") handleSignIn();
                       }}
                       placeholder="Enter your password"
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81]"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81]"
                     />
                   </div>
                 </div>

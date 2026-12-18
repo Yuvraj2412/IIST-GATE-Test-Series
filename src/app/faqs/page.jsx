@@ -94,7 +94,7 @@ export default function FAQPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search questions..."
-                  className="w-full px-4 py-2.5 rounded-lg bg-[#111e33] border border-white/20 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  className="w-full px-4 py-2.5 rounded-lg bg-[#111e33] border border-white/20 text-base sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
                 />
               </div>
             </div>
@@ -136,7 +136,7 @@ export default function FAQPage() {
                           <button
                             type="button"
                             onClick={() => toggleFAQ(faqId)}
-                            className="w-full px-5 py-4 flex justify-between items-center text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition focus:outline-none"
+                            className="w-full min-h-[52px] px-4 sm:px-5 py-4 flex justify-between items-center text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition focus:outline-none"
                           >
                             <span>{faq.question}</span>
                             <span

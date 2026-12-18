@@ -30,7 +30,6 @@ const SignUp = () => {
   const [resendtimer, setTimer] = useState(45);
   const [LocalOTP, setLocalOTP] = useState(new Array(4).fill(""));
   const isFirstRef = useRef(true);
-  const [otherBranch, setOtherBranch] = useState("");
   const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
@@ -99,10 +98,7 @@ const SignUp = () => {
     if (!/^\d{10}$/.test(mobileNumber.trim())) {
       return toast.error("Mobile number must be 10 digits");
     }
-    if (!selectedBranch.trim()) return toast.error("Please choose your B.Tech branch");
-    if (selectedBranch === "other" && !otherBranch.trim()) {
-      return toast.error("Please enter your branch");
-    }
+    if (!selectedBranch.trim()) return toast.error("Please choose your GATE branch");
     if (!collegeName.trim()) return toast.error("Please fill your college name");
 
     const k = toast.loading("Saving your account...");
@@ -115,7 +111,7 @@ const SignUp = () => {
           name,
           mobile: mobileNumber.trim(),
           college: collegeName,
-          branch: selectedBranch === "other" ? otherBranch : selectedBranch,
+          branch: selectedBranch,
         }),
       });
 
@@ -239,10 +235,7 @@ const SignUp = () => {
     if (!/^\d{10}$/.test(mobileNumber.trim())) {
       return toast.error("Mobile number must be 10 digits");
     }
-    if (!selectedBranch.trim()) return toast.error("Please choose your B.Tech branch");
-    if (selectedBranch === "other" && !otherBranch.trim()) {
-      return toast.error("Please enter your branch");
-    }
+    if (!selectedBranch.trim()) return toast.error("Please choose your GATE branch");
     if (!collegeName.trim()) return toast.error("Please fill your college name");
     if (!password || !confpass) return toast.error("Please enter and confirm your password");
     if (password.length < 6) return toast.error("Password must be at least 6 characters");
@@ -261,7 +254,7 @@ const SignUp = () => {
           name,
           mobile: mobileNumber.trim(),
           college: collegeName,
-          branch: selectedBranch === "other" ? otherBranch : selectedBranch,
+          branch: selectedBranch,
         }),
       });
 
@@ -527,36 +520,19 @@ const SignUp = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    B.Tech Branch *
+                    GATE Stream / Branch *
                   </label>
                   <select
                     value={selectedBranch}
                     onChange={(e) => setSelectedBranch(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
                   >
                     <option value="">Select Branch</option>
-                    <option value="ECE">ECE</option>
-                    <option value="Aerospace">Aerospace</option>
-                    <option value="Mechanical">Mechanical</option>
-                    <option value="Physics">Physics</option>
-                    <option value="other">Other</option>
+                    <option value="ECE">Electronics &amp; Communication Engineering (ECE)</option>
+                    <option value="Aerospace">Aerospace Engineering (AE)</option>
+                    <option value="Mechanical">Mechanical Engineering (ME)</option>
                   </select>
                 </div>
-
-                {selectedBranch === "other" && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Specify Branch *
-                    </label>
-                    <input
-                      type="text"
-                      value={otherBranch}
-                      onChange={(e) => setOtherBranch(e.target.value)}
-                      placeholder="Enter your branch"
-                      className="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
-                    />
-                  </div>
-                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">College Name *</label>

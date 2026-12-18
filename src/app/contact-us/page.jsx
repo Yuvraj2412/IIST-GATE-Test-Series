@@ -115,7 +115,7 @@ export default function ContactUs() {
                   onChange={handleChange}
                   placeholder="Enter your full name"
                   required
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81] transition"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-base sm:text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81] transition"
                 />
               </div>
 
@@ -131,7 +131,7 @@ export default function ContactUs() {
                   onChange={handleChange}
                   placeholder="you@example.com"
                   required
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81] transition"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-base sm:text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81] transition"
                 />
               </div>
 
@@ -147,7 +147,7 @@ export default function ContactUs() {
                   onChange={handleChange}
                   placeholder="Describe your question or issue..."
                   required
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81] transition"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-base sm:text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c81] focus:border-[#0f4c81] transition"
                 />
               </div>
 

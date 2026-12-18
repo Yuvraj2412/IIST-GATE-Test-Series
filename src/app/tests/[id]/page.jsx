@@ -287,7 +287,7 @@ export default function TestDetails({ params }) {
 
         {/* Tab Navigation Strip */}
         <div className="bg-white border-b border-slate-200">
-          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-8 overflow-x-auto">
+          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-5 sm:gap-8 overflow-x-auto">
             {[
               { id: "schedule", label: "Schedule & Packages" },
               { id: "pattern", label: "Exam Pattern & Marking" },
@@ -334,7 +334,7 @@ export default function TestDetails({ params }) {
                   <div className="flex flex-wrap gap-2">
                     {[
                       { id: "Pack 1", label: "Pack 1 (Tests 1–3)" },
-                      { id: "Pack 2", label: "Pack 2 (Tests 1–3)" },
+                      { id: "Pack 2", label: "Pack 2 (Tests 4–6)" },
                       { id: "Both Packs", label: "Combo Both (All 6 Tests)" },
                     ].map((opt) => (
                       <button
