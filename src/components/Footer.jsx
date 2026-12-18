@@ -186,25 +186,25 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Distinct High-Contrast Off-White / Dark-White Bottom Policy Bar (Zero Dead Black Gap) */}
-      <div className="relative z-10 border-t border-white/15 bg-[#d6dae0] dark:bg-[#d6dae0] text-neutral-900">
-        <div className="max-w-5xl mx-auto px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-800">
-            <Link href="/privacy-policy" className="hover:text-[#0f4c81] transition">
+      {/* Tight High-Contrast Policy Row on Matching Black Background */}
+      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6">
+        <div className="border-t border-white/15 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-200">
+            <Link href="/privacy-policy" className="hover:text-white transition">
               Privacy Policy
             </Link>
-            <Link href="/terms-of-use" className="hover:text-[#0f4c81] transition">
+            <Link href="/terms-of-use" className="hover:text-white transition">
               Terms &amp; Conditions
             </Link>
-            <Link href="/terms-of-use" className="hover:text-[#0f4c81] transition">
+            <Link href="/terms-of-use" className="hover:text-white transition">
               Refund &amp; Cancellation Policy
             </Link>
-            <Link href="/contact-us" className="hover:text-[#0f4c81] transition">
+            <Link href="/contact-us" className="hover:text-white transition">
               Contact Us
             </Link>
           </div>
 
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-700">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-300">
             Payments Secured by Razorpay
           </p>
         </div>
