@@ -89,7 +89,11 @@ export async function signOut() {
 
 /** Starts Google OAuth; the browser is redirected away and returns to `nextPath`. */
 export async function signInWithGoogle(nextPath) {
-  const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `igts_oauth_next=${encodeURIComponent(nextPath)}; Path=/; Max-Age=600; SameSite=Lax${secure}`;
+  }
+  const redirectTo = `${window.location.origin}/auth/callback`;
   const { error } = await getSupabaseBrowserClient().auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo },

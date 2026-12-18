@@ -31,6 +31,7 @@ const SignUp = () => {
   const [LocalOTP, setLocalOTP] = useState(new Array(4).fill(""));
   const isFirstRef = useRef(true);
   const [otherBranch, setOtherBranch] = useState("");
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
     if (!showOtpStep || resendtimer <= 0) return;
@@ -41,12 +42,15 @@ const SignUp = () => {
   }, [showOtpStep, resendtimer]);
 
   const handleGoogle = async () => {
+    if (googleBusy) return;
+    setGoogleBusy(true);
     const k = toast.loading("Redirecting to Google...");
     isFirstRef.current = false;
     try {
       await signInWithGoogle("/sign-up?oauth=google");
     } catch (error) {
       toast.dismiss(k);
+      setGoogleBusy(false);
       toast.error(error?.message || "Failed to start Google sign-up.");
       console.error(error);
     }
@@ -349,8 +353,9 @@ const SignUp = () => {
 
                 <button
                   type="button"
+                  disabled={googleBusy}
                   onClick={handleGoogle}
-                  className="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center gap-3 transition"
+                  className="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center gap-3 transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <svg className="w-4 h-4" preserveAspectRatio="xMidYMid" viewBox="0 0 256 262">
                     <path
