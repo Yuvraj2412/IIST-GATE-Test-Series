@@ -11,7 +11,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const { uid, userDetails } = useSelector((state) => state.auth);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountExpanded, setAccountExpanded] = useState(false);
   const accountPillRef = useRef(null);
 
@@ -23,7 +22,6 @@ export default function Navbar() {
   }, [uid]);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
     setAccountExpanded(false);
   }, [pathname]);
 
@@ -37,8 +35,6 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  const isActive = (href) => pathname === href || pathname?.startsWith(`${href}/`);
-
   const handleSignOut = async () => {
     await signOut();
     window.location.href = "/";
@@ -49,55 +45,17 @@ export default function Navbar() {
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[70px] flex items-center justify-between gap-4">
         <BrandLogo variant="light" size="md" href="/" />
 
-        {/* Minimal Center Nav: Signed-in Workspace Only */}
-        {isLoggedIn && (
-          <nav className="hidden md:flex items-center gap-7 h-full">
-            <Link
-              href="/registered-tests"
-              className={`relative h-full inline-flex items-center text-sm whitespace-nowrap transition-colors ${
-                isActive("/registered-tests")
-                  ? "text-[#0b2545] dark:text-white font-bold"
-                  : "text-slate-600 dark:text-neutral-300 font-medium hover:text-slate-950 dark:hover:text-white"
-              }`}
-            >
-              My Tests
-              {isActive("/registered-tests") && (
-                <span className="absolute bottom-3 left-0 right-0 h-[2.5px] rounded-full bg-[#1565c0] dark:bg-sky-400" />
-              )}
-            </Link>
-            <Link
-              href="/dashboard/results"
-              className={`relative h-full inline-flex items-center text-sm whitespace-nowrap transition-colors ${
-                pathname?.startsWith("/dashboard/results")
-                  ? "text-[#0b2545] dark:text-white font-bold"
-                  : "text-slate-600 dark:text-neutral-300 font-medium hover:text-slate-950 dark:hover:text-white"
-              }`}
-            >
-              Results
-              {pathname?.startsWith("/dashboard/results") && (
-                <span className="absolute bottom-3 left-0 right-0 h-[2.5px] rounded-full bg-[#1565c0] dark:bg-sky-400" />
-              )}
-            </Link>
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className={`relative h-full inline-flex items-center text-sm whitespace-nowrap transition-colors ${
-                  isActive("/admin")
-                    ? "text-amber-600 dark:text-amber-300 font-bold"
-                    : "text-amber-700 dark:text-amber-400 font-semibold hover:text-amber-900 dark:hover:text-amber-200"
-                }`}
-              >
-                Admin
-                {isActive("/admin") && (
-                  <span className="absolute bottom-3 left-0 right-0 h-[2.5px] rounded-full bg-amber-500" />
-                )}
-              </Link>
-            )}
-          </nav>
-        )}
-
-        {/* Right Controls: Single Theme Cycle Button + Single Overlapping Auth/Account Pill */}
+        {/* Right Controls: Optional Admin Link + Single Theme Cycle Button + Unified Auth/Account Pill */}
         <div className="flex items-center gap-2.5 sm:gap-3">
+          {isLoggedIn && isAdmin && (
+            <Link
+              href="/admin"
+              className="inline-flex items-center px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition whitespace-nowrap"
+            >
+              Admin
+            </Link>
+          )}
+
           <ThemeToggle />
 
           {isLoggedIn ? (
@@ -107,7 +65,7 @@ export default function Navbar() {
               onMouseLeave={() => setAccountExpanded(false)}
               className="group relative inline-flex items-center"
             >
-              {/* Overlapping Slide-Out Sign Out Pill (emerges from behind Dashboard pill) */}
+              {/* Overlapping Slide-Out Sign Out Pill */}
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -170,70 +128,8 @@ export default function Navbar() {
               </Link>
             </div>
           )}
-
-          {/* Mobile Hamburger (Signed-in quick links on < md) */}
-          {isLoggedIn && (
-            <button
-              type="button"
-              aria-label="Toggle workspace menu"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-900 border border-slate-200 dark:border-neutral-800 transition"
-            >
-              {mobileMenuOpen ? (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
-            </button>
-          )}
         </div>
       </div>
-
-      {/* Compact Mobile Drawer for Signed-In Workspace */}
-      {isLoggedIn && mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-neutral-800 bg-white dark:bg-black">
-          <div className="px-4 py-3 space-y-1">
-            <Link
-              href="/registered-tests"
-              className="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
-            >
-              My Tests
-            </Link>
-            <Link
-              href="/dashboard/results"
-              className="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
-            >
-              Results
-            </Link>
-            <Link
-              href="/dashboard"
-              className="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900"
-            >
-              Dashboard
-            </Link>
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="block px-4 py-2.5 rounded-lg text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50"
-              >
-                Admin Console →
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="w-full mt-1 px-4 py-2.5 rounded-lg text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 text-left"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

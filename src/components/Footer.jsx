@@ -45,7 +45,7 @@ const SOCIAL_LINKS = [
     label: "TWITTER",
     href: "https://x.com/dhanakiist",
     icon: (
-      <svg className="w-3 h-3 text-neutral-200 flex-shrink-0" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+      <svg className="w-3 h-3 text-neutral-100 flex-shrink-0" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
         <path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z" />
       </svg>
     ),
@@ -54,18 +54,18 @@ const SOCIAL_LINKS = [
 
 const Footer = () => {
   return (
-    <footer className="relative bg-[#070709] dark:bg-black text-neutral-300 border-t border-white/10 dark:border-neutral-800 overflow-hidden">
-      {/* Subtle warm ember glow like DHANAK footer */}
+    <footer className="relative bg-[#070709] dark:bg-black text-neutral-200 border-t border-white/15 dark:border-neutral-800 overflow-hidden">
+      {/* Subtle warm ember glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 -left-20 w-72 h-72 rounded-full bg-amber-500/[0.06] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 pt-9 pb-7">
+      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 pt-8 pb-5">
         {/* Compact 3-Column DHANAK-Style Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Left: DHANAK / IGTS Identity + Social Pills */}
-          <div className="md:col-span-5 space-y-3.5">
+          <div className="md:col-span-5 space-y-3">
             <a
               href="https://dhanakiist.org"
               target="_blank"
@@ -97,19 +97,19 @@ const Footer = () => {
               </div>
             </a>
 
-            <p className="text-xs sm:text-[13px] leading-relaxed text-neutral-400 max-w-sm">
+            <p className="text-xs sm:text-[13px] leading-relaxed text-neutral-300 max-w-sm">
               Official GATE 2027 Mock Test Series organised under Dhanak 2027 at the Indian
               Institute of Space Science and Technology.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
               {SOCIAL_LINKS.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-amber-400/50 hover:bg-white/[0.08] text-[10px] font-bold tracking-[0.14em] text-neutral-200 transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/25 bg-white/[0.06] hover:border-amber-400/70 hover:bg-white/[0.12] text-[10px] font-bold tracking-[0.12em] text-neutral-100 transition"
                 >
                   {item.icon}
                   <span>{item.label}</span>
@@ -119,7 +119,7 @@ const Footer = () => {
           </div>
 
           {/* Middle: Compact — EXPLORE 2-Column Link Grid */}
-          <div className="md:col-span-3 space-y-3.5 md:pt-1">
+          <div className="md:col-span-3 space-y-3 md:pt-1">
             <div className="flex items-center gap-2.5">
               <span className="h-[1.5px] w-5 bg-[#e48a5c]" aria-hidden="true" />
               <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f3b48c]">
@@ -128,26 +128,26 @@ const Footer = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 text-xs font-semibold uppercase tracking-[0.08em]">
-              <Link href="/home" className="text-neutral-200 hover:text-sky-300 transition">
+              <Link href="/home" className="text-neutral-100 hover:text-sky-300 transition">
                 Home
               </Link>
-              <Link href="/tests" className="text-neutral-200 hover:text-sky-300 transition">
+              <Link href="/tests" className="text-neutral-100 hover:text-sky-300 transition">
                 Mock Tests
               </Link>
-              <Link href="/about" className="text-neutral-200 hover:text-sky-300 transition">
+              <Link href="/about" className="text-neutral-100 hover:text-sky-300 transition">
                 About
               </Link>
-              <Link href="/faqs" className="text-neutral-200 hover:text-sky-300 transition">
+              <Link href="/faqs" className="text-neutral-100 hover:text-sky-300 transition">
                 FAQs
               </Link>
-              <Link href="/contact-us" className="text-neutral-200 hover:text-sky-300 transition">
+              <Link href="/contact-us" className="text-neutral-100 hover:text-sky-300 transition">
                 Contact
               </Link>
               <a
                 href="https://dhanakiist.org"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sky-400 hover:text-white transition inline-flex items-center gap-1"
+                className="text-sky-300 hover:text-white transition inline-flex items-center gap-1"
               >
                 <span>Dhanak</span>
                 <span aria-hidden="true">↗</span>
@@ -156,12 +156,12 @@ const Footer = () => {
           </div>
 
           {/* Right: Compact Festival Badge + Institutional Info */}
-          <div className="md:col-span-4 flex flex-col items-start md:items-end justify-between gap-5 md:pt-0.5">
+          <div className="md:col-span-4 flex flex-col items-start md:items-end justify-between gap-4 md:pt-0.5">
             <a
               href="https://dhanakiist.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-sky-400/40 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-200 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/25 bg-white/[0.06] hover:border-sky-400/50 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-100 transition"
             >
               <span className="relative w-4 h-4 rounded-full overflow-hidden bg-white flex-shrink-0">
                 <Image
@@ -175,8 +175,8 @@ const Footer = () => {
               <span>IGTS · DHANAK 2027</span>
             </a>
 
-            <div className="text-left md:text-right text-xs leading-relaxed text-neutral-400 space-y-0.5">
-              <p className="text-neutral-300">
+            <div className="text-left md:text-right text-xs leading-relaxed text-neutral-300 space-y-0.5">
+              <p className="text-neutral-200 font-medium">
                 © 2027 Indian Institute of Space Science &amp; Technology
               </p>
               <p>Dept. of Space, Govt. of India</p>
@@ -184,25 +184,27 @@ const Footer = () => {
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Hairline Policy Strip */}
-        <div className="mt-7 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-            <Link href="/privacy-policy" className="hover:text-white transition">
+      {/* Distinct High-Contrast Off-White / Dark-White Bottom Policy Bar (Zero Dead Black Gap) */}
+      <div className="relative z-10 border-t border-white/15 bg-[#d6dae0] dark:bg-[#d6dae0] text-neutral-900">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-800">
+            <Link href="/privacy-policy" className="hover:text-[#0f4c81] transition">
               Privacy Policy
             </Link>
-            <Link href="/terms-of-use" className="hover:text-white transition">
+            <Link href="/terms-of-use" className="hover:text-[#0f4c81] transition">
               Terms &amp; Conditions
             </Link>
-            <Link href="/terms-of-use" className="hover:text-white transition">
+            <Link href="/terms-of-use" className="hover:text-[#0f4c81] transition">
               Refund &amp; Cancellation Policy
             </Link>
-            <Link href="/contact-us" className="hover:text-white transition">
+            <Link href="/contact-us" className="hover:text-[#0f4c81] transition">
               Contact Us
             </Link>
           </div>
 
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-700">
             Payments Secured by Razorpay
           </p>
         </div>
