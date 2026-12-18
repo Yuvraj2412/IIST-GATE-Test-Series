@@ -18,9 +18,9 @@ const displaySerif = Playfair_Display({
 const STREAM_CARD_THEMES = {
   "gate-mock-for-ece-electrical": {
     cardBg:
-      "bg-gradient-to-br from-[#ebf3ff] via-[#f4f9ff] to-[#e2eeff] border-[#c8defc] hover:border-[#96c0fa] dark:from-[#0f2242] dark:via-[#0d1c36] dark:to-[#0a162c] dark:border-sky-400/25 dark:hover:border-sky-400/50",
+      "bg-gradient-to-br from-[#ebf3ff] via-[#f4f9ff] to-[#e2eeff] border-[#c8defc] hover:border-[#96c0fa] dark:from-[#0f0f11] dark:via-[#0b0b0d] dark:to-[#08080a] dark:border-neutral-800 dark:hover:border-sky-500/50",
     iconWrap:
-      "bg-[#dceaff] text-[#1558b0] border-[#bfd7fc] dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/30",
+      "bg-[#dceaff] text-[#1558b0] border-[#bfd7fc] dark:bg-sky-500/10 dark:text-sky-400 dark:border-sky-500/25",
     topics: "Analog | Digital | Signals | Control | Networks",
     icon: (
       <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -32,9 +32,9 @@ const STREAM_CARD_THEMES = {
   },
   "gate-mock-for-aerospace": {
     cardBg:
-      "bg-gradient-to-br from-[#efeeff] via-[#f6f5ff] to-[#e6e4ff] border-[#d3d0fb] hover:border-[#afaaf7] dark:from-[#191d45] dark:via-[#121636] dark:to-[#0d112b] dark:border-indigo-400/25 dark:hover:border-indigo-400/50",
+      "bg-gradient-to-br from-[#efeeff] via-[#f6f5ff] to-[#e6e4ff] border-[#d3d0fb] hover:border-[#afaaf7] dark:from-[#0f0f11] dark:via-[#0b0b0d] dark:to-[#08080a] dark:border-neutral-800 dark:hover:border-indigo-500/50",
     iconWrap:
-      "bg-[#e3e0ff] text-[#3949ab] border-[#c8c3fa] dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/30",
+      "bg-[#e3e0ff] text-[#3949ab] border-[#c8c3fa] dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/25",
     topics: "Flight Mechanics | Propulsion | Aerodynamics & Space Dynamics",
     icon: (
       <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -49,9 +49,9 @@ const STREAM_CARD_THEMES = {
   },
   "gate-mock-for-mechanical": {
     cardBg:
-      "bg-gradient-to-br from-[#e7faf5] via-[#f1fcf9] to-[#dbf5ee] border-[#bdebe0] hover:border-[#8cdbc9] dark:from-[#0b2a33] dark:via-[#0a212b] dark:to-[#081924] dark:border-teal-400/25 dark:hover:border-teal-400/50",
+      "bg-gradient-to-br from-[#e7faf5] via-[#f1fcf9] to-[#dbf5ee] border-[#bdebe0] hover:border-[#8cdbc9] dark:from-[#0f0f11] dark:via-[#0b0b0d] dark:to-[#08080a] dark:border-neutral-800 dark:hover:border-teal-500/50",
     iconWrap:
-      "bg-[#d3f4eb] text-[#0f766e] border-[#b2e8da] dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-400/30",
+      "bg-[#d3f4eb] text-[#0f766e] border-[#b2e8da] dark:bg-teal-500/10 dark:text-teal-400 dark:border-teal-500/25",
     topics: "Thermodynamics | Fluid Mechanics | SOM | Theory of Machines & Manufacturing",
     icon: (
       <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -166,7 +166,7 @@ export default function Home() {
 
         {/* Overlapping 4-Metric Pill Strip */}
         <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-8 sm:-mt-10">
-          <div className="bg-gradient-to-r from-[#07152e] via-[#0b2147] to-[#07152e] text-white rounded-2xl lg:rounded-full border border-sky-300/20 shadow-[0_14px_34px_rgba(4,12,30,0.22)] px-4 sm:px-8 py-4">
+          <div className="bg-gradient-to-r from-[#07152e] via-[#0b2147] to-[#07152e] dark:from-[#0f0f11] dark:via-[#141417] dark:to-[#0f0f11] text-white rounded-2xl lg:rounded-full border border-sky-300/20 dark:border-neutral-800 shadow-[0_14px_34px_rgba(4,12,30,0.22)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.7)] px-4 sm:px-8 py-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-3 sm:gap-x-4 lg:gap-0 lg:divide-x lg:divide-white/15">
               <div className="flex items-center gap-3 lg:justify-center lg:px-4">
                 <svg className="w-7 h-7 text-[#38bdf8] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -355,7 +355,7 @@ export default function Home() {
 
             {/* Right: Be a Part of GATE 2027 Space Card */}
             <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#06142e] via-[#0b224c] to-[#081a3b] border border-sky-300/20 p-6 sm:p-7 text-white shadow-lg">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#06142e] via-[#0b224c] to-[#081a3b] dark:from-[#0e0e10] dark:via-[#141418] dark:to-[#0c0c0e] border border-sky-300/20 dark:border-neutral-800 p-6 sm:p-7 text-white shadow-lg">
                 {/* Subtle Blueprint Rocket Illustration on Right */}
                 <svg
                   viewBox="0 0 120 160"

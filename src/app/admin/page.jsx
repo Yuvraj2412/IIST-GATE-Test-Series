@@ -386,7 +386,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-[#050d1e] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-black text-slate-900 dark:text-neutral-100">
       <Navbar />
 
       <main className="flex-1 w-full pb-20">
@@ -433,11 +433,11 @@ export default function AdminPage() {
 
         <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
           {loading ? (
-            <div className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 p-16 flex justify-center">
+            <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 p-16 flex justify-center">
               <Loader />
             </div>
           ) : accessError ? (
-            <div className="max-w-lg mx-auto bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4 shadow-sm">
+            <div className="max-w-lg mx-auto bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 p-8 text-center space-y-4 shadow-sm">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 Administrator Access Required
               </h2>
@@ -508,7 +508,7 @@ export default function AdminPage() {
                 ].map((kpi) => (
                   <div
                     key={kpi.label}
-                    className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm"
+                    className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 p-4 shadow-sm"
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {kpi.label}
@@ -522,7 +522,7 @@ export default function AdminPage() {
               </div>
 
               {/* Navigation Tabs */}
-              <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-neutral-800 pb-3">
                 {[
                   { id: "participants", label: `Participants (${data.participants.length})` },
                   { id: "lectures", label: `Lectures Watched (${data.lectureViews.length})` },
@@ -536,7 +536,7 @@ export default function AdminPage() {
                     className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
                       activeTab === tab.id
                         ? "bg-[#0f4c81] dark:bg-[#1565c0] text-white shadow-sm"
-                        : "bg-white dark:bg-[#0c1830] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        : "bg-white dark:bg-[#0c0c0e] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-neutral-800 hover:bg-slate-50 dark:hover:bg-slate-800"
                     }`}
                   >
                     {tab.label}
@@ -546,8 +546,8 @@ export default function AdminPage() {
 
               {/* TAB 1: PARTICIPANTS */}
               {activeTab === "participants" && (
-                <div className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                  <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+                  <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-neutral-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
                       <input
                         type="text"
@@ -587,7 +587,7 @@ export default function AdminPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                      <thead className="bg-slate-50 dark:bg-[#10203d] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                      <thead className="bg-slate-50 dark:bg-[#141416] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-neutral-800">
                         <tr>
                           <th className="py-3 px-4 font-semibold">Participant</th>
                           <th className="py-3 px-4 font-semibold">Branch &amp; College</th>
@@ -667,7 +667,7 @@ export default function AdminPage() {
               {/* TAB 2: LECTURES WATCHED */}
               {activeTab === "lectures" && (
                 <div className="space-y-4">
-                  <div className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
                         <input
@@ -700,7 +700,7 @@ export default function AdminPage() {
                     {showLectureForm && (
                       <form
                         onSubmit={handleSaveLecture}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-4 border-t border-slate-200 dark:border-slate-800"
+                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-4 border-t border-slate-200 dark:border-neutral-800"
                       >
                         <div>
                           <label className="block text-xs font-semibold mb-1">Participant *</label>
@@ -834,10 +834,10 @@ export default function AdminPage() {
                     )}
                   </div>
 
-                  <div className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead className="bg-slate-50 dark:bg-[#10203d] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                        <thead className="bg-slate-50 dark:bg-[#141416] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-neutral-800">
                           <tr>
                             <th className="py-3 px-4 font-semibold">Participant</th>
                             <th className="py-3 px-4 font-semibold">Lecture &amp; Module</th>
@@ -918,7 +918,7 @@ export default function AdminPage() {
               {/* TAB 3: WEBHOOKS (DHANAK WEBSITE & MERCH) */}
               {activeTab === "webhooks" && (
                 <div className="space-y-6">
-                  <div className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 space-y-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                       <div>
                         <h2 className="text-lg font-bold">DHANAK Website &amp; Merch Webhooks</h2>
@@ -948,7 +948,7 @@ export default function AdminPage() {
                     {showWebhookForm && (
                       <form
                         onSubmit={handleCreateWebhook}
-                        className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4"
+                        className="pt-4 border-t border-slate-200 dark:border-neutral-800 space-y-4"
                       >
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
@@ -1054,7 +1054,7 @@ export default function AdminPage() {
                     )}
 
                     {/* Configured Webhooks */}
-                    <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-neutral-800 rounded-xl overflow-hidden">
                       {data.webhooks.length === 0 ? (
                         <div className="p-8 text-center text-sm text-slate-500">
                           No webhooks configured yet. Click &ldquo;+ DHANAK Website Webhook&rdquo; or &ldquo;+ DHANAK Merch Webhook&rdquo; above to add one.
@@ -1145,13 +1145,13 @@ export default function AdminPage() {
                   </div>
 
                   {/* Delivery Logs */}
-                  <div className="bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+                    <div className="px-5 py-3.5 border-b border-slate-200 dark:border-neutral-800">
                       <h3 className="text-sm font-bold">Recent Webhook Deliveries</h3>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
-                        <thead className="bg-slate-50 dark:bg-[#10203d] border-b border-slate-200 dark:border-slate-800">
+                        <thead className="bg-slate-50 dark:bg-[#141416] border-b border-slate-200 dark:border-neutral-800">
                           <tr>
                             <th className="py-2.5 px-4 font-semibold">Endpoint</th>
                             <th className="py-2.5 px-4 font-semibold">Event</th>
@@ -1200,8 +1200,8 @@ export default function AdminPage() {
               {/* TAB 4: SUPPORT & QUICK TOOLS */}
               {activeTab === "support" && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-8 bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="lg:col-span-8 bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+                    <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h2 className="text-base font-bold">Contact Us Support Enquiries</h2>
                         <p className="text-xs text-slate-500 mt-0.5">
@@ -1239,7 +1239,7 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-4 bg-white dark:bg-[#0c1830] rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-3 h-fit">
+                  <div className="lg:col-span-4 bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 space-y-3 h-fit">
                     <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
                       Question Bank &amp; FAQ Shortcuts
                     </h3>

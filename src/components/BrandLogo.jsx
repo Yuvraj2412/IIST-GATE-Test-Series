@@ -48,15 +48,15 @@ export default function BrandLogo({ variant = "light", size = "md", href = "/" }
 
       <div className="flex flex-col leading-none">
         <span
-          className={`font-extrabold tracking-tight text-base sm:text-lg ${
+          className={`font-extrabold tracking-tight text-base sm:text-lg whitespace-nowrap ${
             isDark ? "text-white" : "text-[#0b2545] dark:text-white"
           }`}
         >
           IGTS
         </span>
         <span
-          className={`hidden sm:block text-[11px] font-medium mt-0.5 ${
-            isDark ? "text-slate-300" : "text-slate-500 dark:text-slate-300"
+          className={`hidden sm:block text-[11px] font-medium mt-0.5 whitespace-nowrap ${
+            isDark ? "text-slate-300" : "text-slate-500 dark:text-neutral-400"
           }`}
         >
           IIST Thiruvananthapuram

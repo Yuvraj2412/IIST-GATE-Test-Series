@@ -45,7 +45,7 @@ const SOCIAL_LINKS = [
     label: "TWITTER",
     href: "https://x.com/dhanakiist",
     icon: (
-      <svg className="w-3 h-3 text-slate-200 flex-shrink-0" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+      <svg className="w-3 h-3 text-neutral-200 flex-shrink-0" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
         <path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z" />
       </svg>
     ),
@@ -54,46 +54,42 @@ const SOCIAL_LINKS = [
 
 const Footer = () => {
   return (
-    <footer className="relative bg-gradient-to-b from-[#07132c] via-[#050d1e] to-[#030712] text-slate-300 border-t border-white/10 overflow-hidden">
-      {/* Subtle atmospheric ember & cosmic glow */}
+    <footer className="relative bg-[#070709] dark:bg-black text-neutral-300 border-t border-white/10 dark:border-neutral-800 overflow-hidden">
+      {/* Subtle warm ember glow like DHANAK footer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-amber-500/[0.06] blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-500/[0.07] blur-3xl"
+        className="pointer-events-none absolute -top-20 -left-20 w-72 h-72 rounded-full bg-amber-500/[0.06] blur-3xl"
       />
 
-      <div className="relative z-10 max-w-screen-xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-10">
-        {/* Top 3-Column Spacious Arrangement matching DHANAK Footer */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-          {/* Left Column: DHANAK / IGTS Wordmark + Description + Social Pill Buttons */}
-          <div className="lg:col-span-5 space-y-5">
+      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 pt-9 pb-7">
+        {/* Compact 3-Column DHANAK-Style Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-6 items-start">
+          {/* Left: DHANAK / IGTS Identity + Social Pills */}
+          <div className="md:col-span-5 space-y-3.5">
             <a
               href="https://dhanakiist.org"
               target="_blank"
               rel="noopener noreferrer"
               title="Visit Official Dhanak Website (dhanakiist.org)"
-              className="group inline-flex items-center gap-3.5 focus:outline-none"
+              className="group inline-flex items-center gap-3 focus:outline-none"
             >
-              <div className="relative w-12 h-12 rounded-full overflow-hidden bg-black border border-amber-400/50 group-hover:border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.28)] transition flex-shrink-0">
+              <div className="relative w-11 h-11 rounded-full overflow-hidden bg-black border border-amber-400/50 group-hover:border-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.25)] transition flex-shrink-0">
                 <Image
                   src="/images/dhanak-logo.png"
                   alt="Dhanak 2027 Phoenix"
                   fill
-                  sizes="48px"
+                  sizes="44px"
                   className="object-cover"
                 />
               </div>
               <div className="leading-none">
                 <p
-                  className={`${cinzel.className} text-3xl sm:text-[32px] font-semibold tracking-[0.08em] uppercase bg-gradient-to-b from-[#fff1e4] via-[#f8c9a6] to-[#e48a5c] bg-clip-text text-transparent`}
+                  className={`${cinzel.className} text-[26px] sm:text-[28px] font-semibold tracking-[0.08em] uppercase bg-gradient-to-b from-[#fff1e4] via-[#f8c9a6] to-[#e48a5c] bg-clip-text text-transparent`}
                 >
                   Dhanak.
                 </p>
                 <p
-                  className={`${cinzel.className} mt-1 text-[11px] font-medium tracking-[0.2em] text-[#f3b48c]`}
+                  className={`${cinzel.className} mt-1 text-[10px] font-medium tracking-[0.18em] text-[#f3b48c]`}
                   style={{ fontVariant: "small-caps" }}
                 >
                   Ember from Ashes · IGTS GATE 2027
@@ -101,20 +97,19 @@ const Footer = () => {
               </div>
             </a>
 
-            <p className="text-sm leading-relaxed text-slate-400 max-w-md">
+            <p className="text-xs sm:text-[13px] leading-relaxed text-neutral-400 max-w-sm">
               Official GATE 2027 Mock Test Series organised under Dhanak 2027 at the Indian
               Institute of Space Science and Technology.
             </p>
 
-            {/* Social Pill Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               {SOCIAL_LINKS.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/[0.03] hover:border-amber-400/50 hover:bg-white/[0.08] text-[11px] font-bold tracking-[0.14em] text-slate-200 transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-amber-400/50 hover:bg-white/[0.08] text-[10px] font-bold tracking-[0.14em] text-neutral-200 transition"
                 >
                   {item.icon}
                   <span>{item.label}</span>
@@ -123,36 +118,36 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Middle Column: — EXPLORE (Clean 2-Column Link Grid, no Test Series column) */}
-          <div className="lg:col-span-4 space-y-5 lg:pt-1">
-            <div className="flex items-center gap-3">
-              <span className="h-[1.5px] w-6 bg-[#e48a5c]" aria-hidden="true" />
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f3b48c]">
+          {/* Middle: Compact — EXPLORE 2-Column Link Grid */}
+          <div className="md:col-span-3 space-y-3.5 md:pt-1">
+            <div className="flex items-center gap-2.5">
+              <span className="h-[1.5px] w-5 bg-[#e48a5c]" aria-hidden="true" />
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f3b48c]">
                 Explore
               </h3>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.1em]">
-              <Link href="/home" className="text-slate-200 hover:text-sky-300 transition">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 text-xs font-semibold uppercase tracking-[0.08em]">
+              <Link href="/home" className="text-neutral-200 hover:text-sky-300 transition">
                 Home
               </Link>
-              <Link href="/about" className="text-slate-200 hover:text-sky-300 transition">
+              <Link href="/tests" className="text-neutral-200 hover:text-sky-300 transition">
+                Mock Tests
+              </Link>
+              <Link href="/about" className="text-neutral-200 hover:text-sky-300 transition">
                 About
               </Link>
-              <Link href="/faqs" className="text-slate-200 hover:text-sky-300 transition">
+              <Link href="/faqs" className="text-neutral-200 hover:text-sky-300 transition">
                 FAQs
               </Link>
-              <Link href="/dashboard" className="text-slate-200 hover:text-sky-300 transition">
-                Dashboard
-              </Link>
-              <Link href="/contact-us" className="text-slate-200 hover:text-sky-300 transition">
+              <Link href="/contact-us" className="text-neutral-200 hover:text-sky-300 transition">
                 Contact
               </Link>
               <a
                 href="https://dhanakiist.org"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sky-300 hover:text-white transition inline-flex items-center gap-1"
+                className="text-sky-400 hover:text-white transition inline-flex items-center gap-1"
               >
                 <span>Dhanak</span>
                 <span aria-hidden="true">↗</span>
@@ -160,13 +155,13 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Right Column: Festival Badge + Right-Aligned Institutional Info */}
-          <div className="lg:col-span-3 flex flex-col items-start lg:items-end justify-between gap-8 lg:h-full lg:pt-0.5">
+          {/* Right: Compact Festival Badge + Institutional Info */}
+          <div className="md:col-span-4 flex flex-col items-start md:items-end justify-between gap-5 md:pt-0.5">
             <a
               href="https://dhanakiist.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-sky-400/40 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-200 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-sky-400/40 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-200 transition"
             >
               <span className="relative w-4 h-4 rounded-full overflow-hidden bg-white flex-shrink-0">
                 <Image
@@ -180,9 +175,9 @@ const Footer = () => {
               <span>IGTS · DHANAK 2027</span>
             </a>
 
-            <div className="text-left lg:text-right text-xs leading-relaxed text-slate-400 space-y-1">
-              <p className="text-slate-300">
-                © 2027 Indian Institute of Space Science and Technology
+            <div className="text-left md:text-right text-xs leading-relaxed text-neutral-400 space-y-0.5">
+              <p className="text-neutral-300">
+                © 2027 Indian Institute of Space Science &amp; Technology
               </p>
               <p>Dept. of Space, Govt. of India</p>
               <p>Valiamala, Thiruvananthapuram – 695547</p>
@@ -190,9 +185,9 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Hairline Policy & Payments Strip */}
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        {/* Bottom Hairline Policy Strip */}
+        <div className="mt-7 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
             <Link href="/privacy-policy" className="hover:text-white transition">
               Privacy Policy
             </Link>
@@ -207,7 +202,7 @@ const Footer = () => {
             </Link>
           </div>
 
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
             Payments Secured by Razorpay
           </p>
         </div>

@@ -15,11 +15,11 @@
 }
 
 html.dark {
-  --background: #050d1e;
-  --foreground: #f1f5f9;
-  --surface: #0c1830;
-  --surface-subtle: #11213f;
-  --border-color: #1e3357;
+  --background: #000000;
+  --foreground: #f5f5f5;
+  --surface: #0b0b0c;
+  --surface-subtle: #141416;
+  --border-color: #262626;
 }
 
 html {
@@ -68,6 +68,11 @@ h6 {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+html.dark .cosmicHeader {
+  background: linear-gradient(180deg, #050506 0%, #0c0c0e 100%);
+  border-bottom: 1px solid #262626;
+}
+
 .cosmicGrid {
   display: none;
 }
@@ -87,33 +92,33 @@ h6 {
 }
 
 /* =====================================================================
-   Global Dark Theme Compatibility Layer
+   Global True-Black Dark Theme Compatibility Layer
    Uses :where(html.dark) (0-specificity wrapper) so explicit Tailwind
    `dark:*` classes always take priority over fallback overrides.
    ===================================================================== */
 :where(html.dark) .bg-\[\#f8fafc\],
 :where(html.dark) .bg-gray-100,
 :where(html.dark) .bg-slate-100 {
-  background-color: #050d1e;
+  background-color: #000000;
 }
 
 :where(html.dark) .bg-white {
-  background-color: #0c1830;
+  background-color: #0c0c0e;
 }
 
 :where(html.dark) .bg-white\/95 {
-  background-color: rgba(7, 19, 44, 0.95);
+  background-color: rgba(0, 0, 0, 0.95);
 }
 
 :where(html.dark) .bg-slate-50,
 :where(html.dark) .bg-slate-50\/70,
 :where(html.dark) .bg-slate-50\/50,
 :where(html.dark) .bg-gray-50 {
-  background-color: #10203d;
+  background-color: #141416;
 }
 
 :where(html.dark) .bg-sky-50 {
-  background-color: rgba(14, 165, 233, 0.14);
+  background-color: rgba(56, 189, 248, 0.12);
 }
 
 :where(html.dark) .border-slate-200,
@@ -121,39 +126,39 @@ h6 {
 :where(html.dark) .border-slate-300,
 :where(html.dark) .border-gray-200,
 :where(html.dark) .border-gray-300 {
-  border-color: #1e3357;
+  border-color: #262626;
 }
 
 :where(html.dark) .border-slate-100 {
-  border-color: #16294a;
+  border-color: #1f1f22;
 }
 
 :where(html.dark) .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
 :where(html.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #1e3357;
+  border-color: #262626;
 }
 
 :where(html.dark) .text-slate-900,
 :where(html.dark) .text-\[\#0b2545\],
 :where(html.dark) .text-gray-900,
 :where(html.dark) .text-gray-800 {
-  color: #f1f5f9;
+  color: #f5f5f5;
 }
 
 :where(html.dark) .text-slate-800,
 :where(html.dark) .text-slate-700,
 :where(html.dark) .text-gray-700 {
-  color: #e2e8f0;
+  color: #e5e5e5;
 }
 
 :where(html.dark) .text-slate-600,
 :where(html.dark) .text-gray-600 {
-  color: #cbd5e1;
+  color: #a3a3a3;
 }
 
 :where(html.dark) .text-slate-500,
 :where(html.dark) .text-gray-500 {
-  color: #94a3b8;
+  color: #8a8a8f;
 }
 
 :where(html.dark) .text-\[\#0f4c81\],
@@ -163,39 +168,39 @@ h6 {
 
 :where(html.dark) .hover\:bg-slate-50:hover,
 :where(html.dark) .hover\:bg-slate-100:hover {
-  background-color: #16294a;
+  background-color: #1c1c1f;
 }
 
 :where(html.dark) input:not([type="checkbox"]):not([type="radio"]),
 :where(html.dark) select,
 :where(html.dark) textarea {
-  background-color: #091429;
-  border-color: #253e68;
-  color: #f1f5f9;
+  background-color: #0a0a0c;
+  border-color: #2c2c30;
+  color: #f5f5f5;
 }
 
 :where(html.dark) input::placeholder,
 :where(html.dark) textarea::placeholder {
-  color: #64748b;
+  color: #737373;
 }
 
 :where(html.dark) table thead {
-  background-color: #10203d;
-  color: #e2e8f0;
+  background-color: #141416;
+  color: #e5e5e5;
 }
 
 :where(html.dark) table tbody tr {
-  border-color: #1e3357;
+  border-color: #262626;
 }
 
 html.dark .custom-scrollbar::-webkit-scrollbar-track {
-  background: #0a1529;
+  background: #0a0a0a;
 }
 html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #28426d;
+  background: #2e2e32;
 }
 html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #3b5f9a;
+  background: #404046;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
