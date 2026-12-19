@@ -166,6 +166,31 @@ html.dark .cosmicHeader {
   color: #38bdf8;
 }
 
+:where(html.dark) .bg-green-100,
+:where(html.dark) .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #a7f3d0;
+}
+
+:where(html.dark) .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+}
+
+:where(html.dark) .bg-orange-100 {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+}
+
+:where(html.dark) .bg-blue-100 {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+}
+
+:where(html.dark) .bg-neutral-50 {
+  background-color: #141417;
+}
+
 :where(html.dark) .hover\:bg-slate-50:hover,
 :where(html.dark) .hover\:bg-slate-50\/50:hover,
 :where(html.dark) .hover\:bg-slate-50\/60:hover,
@@ -174,8 +199,20 @@ html.dark .cosmicHeader {
 :where(html.dark) .hover\:bg-slate-100:hover,
 :where(html.dark) .hover\:bg-gray-50:hover,
 :where(html.dark) .hover\:bg-gray-100:hover,
+:where(html.dark) .hover\:bg-gray-200:hover,
+:where(html.dark) .hover\:bg-neutral-100:hover,
+:where(html.dark) .hover\:bg-neutral-200:hover,
+:where(html.dark) .hover\:bg-green-50:hover,
 :where(html.dark) table tbody tr:hover {
-  background-color: #18181b;
+  background-color: #27272a;
+}
+
+:where(html.dark) .hover\:text-slate-900:hover,
+:where(html.dark) .hover\:text-slate-800:hover,
+:where(html.dark) .hover\:text-gray-900:hover,
+:where(html.dark) .hover\:text-gray-800:hover,
+:where(html.dark) .hover\:text-black:hover {
+  color: #ffffff;
 }
 
 :where(html.dark) input:not([type="checkbox"]):not([type="radio"]),

@@ -1,4 +1,4 @@
-export function resetPasswordEmail(resetUrl, supportEmail = "dhanak2k25@gmail.com") {
+export function resetPasswordEmail(resetUrl, supportEmail = "igts.dhanak@gmail.com") {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

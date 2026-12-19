@@ -140,8 +140,8 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               Email:{" "}
-              <a href="mailto:dhanak2k25@gmail.com" className="text-[#0f4c81] underline font-medium">
-                dhanak2k25@gmail.com
+              <a href="mailto:igts.dhanak@gmail.com" className="text-[#0f4c81] underline font-medium">
+                igts.dhanak@gmail.com
               </a>{" "}
               ·{" "}
               <Link href="/contact-us" className="text-[#0f4c81] underline font-medium">

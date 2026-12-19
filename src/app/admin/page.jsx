@@ -1384,7 +1384,7 @@ export default function AdminPage() {
                         </button>
                         <Link
                           href="/addQuestion"
-                          className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                          className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 transition"
                         >
                           + Single Question Form
                         </Link>
@@ -1413,7 +1413,7 @@ export default function AdminPage() {
                             </tr>
                           ) : (
                             questionBank.papers.map((p) => (
-                              <tr key={`${p.domainId}-${p.packId}-${p.testId}`} className="hover:bg-slate-50 dark:hover:bg-neutral-900">
+                              <tr key={`${p.domainId}-${p.packId}-${p.testId}`} className="hover:bg-slate-50 dark:hover:bg-neutral-800">
                                 <td className="py-3 px-4 font-bold">{p.domainId}</td>
                                 <td className="py-3 px-4">{p.packId}</td>
                                 <td className="py-3 px-4 font-medium">{p.testId}</td>
@@ -1442,14 +1442,14 @@ export default function AdminPage() {
                         <button
                           type="button"
                           onClick={() => downloadSampleTemplate("csv")}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 transition"
                         >
                           ↓ Sample CSV
                         </button>
                         <button
                           type="button"
                           onClick={() => downloadSampleTemplate("json")}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 transition"
                         >
                           ↓ Sample JSON
                         </button>
@@ -1478,7 +1478,7 @@ export default function AdminPage() {
                           ))}
                         </div>
 
-                        <label className="inline-flex items-center gap-2 cursor-pointer px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition">
+                        <label className="inline-flex items-center gap-2 cursor-pointer px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 transition">
                           <span>Choose .csv / .json file</span>
                           <input
                             type="file"

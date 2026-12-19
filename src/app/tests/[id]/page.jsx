@@ -301,8 +301,8 @@ export default function TestDetails({ params }) {
                   onClick={() => setActiveTab(tab.id)}
                   className={`py-4 text-sm sm:text-base font-medium border-b-2 whitespace-nowrap transition ${
                     active
-                      ? "border-[#0f4c81] text-[#0f4c81] font-semibold"
-                      : "border-transparent text-slate-600 hover:text-slate-900"
+                      ? "border-[#0f4c81] dark:border-sky-400 text-[#0f4c81] dark:text-sky-400 font-semibold"
+                      : "border-transparent text-slate-600 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-neutral-800/80 px-2 rounded-t-md"
                   }`}
                 >
                   {tab.label}
@@ -344,7 +344,7 @@ export default function TestDetails({ params }) {
                         className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition ${
                           selectedPack === opt.id
                             ? "bg-[#0f4c81] text-white border-[#0f4c81]"
-                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                            : "bg-slate-50 dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-800"
                         }`}
                       >
                         {opt.label}
@@ -363,7 +363,7 @@ export default function TestDetails({ params }) {
                       </thead>
                       <tbody className="divide-y divide-slate-200 tabular-nums">
                         {activeScheduleEntries.map(([k, dateVal], idx) => (
-                          <tr key={k} className="hover:bg-slate-50/60 dark:hover:bg-neutral-900 transition-colors">
+                          <tr key={k} className="hover:bg-slate-50/60 dark:hover:bg-neutral-800 transition-colors">
                             <td className="py-3 px-4 border-r border-slate-200 font-medium text-slate-900">
                               Mock Test {idx + 1}
                             </td>

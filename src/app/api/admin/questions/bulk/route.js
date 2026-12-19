@@ -215,24 +215,27 @@ function normalizeQuestionRow(raw, idx, uploadedBy) {
     negativeMarks = Number((marks / 3).toFixed(2));
   }
 
-  return {
-    record: {
-      questionId,
-      domainId,
-      packId,
-      testId,
-      section,
-      type,
-      questionText,
-      diagramLink,
-      options,
-      correctAnswers,
-      marks,
-      negativeMarks,
-      difficulty: VALID_DIFFICULTIES.has(difficulty) ? difficulty : "medium",
-      uploadedBy,
-    },
-  };
+    const solution = String(raw.solution || raw.explanation || "").trim() || null;
+
+    return {
+      record: {
+        questionId,
+        domainId,
+        packId,
+        testId,
+        section,
+        type,
+        questionText,
+        diagramLink,
+        options,
+        correctAnswers,
+        marks,
+        negativeMarks,
+        difficulty: VALID_DIFFICULTIES.has(difficulty) ? difficulty : "medium",
+        uploadedBy,
+        ...(solution ? { solution } : {}),
+      },
+    };
 }
 
 /** GET /api/admin/questions/bulk — returns question bank summary by (domainId, packId, testId). */
@@ -342,21 +345,29 @@ export async function POST(req) {
     }
 
     const supabase = getSupabaseAdmin();
-    let dbError = null;
-    let savedRows = [];
+    const writeRows = async (rows) => {
+      if (upsert) {
+        return supabase
+          .from("questions")
+          .upsert(rows, { onConflict: "questionId", ignoreDuplicates: false })
+          .select("id, questionId");
+      }
+      return supabase.from("questions").insert(rows).select("id, questionId");
+    };
 
-    if (upsert) {
-      const res = await supabase
-        .from("questions")
-        .upsert(validRecords, { onConflict: "questionId", ignoreDuplicates: false })
-        .select("id, questionId");
-      dbError = res.error;
-      savedRows = res.data || [];
-    } else {
-      const res = await supabase.from("questions").insert(validRecords).select("id, questionId");
-      dbError = res.error;
-      savedRows = res.data || [];
+    let res = await writeRows(validRecords);
+    if (
+      res.error &&
+      (res.error.code === "PGRST204" ||
+        res.error.code === "42703" ||
+        String(res.error.message || "").includes("solution"))
+    ) {
+      const stripped = validRecords.map(({ solution, ...rest }) => rest);
+      res = await writeRows(stripped);
     }
+
+    const dbError = res.error;
+    const savedRows = res.data || [];
 
     if (dbError) {
       if (dbError.code === "23505") {

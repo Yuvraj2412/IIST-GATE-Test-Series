@@ -89,9 +89,18 @@ export default function ContactUs() {
                 className="w-full max-w-sm h-auto object-contain"
                 priority
               />
-              <div className="mt-5 text-center text-sm text-slate-500">
+              <div className="mt-5 text-center text-sm text-slate-500 space-y-1">
                 <p className="font-semibold text-slate-800">Dhanak 2027 · IIST Valiamala</p>
                 <p>Thiruvananthapuram, Kerala 695547</p>
+                <p className="pt-1">
+                  Support Email:{" "}
+                  <a
+                    href="mailto:igts.dhanak@gmail.com"
+                    className="font-semibold text-[#0f4c81] hover:underline"
+                  >
+                    igts.dhanak@gmail.com
+                  </a>
+                </p>
               </div>
             </div>
 

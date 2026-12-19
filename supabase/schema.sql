@@ -118,6 +118,7 @@ create table if not exists public.questions (
   marks            numeric not null,
   "negativeMarks"  numeric not null default 0,
   difficulty       question_difficulty not null default 'medium',
+  solution         text,
   "uploadedBy"     text,
   "createdAt"      timestamptz not null default now(),
   "updatedAt"      timestamptz not null default now()

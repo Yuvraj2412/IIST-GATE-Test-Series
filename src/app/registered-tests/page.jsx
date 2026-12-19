@@ -105,7 +105,7 @@ export default function RegisteredTests() {
             {Object.entries(schedule).map(([testKey, date]) => (
               <div
                 key={testKey}
-                className="bg-white hover:bg-slate-50/70 dark:hover:bg-neutral-900 rounded-xl p-4 sm:p-5 border border-slate-200 hover:border-slate-400 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-white hover:bg-slate-50/70 dark:hover:bg-neutral-800 rounded-xl p-4 sm:p-5 border border-slate-200 hover:border-slate-400 dark:hover:border-neutral-600 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5">
                   <img

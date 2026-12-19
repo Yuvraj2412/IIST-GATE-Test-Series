@@ -1,4 +1,4 @@
-export function signupOtp(otp, supportEmail = "dhanak2k25@gmail.com") {
+export function signupOtp(otp, supportEmail = "igts.dhanak@gmail.com") {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

@@ -7,7 +7,7 @@ export const registrationEmail = (
   email,
   {
     orderId = "",
-    supportEmail = "dhanak2k25@gmail.com",
+    supportEmail = "igts.dhanak@gmail.com",
     portalUrl = "https://igts.dhanakiist.org/registered-tests",
   } = {}
 ) => {

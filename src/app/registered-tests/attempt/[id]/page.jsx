@@ -56,6 +56,7 @@ export default function AttemptTestLayout({ params }) {
 
     const [verified, setVerified] = useState(false);
     const [isAdminPreview, setIsAdminPreview] = useState(false);
+    const [isSandboxUnlocked, setIsSandboxUnlocked] = useState(false);
 
     const checkRegisteredTestId = async () => {
         try {
@@ -70,6 +71,7 @@ export default function AttemptTestLayout({ params }) {
             if (response.ok && result.valid) {
                 setVerified(true);
                 setIsAdminPreview(Boolean(result.isAdminPreview));
+                setIsSandboxUnlocked(Boolean(result.isSandboxUnlocked));
             } else {
                 setVerified(false);
             }
@@ -303,13 +305,13 @@ export default function AttemptTestLayout({ params }) {
                                             You have <span className="font-semibold text-blue-600">{timeRemaining}</span> remaining to start the test
                                         </span>
                                     </div>
-                                ) : isAdminPreview ? (
+                                ) : isAdminPreview || isSandboxUnlocked ? (
                                     <div className="flex flex-col gap-1">
                                         <span className="text-emerald-600 font-semibold text-base sm:text-lg">
-                                            Admin CBT Preview Enabled
+                                            {isAdminPreview ? "Admin CBT Preview Enabled" : "Mock Test Ready to Attempt"}
                                         </span>
                                         <span className="text-gray-600 text-xs sm:text-sm">
-                                            Scheduled window starts in <span className="font-semibold text-blue-600">{timeRemaining || testDate}</span> · Unlocked for admin testing
+                                            Scheduled window: <span className="font-semibold text-blue-600">{testDate}</span> · Unlocked for immediate CBT attempt
                                         </span>
                                     </div>
                                 ) : isTestAttemptEnded ? (
@@ -322,7 +324,7 @@ export default function AttemptTestLayout({ params }) {
                             </div>
 
                             {/* Attempt Test Now Button */}
-                            {!testLive && !isAdminPreview && !isTestAttemptEnded && (
+                            {!testLive && !isAdminPreview && !isSandboxUnlocked && !isTestAttemptEnded && (
                                 <button
                                     onClick={() =>
                                         toast("The test has not started yet.", { icon: "⏳" })
@@ -333,7 +335,7 @@ export default function AttemptTestLayout({ params }) {
                                 </button>
                             )}
 
-                            {!testLive && !isAdminPreview && isTestAttemptEnded && (
+                            {!testLive && !isAdminPreview && !isSandboxUnlocked && isTestAttemptEnded && (
                                 <button
                                     onClick={() =>
                                         toast("This test has ended. Thank you for participating!", { icon: "🚫" })
@@ -344,7 +346,7 @@ export default function AttemptTestLayout({ params }) {
                                 </button>
                             )}
 
-                            {(testLive || isAdminPreview) && (
+                            {(testLive || isAdminPreview || isSandboxUnlocked) && (
                                 <button
                                     onClick={() => {
                                         setAttempting(true);

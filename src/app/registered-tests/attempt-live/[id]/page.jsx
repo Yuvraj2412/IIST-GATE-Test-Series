@@ -57,6 +57,7 @@ export default function AttemptLive({ params }) {
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submittedResult, setSubmittedResult] = useState(null);
     const [isAdminPreview, setIsAdminPreview] = useState(false);
+    const [isSandboxUnlocked, setIsSandboxUnlocked] = useState(false);
     const hasSubmittedRef = useRef(false);
 
     const requestFullscreenSafe = () => {
@@ -308,6 +309,7 @@ export default function AttemptLive({ params }) {
             if (response.ok && result.valid) {
                 setVerified(true);
                 setIsAdminPreview(Boolean(result.isAdminPreview));
+                setIsSandboxUnlocked(Boolean(result.isSandboxUnlocked));
             } else {
                 setVerified(false);
             }
@@ -783,7 +785,7 @@ export default function AttemptLive({ params }) {
                                 }
                                 className="bg-[#0f4c81] hover:bg-[#0a3963] text-white py-2.5 px-5 rounded-lg font-semibold shadow-md transition duration-300"
                             >
-                                View Detailed Score Report →
+                                View Score Report &amp; Solutions →
                             </button>
                         )}
                         <button
@@ -860,11 +862,13 @@ export default function AttemptLive({ params }) {
                                                         You have <span className="font-semibold text-blue-600 ">{timeRemaining}</span> remaining to start the test
                                                     </span>
                                                 </div>
-                                            ) : isAdminPreview ? (
-                                                <div className="flex flex-col items-center justify-center gap-1.5 bg-emerald-100 px-4 py-4 rounded-md">
-                                                    <span className="text-emerald-700 font-semibold text-xl">Admin CBT Preview Unlocked</span>
-                                                    <span className="text-gray-700 text-sm sm:text-base">
-                                                        Scheduled window begins in <span className="font-semibold text-blue-600">{timeRemaining || testDate}</span> · Ready to launch immediately for testing
+                                            ) : isAdminPreview || isSandboxUnlocked ? (
+                                                <div className="flex flex-col items-center justify-center gap-1.5 bg-emerald-100 dark:bg-emerald-950/60 px-4 py-4 rounded-md border border-emerald-300 dark:border-emerald-700/60">
+                                                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-xl">
+                                                        {isAdminPreview ? "Admin CBT Preview Unlocked" : "Mock Test Ready"}
+                                                    </span>
+                                                    <span className="text-gray-700 dark:text-neutral-200 text-sm sm:text-base">
+                                                        Scheduled window: <span className="font-semibold text-blue-600 dark:text-sky-400">{testDate}</span> · Ready to launch immediately
                                                     </span>
                                                 </div>
                                             ) : isTestAttemptEnded ? (
@@ -880,7 +884,7 @@ export default function AttemptLive({ params }) {
                                             )}
                                         </div>
                                         <div>
-                                            {!testLive && !isAdminPreview && !isTestAttemptEnded && (
+                                            {!testLive && !isAdminPreview && !isSandboxUnlocked && !isTestAttemptEnded && (
                                                 <button
                                                     onClick={() =>
                                                         toast("The test has not started yet. Please wait.", { icon: "⏳" })
@@ -891,7 +895,7 @@ export default function AttemptLive({ params }) {
                                                 </button>
                                             )}
 
-                                            {!testLive && !isAdminPreview && isTestAttemptEnded && (
+                                            {!testLive && !isAdminPreview && !isSandboxUnlocked && isTestAttemptEnded && (
                                                 <button
                                                     onClick={() =>
                                                         toast("This test has ended. Thank you for participating!", { icon: "🚫" })
@@ -902,7 +906,7 @@ export default function AttemptLive({ params }) {
                                                 </button>
                                             )}
 
-                                            {(testLive || isAdminPreview) && (
+                                            {(testLive || isAdminPreview || isSandboxUnlocked) && (
                                                 <button
                                                     onClick={() => {
                                                         setAttempting(true);
@@ -1037,9 +1041,9 @@ export default function AttemptLive({ params }) {
                                                                         key={question._id}
                                                                         onClick={() => setSelectedQuestionIndex(question._idx)}
                                                                         className={`p-4 cursor-pointer transition ease-in-out duration-200 ${question._idx === selectedQuestionIndex
-                                                                            ? "bg-gray-200 text-black hover:bg-gray-300"
-                                                                            : "hover:bg-gray-50"
-                                                                            } border-b border-gray-300`}
+                                                                            ? "bg-gray-200 text-black hover:bg-gray-300 dark:bg-sky-500/25 dark:text-white dark:border-l-4 dark:border-l-sky-400 dark:hover:bg-sky-500/35"
+                                                                            : "hover:bg-gray-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                                                                            } border-b border-gray-300 dark:border-neutral-800`}
                                                                     >
                                                                         <b>{`QUESTION ${question._idx + 1}`}</b>
                                                                     </li>
@@ -1078,9 +1082,9 @@ export default function AttemptLive({ params }) {
                                                                         key={question._id}
                                                                         onClick={() => setSelectedQuestionIndex(question._idx)}
                                                                         className={`p-4 cursor-pointer transition ease-in-out duration-200 ${question._idx === selectedQuestionIndex
-                                                                            ? "bg-gray-200 text-black hover:bg-gray-300"
-                                                                            : "hover:bg-gray-50"
-                                                                            } border-b border-gray-300`}
+                                                                            ? "bg-gray-200 text-black hover:bg-gray-300 dark:bg-sky-500/25 dark:text-white dark:border-l-4 dark:border-l-sky-400 dark:hover:bg-sky-500/35"
+                                                                            : "hover:bg-gray-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                                                                            } border-b border-gray-300 dark:border-neutral-800`}
                                                                     >
                                                                         <b>{`QUESTION ${question._idx + 1}`}</b>
                                                                     </li>
@@ -1185,8 +1189,8 @@ export default function AttemptLive({ params }) {
                                                                     key={option.optionId}
                                                                     className={`flex items-center px-4 py-3 border rounded-lg cursor-pointer transition duration-200 ease-in-out 
                             ${responses[selectedQuestion._id] === option.optionId || responses[selectedQuestion._id]?.includes(option.optionId)
-                                                                            ? 'bg-green-100 border-green-500' : 'bg-white border-gray-300'} 
-                            hover:bg-green-50`}
+                                                                            ? 'bg-green-100 border-green-500 text-slate-900 dark:bg-emerald-900/55 dark:border-emerald-400 dark:text-white dark:hover:bg-emerald-800/65'
+                                                                            : 'bg-white border-gray-300 text-slate-800 hover:bg-green-50 dark:bg-[#141417] dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:hover:border-neutral-500'}`}
                                                                     onClick={() =>
                                                                         handleMCQSelection(
                                                                             selectedQuestion._id,
@@ -1204,7 +1208,7 @@ export default function AttemptLive({ params }) {
                                                                             )}
                                                                             <label
                                                                                 htmlFor={`option-${option.optionId}`}
-                                                                                className="text-gray-700 text-base cursor-pointer"
+                                                                                className="text-slate-900 dark:text-neutral-100 text-base cursor-pointer"
                                                                                 dangerouslySetInnerHTML={renderLatex(option.optionText)}
                                                                             />
                                                                         </div>
@@ -1246,9 +1250,9 @@ export default function AttemptLive({ params }) {
                                                     <button
                                                         onClick={handlePreviousQuestion}
                                                         disabled={selectedQuestionIndex === 0}
-                                                        className={`py-6 px-10 flex gap-2 justify-start items-center text-md w-full border border-neutral-300 transition ease-in-out duration-500 font-semibold rounded-md ${selectedQuestionIndex === 0
-                                                            ? "bg-gray-50 cursor-not-allowed text-neutral-400"
-                                                            : "bg-neutral-100 hover:bg-neutral-200 text-neutral-600"
+                                                        className={`py-6 px-10 flex gap-2 justify-start items-center text-md w-full border border-neutral-300 dark:border-neutral-700 transition ease-in-out duration-200 font-semibold rounded-md ${selectedQuestionIndex === 0
+                                                            ? "bg-gray-50 cursor-not-allowed text-neutral-400 dark:bg-neutral-900 dark:text-neutral-500"
+                                                            : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-white"
                                                             }`}
                                                     >
                                                         <span>

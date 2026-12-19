@@ -1,5 +1,6 @@
 import { getSupabaseAdmin, withId } from "@/libs/supabase/admin";
 import { dispatchWebhooks } from "@/libs/webhooks";
+import { DEMO_SOLUTIONS_BY_ID } from "@/data/demoQuestions";
 
 const RANK_RANGES = {
   Aerospace: [
@@ -156,6 +157,7 @@ export function computeGateReport(attemptId, domainId, responses = {}, questions
     maxPossibleMarks += marks;
 
     const response = responses[qid] ?? responses[question.questionId];
+    const solutionText = question.solution || DEMO_SOLUTIONS_BY_ID[question.questionId] || "";
     const correctList = Array.isArray(question.correctAnswers)
       ? question.correctAnswers
       : [question.correctAnswers].filter((v) => v !== undefined && v !== null);
@@ -173,6 +175,7 @@ export function computeGateReport(attemptId, domainId, responses = {}, questions
               ),
         yourAnswer: "Not Attempted",
         marks: 0,
+        solution: solutionText,
       });
       continue;
     }
@@ -219,6 +222,7 @@ export function computeGateReport(attemptId, domainId, responses = {}, questions
         correctAnswer: formattedCorrect,
         yourAnswer: formattedGiven,
         marks: Number(marks.toFixed(2)),
+        solution: solutionText,
       });
     } else {
       const penalty = getGateNegativePenalty(question);
@@ -228,6 +232,7 @@ export function computeGateReport(attemptId, domainId, responses = {}, questions
         correctAnswer: formattedCorrect,
         yourAnswer: formattedGiven,
         marks: penalty > 0 ? Number((-penalty).toFixed(2)) : 0,
+        solution: solutionText,
       });
     }
   }
@@ -312,15 +317,28 @@ export async function evaluateAndStoreAttempt(attempt, { forceRecompute = false,
     }
   }
 
-  const { data: allQuestions, error: qErr } = await supabase
+  let { data: allQuestions, error: qErr } = await supabase
     .from("questions")
     .select(
-      "id, questionId, domainId, packId, testId, section, type, questionText, diagramLink, options, correctAnswers, marks, negativeMarks, difficulty"
+      "id, questionId, domainId, packId, testId, section, type, questionText, diagramLink, options, correctAnswers, marks, negativeMarks, difficulty, solution"
     )
     .eq("packId", attempt.packId)
     .eq("testId", attempt.testId)
     .eq("domainId", attempt.domainId)
     .order("createdAt", { ascending: true });
+  if (qErr && (qErr.code === "42703" || String(qErr.message || "").includes("solution"))) {
+    const fallbackRes = await supabase
+      .from("questions")
+      .select(
+        "id, questionId, domainId, packId, testId, section, type, questionText, diagramLink, options, correctAnswers, marks, negativeMarks, difficulty"
+      )
+      .eq("packId", attempt.packId)
+      .eq("testId", attempt.testId)
+      .eq("domainId", attempt.domainId)
+      .order("createdAt", { ascending: true });
+    allQuestions = fallbackRes.data;
+    qErr = fallbackRes.error;
+  }
   if (qErr) throw qErr;
 
   const computed = computeGateReport(

@@ -41,13 +41,7 @@ function buildTransports() {
 }
 
 export function getSupportEmail() {
-  return (
-    process.env.CONTACT_EMAIL ||
-    process.env.MAIL_FROM ||
-    process.env.MAIL_USER ||
-    process.env.SMTP_EMAIL ||
-    "dhanak2k25@gmail.com"
-  ).trim();
+  return (process.env.CONTACT_EMAIL || "igts.dhanak@gmail.com").trim();
 }
 
 export async function sendMail({

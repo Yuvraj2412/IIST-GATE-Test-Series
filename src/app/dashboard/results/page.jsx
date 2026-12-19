@@ -134,7 +134,7 @@ export default function DashboardResults() {
                   {testAttempts.map((attempt) => (
                     <div
                       key={attempt._id}
-                      className="bg-white hover:bg-slate-50/60 dark:hover:bg-neutral-900 rounded-xl p-5 border border-slate-200 hover:border-slate-400 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="bg-white hover:bg-slate-50/60 dark:hover:bg-neutral-800 rounded-xl p-5 border border-slate-200 hover:border-slate-400 dark:hover:border-neutral-600 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div className="flex items-start gap-3.5">
                         <img
@@ -152,11 +152,10 @@ export default function DashboardResults() {
                             </span>
                             <span className="font-medium text-slate-800">{attempt.testId}</span>
                             <span
-                              className={`font-semibold px-2 py-0.5 rounded-md text-xs border ${
-                                attempt.status === "attempting"
+                              className={`font-semibold px-2 py-0.5 rounded-md text-xs border ${attempt.status === "attempting"
                                   ? "bg-amber-50 text-amber-800 border-amber-200"
                                   : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              }`}
+                                }`}
                             >
                               {attempt.status.charAt(0).toUpperCase() + attempt.status.slice(1)}
                             </span>
@@ -176,7 +175,7 @@ export default function DashboardResults() {
                           attempt.testId
                         )}`}
                       >
-                        View Result &amp; Report
+                        View Report &amp; Solutions
                       </Link>
                     </div>
                   ))}

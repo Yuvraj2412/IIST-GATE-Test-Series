@@ -25,11 +25,15 @@ export async function POST(req) {
             );
         }
 
+        const isAdminPreview = ADMIN_ROLES.includes(profile.role);
+        const isSandboxUnlocked = String(test.pid || "").startsWith("pay_sandbox_");
+
         return new Response(
             JSON.stringify({
                 valid: true,
                 test: withId(test),
-                isAdminPreview: ADMIN_ROLES.includes(profile.role),
+                isAdminPreview,
+                isSandboxUnlocked,
             }),
             { status: 200 }
         );
