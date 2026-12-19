@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import React from "react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import style from "@/components/styles/attemptTest.module.css";
@@ -58,7 +58,7 @@ export default function AttemptTestLayout({ params }) {
     const [isAdminPreview, setIsAdminPreview] = useState(false);
     const [isSandboxUnlocked, setIsSandboxUnlocked] = useState(false);
 
-    const checkRegisteredTestId = async () => {
+    const checkRegisteredTestId = useCallback(async () => {
         try {
             const response = await fetch(`/api/verifyRegisteredTestId`, {
                 method: "POST",
@@ -78,7 +78,7 @@ export default function AttemptTestLayout({ params }) {
         } catch {
             setVerified(false);
         }
-    };
+    }, [pageParams.id]);
 
     useEffect(() => {
         if (user) {
@@ -86,7 +86,7 @@ export default function AttemptTestLayout({ params }) {
         } else if (!authLoading) {
             router.push("/sign-in");
         }
-    }, [user, authLoading, router]);
+    }, [user, authLoading, router, checkRegisteredTestId]);
 
     // State for storing the specific test details
     const [testDetails, setTestDetails] = useState(null);
@@ -243,10 +243,12 @@ export default function AttemptTestLayout({ params }) {
                                     </div>
                                 </div>
                                 <div className="w-full md:w-1/3 hidden md:flex justify-center md:justify-end">
-                                    <img
-                                        className="w-2/3 md:w-3/4 object-contain"
+                                    <Image
+                                        className="w-2/3 md:w-3/4 h-auto object-contain"
                                         src="/images/test-details-bg.svg"
                                         alt="Test Details Background"
+                                        width={320}
+                                        height={260}
                                     />
                                 </div>
                             </div>

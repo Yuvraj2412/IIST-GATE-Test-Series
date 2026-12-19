@@ -4,6 +4,7 @@ import PortalSubNav from "@/components/PortalSubNav";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback } from "react";
 import { useSelector } from "react-redux";
@@ -147,9 +148,11 @@ export default function DashboardResults() {
                       className="bg-white hover:bg-slate-50/60 dark:hover:bg-neutral-800 rounded-xl p-5 border border-slate-200 hover:border-slate-400 dark:hover:border-neutral-600 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div className="flex items-start gap-3.5">
-                        <img
+                        <Image
                           src="/images/assignTestIcons.svg"
                           alt="Attempt Icon"
+                          width={40}
+                          height={40}
                           className="w-10 h-10 object-contain hidden sm:block flex-shrink-0"
                         />
                         <div className="space-y-1.5">

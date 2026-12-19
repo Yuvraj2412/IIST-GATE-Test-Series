@@ -3,8 +3,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import style from "@/components/styles/resultsAnalysis.module.css";
 import toast from "react-hot-toast";
@@ -105,8 +106,8 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
     status === "correct"
       ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-200 dark:border-emerald-700"
       : status === "incorrect"
-      ? "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-900/60 dark:text-rose-200 dark:border-rose-700"
-      : "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700";
+        ? "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-900/60 dark:text-rose-200 dark:border-rose-700"
+        : "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700";
 
   const statusText =
     status === "correct" ? "Correct" : status === "incorrect" ? "Incorrect" : "Unattempted";
@@ -154,6 +155,7 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
         />
         {q.diagramLink && (
           <div className="mt-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={q.diagramLink}
               alt="Question Diagram"
@@ -196,6 +198,7 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
                       <span dangerouslySetInnerHTML={renderLatex(option.optionText)} />
                     </p>
                     {(option.optionImage || option.optionDiagram) && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={option.optionImage || option.optionDiagram}
                         alt={`Option ${option.optionId}`}
@@ -211,9 +214,8 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
                     )}
                     {isChosenOpt && (
                       <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                          isCorrectOpt ? "bg-sky-600 text-white" : "bg-rose-600 text-white"
-                        }`}
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded ${isCorrectOpt ? "bg-sky-600 text-white" : "bg-rose-600 text-white"
+                          }`}
                       >
                         Your Choice
                       </span>
@@ -294,31 +296,31 @@ function buildScoreChart(scoreObj, isDark) {
 
   const data = hasMarks
     ? {
-        labels: ["Positive Score", "Negative Score"],
-        datasets: [
-          {
-            data: [pos, neg],
-            backgroundColor: ["#22c55e", "#ef4444"],
-            hoverBackgroundColor: ["#16a34a", "#dc2626"],
-            borderColor: [borderColor, borderColor],
-            borderWidth: 2,
-            hoverOffset: 12,
-          },
-        ],
-      }
+      labels: ["Positive Score", "Negative Score"],
+      datasets: [
+        {
+          data: [pos, neg],
+          backgroundColor: ["#22c55e", "#ef4444"],
+          hoverBackgroundColor: ["#16a34a", "#dc2626"],
+          borderColor: [borderColor, borderColor],
+          borderWidth: 2,
+          hoverOffset: 12,
+        },
+      ],
+    }
     : {
-        labels: ["Positive Score", "Negative Score", "No Marks Scored"],
-        datasets: [
-          {
-            data: [0, 0, 1],
-            backgroundColor: ["#22c55e", "#ef4444", emptyColor],
-            hoverBackgroundColor: ["#16a34a", "#dc2626", emptyColor],
-            borderColor: [borderColor, borderColor, borderColor],
-            borderWidth: 2,
-            hoverOffset: 4,
-          },
-        ],
-      };
+      labels: ["Positive Score", "Negative Score", "No Marks Scored"],
+      datasets: [
+        {
+          data: [0, 0, 1],
+          backgroundColor: ["#22c55e", "#ef4444", emptyColor],
+          hoverBackgroundColor: ["#16a34a", "#dc2626", emptyColor],
+          borderColor: [borderColor, borderColor, borderColor],
+          borderWidth: 2,
+          hoverOffset: 4,
+        },
+      ],
+    };
 
   const options = {
     responsive: true,
@@ -396,25 +398,28 @@ export default function ResultsAnalysis({ params }) {
 
   const renderLatex = (text) => renderMathHtml(text);
 
-  const getUser = async (id) => {
-    try {
-      const res = await fetch("/api/getUser", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: id }),
-      });
-      const resjson = await res.json();
-      if (res.status === 200 && resjson.user) {
-        setUserObjectId(resjson.user._id);
-      } else if (resjson.msg === "No user found") {
-        router.push("/sign-up?oauth=google");
-      } else {
-        toast.error("Failed to get user details.");
+  const getUser = useCallback(
+    async (id) => {
+      try {
+        const res = await fetch("/api/getUser", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: id }),
+        });
+        const resjson = await res.json();
+        if (res.status === 200 && resjson.user) {
+          setUserObjectId(resjson.user._id);
+        } else if (resjson.msg === "No user found") {
+          router.push("/sign-up?oauth=google");
+        } else {
+          toast.error("Failed to get user details.");
+        }
+      } catch (err) {
+        console.error("Error fetching user details:", err);
       }
-    } catch (err) {
-      console.error("Error fetching user details:", err);
-    }
-  };
+    },
+    [router]
+  );
 
   useEffect(() => {
     if (user) {
@@ -422,7 +427,7 @@ export default function ResultsAnalysis({ params }) {
     } else if (!authLoading) {
       router.push("/sign-in");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, getUser]);
 
   useEffect(() => {
     const fetchUniqueAttempt = async () => {
@@ -458,7 +463,7 @@ export default function ResultsAnalysis({ params }) {
     if (userObjectId) {
       fetchUniqueAttempt();
     }
-  }, [userObjectId, searchParams]);
+  }, [userObjectId, searchParams, AttemptId]);
 
   // Flat list of all evaluated questions with status for the Complete Answer Key & Solutions panel
   const allReviewItems = useMemo(() => {
@@ -540,10 +545,12 @@ export default function ResultsAnalysis({ params }) {
           {/* Top Attempt Header */}
           <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 pb-6 border-b border-slate-200 dark:border-neutral-800">
             <div className="flex items-start gap-3.5">
-              <img
+              <Image
                 src="/images/assignTestIcons.svg"
                 alt="Assign Test Icon"
-                className="w-12 object-contain hidden md:block"
+                width={48}
+                height={48}
+                className="w-12 h-12 object-contain hidden md:block"
               />
               <div className="space-y-1.5">
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
@@ -938,11 +945,10 @@ export default function ResultsAnalysis({ params }) {
                         key={tab.id}
                         type="button"
                         onClick={() => setSolutionFilter(tab.id)}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition ${
-                          solutionFilter === tab.id
-                            ? "bg-[#0f4c81] dark:bg-[#1565c0] text-white border-[#0f4c81] dark:border-[#1565c0]"
-                            : "bg-slate-50 dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-800"
-                        }`}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition ${solutionFilter === tab.id
+                          ? "bg-[#0f4c81] dark:bg-[#1565c0] text-white border-[#0f4c81] dark:border-[#1565c0]"
+                          : "bg-slate-50 dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 border-slate-200 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-800"
+                          }`}
                       >
                         {tab.label}
                       </button>

@@ -219,6 +219,7 @@ export default function PreviewQuestion() {
                                             {questionData.diagramLink && (
                                                 <div className="mt-4">
                                                     <strong>Diagram:</strong>
+                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
                                                     <img
                                                         src={questionData.diagramLink}
                                                         alt="Diagram"
@@ -253,6 +254,7 @@ export default function PreviewQuestion() {
                                                                 ></span>
                                                             </p>
                                                             {option.optionImage && (
+                                                                /* eslint-disable-next-line @next/next/no-img-element */
                                                                 <img
                                                                     src={option.optionImage}
                                                                     alt={`Option ${option.optionId}`}

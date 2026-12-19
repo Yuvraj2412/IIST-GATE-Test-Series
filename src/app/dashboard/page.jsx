@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import Loader from "@/components/Loader";
 import PortalSubNav from "@/components/PortalSubNav";
 import Link from "next/link";
+import Image from "next/image";
 
 const STANDARD_BRANCHES = ["ECE", "Aerospace", "Mechanical"];
 
@@ -296,10 +297,12 @@ export default function Dashboard() {
                     </div>
                     <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-6 text-center">
-                        <img
+                        <Image
                           className="w-20 h-20 rounded-full border-2 border-slate-300 object-cover"
                           src="/images/profile.png"
                           alt="Profile"
+                          width={80}
+                          height={80}
                         />
                         <h3 className="mt-4 text-lg font-bold text-slate-900">
                           {userDetails.name}

@@ -10,6 +10,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchUserDetails } from "@/libs/features/auth/authSlice";
 import Loader from "@/components/Loader";
 import Link from "next/link";
+import Image from "next/image";
 import tests from "@/data/tests";
 
 const TITLE_TO_DOMAIN = {
@@ -167,9 +168,11 @@ export default function RegisteredTests() {
                   className="bg-white hover:bg-slate-50/70 dark:hover:bg-neutral-800 rounded-xl p-4 sm:p-5 border border-slate-200 hover:border-slate-400 dark:hover:border-neutral-600 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5">
-                    <img
+                    <Image
                       src="/images/assignTestIcons.svg"
                       alt="Test Icon"
+                      width={40}
+                      height={40}
                       className="w-10 h-10 object-contain hidden sm:block flex-shrink-0"
                     />
                     <div className="space-y-1.5">
@@ -182,7 +185,7 @@ export default function RegisteredTests() {
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600 tabular-nums">
                         <span className="font-semibold text-slate-800">{date}</span>
                         <span className="flex items-center gap-1.5">
-                          <img src="/images/clockIcon.svg" alt="" className="w-4 h-4" />
+                          <Image src="/images/clockIcon.svg" alt="" width={16} height={16} className="w-4 h-4" />
                           180 MIN
                         </span>
                         <span>Attempt Anytime (24×7)</span>

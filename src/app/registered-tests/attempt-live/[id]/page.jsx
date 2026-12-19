@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import React from "react";
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import style from "@/components/styles/attemptTest.module.css";
@@ -75,7 +75,7 @@ export default function AttemptLive({ params }) {
 
 
 
-    const getUser = async (id) => {
+    const getUser = useCallback(async (id) => {
         try {
             const res = await fetch("/api/getUser", {
                 method: "POST",
@@ -97,7 +97,7 @@ export default function AttemptLive({ params }) {
         } catch (error) {
             console.error("Error fetching user details:", error);
         }
-    };
+    }, [router]);
 
     useEffect(() => {
         if (user) {
@@ -106,10 +106,12 @@ export default function AttemptLive({ params }) {
         } else if (!authLoading) {
             router.push("/sign-in");
         }
-    }, [user, authLoading, router]);
+    }, [user, authLoading, router, getUser]);
 
     const [selectedQuestionIndex, setSelectedQuestionIndex] = useState(0);
     const [responses, setResponses] = useState({});
+    const responsesRef = useRef(responses);
+    responsesRef.current = responses;
     const [previousResponses, setPreviousResponses] = useState(responses);
     const selectedQuestion = testQuestions[selectedQuestionIndex];
 
@@ -296,7 +298,7 @@ export default function AttemptLive({ params }) {
 
     const [verified, setVerified] = useState(false);
 
-    const checkRegisteredTestId = async () => {
+    const checkRegisteredTestId = useCallback(async () => {
         try {
             const response = await fetch(`/api/verifyRegisteredTestId`, {
                 method: "POST",
@@ -316,13 +318,13 @@ export default function AttemptLive({ params }) {
         } catch {
             setVerified(false);
         }
-    };
+    }, [pageParams.id]);
 
     useEffect(() => {
         if (user) {
             checkRegisteredTestId();
         }
-    }, [user]);
+    }, [user, checkRegisteredTestId]);
 
     // State for storing the specific test details
     const [testDetails, setTestDetails] = useState(null);
@@ -647,10 +649,13 @@ export default function AttemptLive({ params }) {
         }
     };
 
+    const endTestRef = useRef(endTest);
+    endTestRef.current = endTest;
+
     useEffect(() => {
         if (isTestOver && !hasSubmittedRef.current) {
             const tid = toast.loading("Time is up! Submitting your test responses...");
-            endTest(responses).then((ok) => {
+            endTestRef.current(responsesRef.current).then((ok) => {
                 toast.dismiss(tid);
                 if (ok) toast.success("Test submitted automatically!");
             });
@@ -1081,7 +1086,7 @@ export default function AttemptLive({ params }) {
                                                                 {/* Time Remaining */}
                                                                 <div className="flex items-center shadow-sm justify-between text-gray-600 border border-neutral-300 px-6 py-2 rounded-md w-56">
                                                                     {/* SVG Icon */}
-                                                                    <img className="h-8 w-8" src="/images/chronometer.png" alt="chronometer" />
+                                                                    <Image className="h-8 w-8" src="/images/chronometer.png" alt="chronometer" width={32} height={32} />
 
                                                                     {/* Time Remaining Text */}
                                                                     <h2 className="text-2xl font-bold text-center w-full">{testTimeRemaining}</h2>
@@ -1133,6 +1138,7 @@ export default function AttemptLive({ params }) {
                                                         ></div>
                                                         {selectedQuestion.diagramLink ? (
                                                             <div>
+                                                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                                                 <img className={`w-9/12`} src={selectedQuestion.diagramLink} alt="Question diagram" />
                                                             </div>
                                                         ) : null}
@@ -1170,6 +1176,7 @@ export default function AttemptLive({ params }) {
                                                                             />
                                                                         </div>
                                                                         {option.optionImage ? (
+                                                                            /* eslint-disable-next-line @next/next/no-img-element */
                                                                             <img className="max-w-xs rounded border border-gray-200 ml-7" src={option.optionImage} alt={`Option ${option.optionId}`} />
                                                                         ) : null}
                                                                     </div>
