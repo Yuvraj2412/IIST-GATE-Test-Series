@@ -5,6 +5,7 @@ import { useAuthState, signOut } from "@/libs/supabase/authClient";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
+import { useSelector } from "react-redux";
 import Loader from "@/components/Loader";
 import PortalSubNav from "@/components/PortalSubNav";
 import Link from "next/link";
@@ -25,21 +26,26 @@ const getBranchName = (branch) => {
 };
 
 export default function Dashboard() {
-  const [userDetails, setUserDetails] = useState(null);
+  const cachedUser = useSelector((state) => state.auth.userDetails?.user || null);
+  const [userDetails, setUserDetails] = useState(cachedUser);
   const router = useRouter();
   const [user, authLoading] = useAuthState();
-  const [userRole, setUserRole] = useState(null);
+  const [userRole, setUserRole] = useState(cachedUser?.role || null);
   const [currOption, setCurrOption] = useState("account");
 
-  const [name, setName] = useState("");
-  const [mobileNumber, setMobileNumber] = useState("");
-  const [collegeName, setCollegeName] = useState("");
-  const [selectedBranch, setSelectedBranch] = useState("");
-  const [uid, setUid] = useState("");
+  const [name, setName] = useState(cachedUser?.name || "");
+  const [mobileNumber, setMobileNumber] = useState(
+    cachedUser?.mobile ? String(cachedUser.mobile) : ""
+  );
+  const [collegeName, setCollegeName] = useState(cachedUser?.college || "");
+  const [selectedBranch, setSelectedBranch] = useState(
+    STANDARD_BRANCHES.includes(cachedUser?.branch) ? cachedUser.branch : ""
+  );
+  const [uid, setUid] = useState(cachedUser?.userId || "");
   const [category, setCategory] = useState("General");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
-  const [registeredTests, setRegisteredTests] = useState([]);
+  const [registeredTests, setRegisteredTests] = useState(cachedUser?.registeredTests || []);
 
   const getUser = useCallback(
     async (id) => {

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { withId } from "@/libs/supabase/admin";
+import { getSupabaseAdmin, withId, withIds } from "@/libs/supabase/admin";
 import { getAuthUser, getProfileByAuthId } from "@/libs/supabase/server";
 import { getPopulatedRegistrations } from "@/libs/supabase/registrations";
 
-export async function POST(req) {
+export async function POST() {
     // Identity comes from the Supabase session cookie, not from the request body.
     const authUser = await getAuthUser();
     if (!authUser) {
@@ -17,11 +17,19 @@ export async function POST(req) {
             return NextResponse.json({ msg: "No user found" }, { status: 200 });
         }
 
-        const registeredTests = await getPopulatedRegistrations(profile);
+        const supabase = getSupabaseAdmin();
+        const [registeredTests, attemptsRes] = await Promise.all([
+            getPopulatedRegistrations(profile),
+            supabase
+                .from("test_attempts")
+                .select("id, registeredTestId, domainId, packId, testId, status")
+                .eq("userId", profile.id),
+        ]);
 
-        // Send the user data along with the populated registration data
+        const testAttempts = attemptsRes.error ? [] : withIds(attemptsRes.data || []);
+
         return NextResponse.json(
-            { msg: "User Found", user: { ...withId(profile), registeredTests } },
+            { msg: "User Found", user: { ...withId(profile), registeredTests, testAttempts } },
             { status: 200 }
         );
     } catch (error) {

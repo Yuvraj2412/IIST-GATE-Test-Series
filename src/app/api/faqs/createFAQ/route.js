@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin, withId } from "@/libs/supabase/admin";
 import { requireProfile, ADMIN_ROLES } from "@/libs/supabase/server";
+import { clearFaqCache } from "@/libs/faqCache";
 
 export async function POST(req) {
     const { profile, response } = await requireProfile({ roles: ADMIN_ROLES });
@@ -26,6 +27,7 @@ export async function POST(req) {
             .single();
 
         if (error) throw error;
+        clearFaqCache();
 
         return NextResponse.json(
             { msg: "FAQ created successfully", faq: withId(newFAQ) },

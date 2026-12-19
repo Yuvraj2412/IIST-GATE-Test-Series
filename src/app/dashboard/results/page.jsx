@@ -6,16 +6,24 @@ import Loader from "@/components/Loader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback } from "react";
+import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useAuthState } from "@/libs/supabase/authClient";
 
 export default function DashboardResults() {
   const router = useRouter();
+  const cachedUserId = useSelector((state) => state.auth.userDetails?.user?._id || null);
   const [user, authLoading] = useAuthState();
   const [testAttempts, setTestAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [userObjectId, setUserObjectId] = useState(null);
+  const [userObjectId, setUserObjectId] = useState(cachedUserId);
+
+  useEffect(() => {
+    if (cachedUserId && !userObjectId) {
+      setUserObjectId(cachedUserId);
+    }
+  }, [cachedUserId, userObjectId]);
 
   const getUser = useCallback(
     async (id) => {
@@ -44,11 +52,13 @@ export default function DashboardResults() {
 
   useEffect(() => {
     if (user) {
-      getUser(user.uid);
+      if (!cachedUserId) {
+        getUser(user.uid);
+      }
     } else if (!authLoading) {
       router.push("/sign-in");
     }
-  }, [user, authLoading, router, getUser]);
+  }, [user, authLoading, router, getUser, cachedUserId]);
 
   useEffect(() => {
     if (!userObjectId) return;

@@ -1,9 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
-// Keeps the Supabase auth cookies fresh on every request so API routes
-// (which read the session from cookies) always see a valid session.
+// Refreshes Supabase auth cookies only when a Supabase session cookie is present.
+// Public/guest requests skip Supabase completely (<1ms) and /api/* routes verify cookies directly.
 export async function middleware(request) {
+  const hasSupabaseSessionCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  if (!hasSupabaseSessionCookie) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -25,14 +33,14 @@ export async function middleware(request) {
     }
   );
 
-  // Do not remove: refreshes the session if expired.
-  await supabase.auth.getUser();
+  // Fast local JWKS JWT validation (automatically refreshes expired tokens via cookies)
+  await supabase.auth.getClaims();
 
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|fonts/|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ttf)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|fonts/|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ttf|ico)$).*)",
   ],
 };

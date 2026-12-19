@@ -28,9 +28,29 @@ export async function createSupabaseServerClient() {
   );
 }
 
-/** Returns the verified Supabase auth user for this request, or null. */
+/**
+ * Returns the verified Supabase auth user for this request, or null.
+ * Uses local JWKS cryptographic verification (`getClaims`) first (~1ms, zero network hop),
+ * falling back to `getUser()` only if needed.
+ */
 export async function getAuthUser() {
   const supabase = await createSupabaseServerClient();
+
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    const claims = data?.claims;
+    if (!error && claims?.sub) {
+      return {
+        id: claims.sub,
+        email: claims.email || "",
+        user_metadata: claims.user_metadata || {},
+        app_metadata: claims.app_metadata || {},
+      };
+    }
+  } catch {
+    // Fall through to getUser()
+  }
+
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) return null;
   return data.user;
@@ -54,14 +74,29 @@ export async function getProfileByAuthId(authUid) {
 export async function requireProfile({ roles } = {}) {
   const authUser = await getAuthUser();
   if (!authUser) {
-    return { response: NextResponse.json({ error: "Not authenticated", msg: "Not Authenticated" }, { status: 401 }) };
+    return {
+      response: NextResponse.json(
+        { error: "Not authenticated", msg: "Not Authenticated" },
+        { status: 401 }
+      ),
+    };
   }
   const profile = await getProfileByAuthId(authUser.id);
   if (!profile) {
-    return { response: NextResponse.json({ error: "User profile not found", msg: "No user found" }, { status: 403 }) };
+    return {
+      response: NextResponse.json(
+        { error: "User profile not found", msg: "No user found" },
+        { status: 403 }
+      ),
+    };
   }
   if (roles && !roles.includes(profile.role)) {
-    return { response: NextResponse.json({ error: "Forbidden", msg: "Forbidden" }, { status: 403 }) };
+    return {
+      response: NextResponse.json(
+        { error: "Forbidden", msg: "Forbidden" },
+        { status: 403 }
+      ),
+    };
   }
   return { authUser, profile };
 }

@@ -33,7 +33,7 @@ export function toAppUser(supabaseUser) {
   };
 }
 
-const authState = { currentUser: null };
+const authState = { currentUser: null, initialized: false };
 
 /** Firebase-style accessor; `currentUser` is kept in sync by onAuthStateChanged. */
 export function getAuth() {
@@ -59,6 +59,7 @@ export function onAuthStateChanged(_auth, callback) {
     first = false;
     lastUid = uid;
     authState.currentUser = user;
+    authState.initialized = true;
     // Defer so callbacks may safely call Supabase / fetch without deadlocking the auth lock.
     setTimeout(() => callback(user), 0);
   });
@@ -69,7 +70,7 @@ export function onAuthStateChanged(_auth, callback) {
 /** Firebase-hooks style: const [user, loading] = useAuthState(auth) */
 export function useAuthState() {
   const [user, setUser] = useState(authState.currentUser);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!authState.initialized);
 
   useEffect(() => {
     return onAuthStateChanged(null, (u) => {
