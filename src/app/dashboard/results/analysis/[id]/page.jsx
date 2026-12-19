@@ -11,8 +11,8 @@ import { useSearchParams } from "next/navigation";
 import style from "@/components/styles/resultsAnalysis.module.css";
 import toast from "react-hot-toast";
 import { useAuthState } from "@/libs/supabase/authClient";
-import katex from "katex";
 import "katex/dist/katex.min.css";
+import { renderMathHtml } from "@/utils/renderMathText";
 import { motion } from "framer-motion";
 import { Pie } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
@@ -104,16 +104,8 @@ export default function ResultsAnalysis({ params }) {
   const [userObjectId, setUserObjectId] = useState(null);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
 
-  // Function to render LaTeX content
-  const renderLatex = (text) => {
-    try {
-      const html = katex.renderToString(text, { throwOnError: false });
-      return { __html: html };
-    } catch (error) {
-      console.error("Error rendering LaTeX:", error);
-      return { __html: text };
-    }
-  };
+  // Function to render LaTeX / mixed math content cleanly
+  const renderLatex = (text) => renderMathHtml(text);
 
   const getUser = async (id) => {
     try {
@@ -195,7 +187,10 @@ export default function ResultsAnalysis({ params }) {
   }, [userObjectId, searchParams]);
 
   const convertToSeconds = (timeString) => {
-    const [hours, minutes, seconds] = timeString.split(":").map(Number);
+    if (!timeString || typeof timeString !== "string" || !timeString.includes(":")) return 0;
+    const parts = timeString.split(":").map((p) => Number(p.trim()));
+    if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) return 0;
+    const [hours, minutes, seconds] = parts;
     return hours * 3600 + minutes * 60 + seconds;
   };
 

@@ -184,7 +184,7 @@ export default function Tests() {
                 </thead>
                 <tbody className="divide-y divide-slate-200 text-slate-700 tabular-nums">
                   {scheduleRows.map((row) => (
-                    <tr key={row.label} className="hover:bg-slate-50/70">
+                    <tr key={row.label} className="hover:bg-slate-50/70 dark:hover:bg-neutral-900 transition-colors">
                       <td className="py-3.5 px-4 border-r border-slate-200 font-semibold text-slate-900">
                         {row.label}
                       </td>

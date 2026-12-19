@@ -3,15 +3,14 @@ import NavbarHome from "@/components/NavbarHome.jsx";
 import Footer from "@/components/Footer.jsx";
 import Image from "next/image";
 import Link from "next/link";
-import { Playfair_Display } from "next/font/google";
+import { Exo_2 } from "next/font/google";
 import { useSelector } from "react-redux";
 import tests from "@/data/tests";
 import style from "@/components/styles/homeCSS.module.css";
 
-const displaySerif = Playfair_Display({
+const aerospaceDisplay = Exo_2({
   subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["italic"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -145,14 +144,14 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Refined Editorial Callout in Upper-Right Sky */}
+              {/* Aerospace Mission Callout in Upper-Right Sky */}
               <div
-                className={`${displaySerif.className} hidden lg:flex flex-col items-end pr-1 xl:-mr-2 pt-2 select-none text-right drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]`}
+                className={`${aerospaceDisplay.className} hidden lg:flex flex-col items-end pr-1 xl:-mr-2 pt-2 select-none text-right drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]`}
               >
-                <p className="text-[32px] xl:text-[36px] font-semibold italic tracking-tight text-white leading-none whitespace-nowrap">
+                <p className="text-[30px] xl:text-[34px] font-bold tracking-[0.04em] text-white leading-none whitespace-nowrap">
                   Aim High.
                 </p>
-                <p className="text-[24px] xl:text-[28px] font-medium italic tracking-tight text-sky-200 leading-tight mt-1.5 whitespace-nowrap">
+                <p className="text-[21px] xl:text-[24px] font-medium tracking-[0.06em] text-[#7dd3fc] leading-tight mt-2 whitespace-nowrap">
                   Prepare Better.
                 </p>
                 <span

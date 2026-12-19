@@ -60,11 +60,13 @@ export async function POST(request) {
       );
     }
 
+    const supportEmail = getSupportEmail();
     await sendMail({
       to: normalizedEmail,
       name: userProfile.name || "Candidate",
+      replyTo: supportEmail,
       subject: "IGTS Dhanak 2027 · Reset Your Password",
-      body: resetPasswordEmail(resetUrl, getSupportEmail()),
+      body: resetPasswordEmail(resetUrl, supportEmail),
     });
 
     return NextResponse.json({

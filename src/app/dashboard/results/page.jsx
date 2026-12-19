@@ -134,7 +134,7 @@ export default function DashboardResults() {
                   {testAttempts.map((attempt) => (
                     <div
                       key={attempt._id}
-                      className="bg-white hover:bg-slate-50/60 rounded-xl p-5 border border-slate-200 hover:border-slate-400 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="bg-white hover:bg-slate-50/60 dark:hover:bg-neutral-900 rounded-xl p-5 border border-slate-200 hover:border-slate-400 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div className="flex items-start gap-3.5">
                         <img

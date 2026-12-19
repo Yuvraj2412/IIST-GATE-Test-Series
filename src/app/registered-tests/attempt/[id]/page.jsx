@@ -54,12 +54,28 @@ export default function AttemptTestLayout({ params }) {
         }
     };
 
-    // Example usage in a React component
     const [verified, setVerified] = useState(false);
+    const [isAdminPreview, setIsAdminPreview] = useState(false);
 
     const checkRegisteredTestId = async () => {
-        const isValid = await verifyRegisteredTestId(pageParams.id);
-        setVerified(isValid);
+        try {
+            const response = await fetch(`/api/verifyRegisteredTestId`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ RegisteredTestId: pageParams.id }),
+            });
+            const result = await response.json();
+            if (response.ok && result.valid) {
+                setVerified(true);
+                setIsAdminPreview(Boolean(result.isAdminPreview));
+            } else {
+                setVerified(false);
+            }
+        } catch {
+            setVerified(false);
+        }
     };
 
     useEffect(() => {
@@ -287,6 +303,15 @@ export default function AttemptTestLayout({ params }) {
                                             You have <span className="font-semibold text-blue-600">{timeRemaining}</span> remaining to start the test
                                         </span>
                                     </div>
+                                ) : isAdminPreview ? (
+                                    <div className="flex flex-col gap-1">
+                                        <span className="text-emerald-600 font-semibold text-base sm:text-lg">
+                                            Admin CBT Preview Enabled
+                                        </span>
+                                        <span className="text-gray-600 text-xs sm:text-sm">
+                                            Scheduled window starts in <span className="font-semibold text-blue-600">{timeRemaining || testDate}</span> · Unlocked for admin testing
+                                        </span>
+                                    </div>
                                 ) : isTestAttemptEnded ? (
                                     <span className="text-red-600 font-semibold text-lg">This test has ended</span>
                                 ) : (
@@ -297,7 +322,7 @@ export default function AttemptTestLayout({ params }) {
                             </div>
 
                             {/* Attempt Test Now Button */}
-                            {!testLive && !isTestAttemptEnded && (
+                            {!testLive && !isAdminPreview && !isTestAttemptEnded && (
                                 <button
                                     onClick={() =>
                                         toast("The test has not started yet.", { icon: "⏳" })
@@ -308,7 +333,7 @@ export default function AttemptTestLayout({ params }) {
                                 </button>
                             )}
 
-                            {!testLive && isTestAttemptEnded && (
+                            {!testLive && !isAdminPreview && isTestAttemptEnded && (
                                 <button
                                     onClick={() =>
                                         toast("This test has ended. Thank you for participating!", { icon: "🚫" })
@@ -319,7 +344,7 @@ export default function AttemptTestLayout({ params }) {
                                 </button>
                             )}
 
-                            {testLive && (
+                            {(testLive || isAdminPreview) && (
                                 <button
                                     onClick={() => {
                                         setAttempting(true);

@@ -1,4 +1,4 @@
-export function signupOtp(otp) {
+export function signupOtp(otp, supportEmail = "dhanak2k25@gmail.com") {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,7 +39,7 @@ export function signupOtp(otp) {
             <td style="background-color:#f8fafc;padding:18px 32px;text-align:center;border-top:1px solid #e2e8f0;">
               <p style="margin:0 0 6px;font-size:13px;color:#334155;">
                 Need help? Contact us at
-                <a href="mailto:dhanak2k25@gmail.com" style="color:#0f4c81;text-decoration:underline;">dhanak2k25@gmail.com</a>
+                <a href="mailto:${supportEmail}" style="color:#0f4c81;text-decoration:underline;">${supportEmail}</a>
               </p>
               <p style="margin:0;font-size:12px;color:#64748b;">
                 © 2027 Dhanak · Indian Institute of Space Science and Technology (IIST), Thiruvananthapuram

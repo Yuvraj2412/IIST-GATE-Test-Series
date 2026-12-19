@@ -1,5 +1,5 @@
 import { withId } from "@/libs/supabase/admin";
-import { requireProfile } from "@/libs/supabase/server";
+import { requireProfile, ADMIN_ROLES } from "@/libs/supabase/server";
 import { getOwnedRegistration } from "@/libs/supabase/testAccess";
 
 export async function POST(req) {
@@ -25,7 +25,14 @@ export async function POST(req) {
             );
         }
 
-        return new Response(JSON.stringify({ valid: true, test: withId(test) }), { status: 200 });
+        return new Response(
+            JSON.stringify({
+                valid: true,
+                test: withId(test),
+                isAdminPreview: ADMIN_ROLES.includes(profile.role),
+            }),
+            { status: 200 }
+        );
     } catch (error) {
         console.error("Error verifying Registered Test ID:", error);
         return new Response(

@@ -363,7 +363,7 @@ export default function TestDetails({ params }) {
                       </thead>
                       <tbody className="divide-y divide-slate-200 tabular-nums">
                         {activeScheduleEntries.map(([k, dateVal], idx) => (
-                          <tr key={k} className="hover:bg-slate-50/60">
+                          <tr key={k} className="hover:bg-slate-50/60 dark:hover:bg-neutral-900 transition-colors">
                             <td className="py-3 px-4 border-r border-slate-200 font-medium text-slate-900">
                               Mock Test {idx + 1}
                             </td>

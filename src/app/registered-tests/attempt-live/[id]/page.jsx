@@ -14,8 +14,8 @@ import { parseTestWindow } from "@/utils/dateParser";
 import toast from "react-hot-toast";
 import axios from "axios";
 import useScreenSize from "@/hooks/useMobile";
-import katex from "katex";
 import "katex/dist/katex.min.css";
+import { renderMathHtml } from "@/utils/renderMathText";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthState } from "@/libs/supabase/authClient";
 
@@ -55,6 +55,8 @@ export default function AttemptLive({ params }) {
     const [isTestOver, setIsTestOver] = useState(false);
     const [isAlreadyAttempted, setIsAlreadyAttempted] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [submittedResult, setSubmittedResult] = useState(null);
+    const [isAdminPreview, setIsAdminPreview] = useState(false);
     const hasSubmittedRef = useRef(false);
 
     const requestFullscreenSafe = () => {
@@ -111,16 +113,8 @@ export default function AttemptLive({ params }) {
     const selectedQuestion = testQuestions[selectedQuestionIndex];
 
 
-    // Function to render LaTeX content
-    const renderLatex = (text) => {
-        try {
-            const html = katex.renderToString(text, { throwOnError: false });
-            return { __html: html };
-        } catch (error) {
-            console.error("Error rendering LaTeX:", error);
-            return { __html: text };
-        }
-    };
+    // Function to render LaTeX / mixed math content cleanly
+    const renderLatex = (text) => renderMathHtml(text);
 
     // Handle MCQ Selection
     const handleMCQSelection = (questionId, optionId, isMultiple) => {
@@ -299,12 +293,27 @@ export default function AttemptLive({ params }) {
         }
     };
 
-    // Example usage in a React component
     const [verified, setVerified] = useState(false);
 
     const checkRegisteredTestId = async () => {
-        const isValid = await verifyRegisteredTestId(pageParams.id);
-        setVerified(isValid);
+        try {
+            const response = await fetch(`/api/verifyRegisteredTestId`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ RegisteredTestId: pageParams.id }),
+            });
+            const result = await response.json();
+            if (response.ok && result.valid) {
+                setVerified(true);
+                setIsAdminPreview(Boolean(result.isAdminPreview));
+            } else {
+                setVerified(false);
+            }
+        } catch {
+            setVerified(false);
+        }
     };
 
     useEffect(() => {
@@ -613,6 +622,13 @@ export default function AttemptLive({ params }) {
             const result = await response.json();
 
             if (response.ok) {
+                setSubmittedResult({
+                    attemptId: result.attemptId || null,
+                    report: result.report || null,
+                    domainId: payloadTemp.domain,
+                    packId: payloadTemp.testPack,
+                    testId: payloadTemp.testNumber,
+                });
                 setIsSubmitted(true);
                 return true;
             } else {
@@ -722,20 +738,61 @@ export default function AttemptLive({ params }) {
                     </svg>
 
                     {/* Message */}
-                    <h1 className="text-2xl font-bold text-gray-800 mb-4">
+                    <h1 className="text-2xl font-bold text-gray-800 mb-3">
                         Submission Successful!
                     </h1>
-                    <p className="text-gray-600 text-center">
-                        Your responses have been successfully submitted. Thank you for your time and effort!
+                    <p className="text-gray-600 text-center max-w-md">
+                        Your responses have been submitted and automatically evaluated using the GATE 2027 marking scheme.
                     </p>
 
-                    {/* Button to Navigate */}
-                    <button
-                        onClick={() => router.push('/dashboard')}
-                        className="mt-6 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg shadow-md transition duration-300"
-                    >
-                        Go to Dashboard
-                    </button>
+                    {submittedResult?.report && (
+                        <div className="mt-5 grid grid-cols-3 gap-3 w-full max-w-md text-center">
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                                <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total Score</p>
+                                <p className="text-xl font-extrabold text-[#0f4c81] mt-0.5 tabular-nums">
+                                    {submittedResult.report.score?.total ?? 0}
+                                </p>
+                            </div>
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                                <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Accuracy</p>
+                                <p className="text-xl font-extrabold text-emerald-600 mt-0.5 tabular-nums">
+                                    {submittedResult.report.accuracy ?? 0}%
+                                </p>
+                            </div>
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                                <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Est. Rank</p>
+                                <p className="text-lg font-extrabold text-slate-900 mt-0.5">
+                                    {submittedResult.report.gateRank || "—"}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Buttons to Navigate */}
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
+                        {submittedResult?.attemptId && (
+                            <button
+                                onClick={() =>
+                                    router.push(
+                                        `/dashboard/results/analysis/${submittedResult.attemptId}?domain=${encodeURIComponent(
+                                            submittedResult.domainId
+                                        )}&pack=${encodeURIComponent(submittedResult.packId)}&test=${encodeURIComponent(
+                                            submittedResult.testId
+                                        )}`
+                                    )
+                                }
+                                className="bg-[#0f4c81] hover:bg-[#0a3963] text-white py-2.5 px-5 rounded-lg font-semibold shadow-md transition duration-300"
+                            >
+                                View Detailed Score Report →
+                            </button>
+                        )}
+                        <button
+                            onClick={() => router.push('/dashboard/results')}
+                            className="bg-green-600 hover:bg-green-700 text-white py-2.5 px-5 rounded-lg font-semibold shadow-md transition duration-300"
+                        >
+                            Go to Results
+                        </button>
+                    </div>
                 </div>
             </div>
         );
@@ -803,6 +860,13 @@ export default function AttemptLive({ params }) {
                                                         You have <span className="font-semibold text-blue-600 ">{timeRemaining}</span> remaining to start the test
                                                     </span>
                                                 </div>
+                                            ) : isAdminPreview ? (
+                                                <div className="flex flex-col items-center justify-center gap-1.5 bg-emerald-100 px-4 py-4 rounded-md">
+                                                    <span className="text-emerald-700 font-semibold text-xl">Admin CBT Preview Unlocked</span>
+                                                    <span className="text-gray-700 text-sm sm:text-base">
+                                                        Scheduled window begins in <span className="font-semibold text-blue-600">{timeRemaining || testDate}</span> · Ready to launch immediately for testing
+                                                    </span>
+                                                </div>
                                             ) : isTestAttemptEnded ? (
                                                 <div className="flex flex-col items-center justify-center gap-2 bg-red-100 px-4 py-4 rounded-md">
                                                     <span className="text-red-600 font-semibold text-lg rounded-md">This test has ended</span>
@@ -816,7 +880,7 @@ export default function AttemptLive({ params }) {
                                             )}
                                         </div>
                                         <div>
-                                            {!testLive && !isTestAttemptEnded && (
+                                            {!testLive && !isAdminPreview && !isTestAttemptEnded && (
                                                 <button
                                                     onClick={() =>
                                                         toast("The test has not started yet. Please wait.", { icon: "⏳" })
@@ -827,7 +891,7 @@ export default function AttemptLive({ params }) {
                                                 </button>
                                             )}
 
-                                            {!testLive && isTestAttemptEnded && (
+                                            {!testLive && !isAdminPreview && isTestAttemptEnded && (
                                                 <button
                                                     onClick={() =>
                                                         toast("This test has ended. Thank you for participating!", { icon: "🚫" })
@@ -838,7 +902,7 @@ export default function AttemptLive({ params }) {
                                                 </button>
                                             )}
 
-                                            {testLive && (
+                                            {(testLive || isAdminPreview) && (
                                                 <button
                                                     onClick={() => {
                                                         setAttempting(true);

@@ -2,7 +2,7 @@ import crypto from "crypto";
 import Razorpay from "razorpay";
 import { getSupabaseAdmin, withId } from "@/libs/supabase/admin";
 import { findOverlappingRegistration } from "@/libs/supabase/testAccess";
-import { sendMail } from "@/libs/mail";
+import { sendMail, getSupportEmail } from "@/libs/mail";
 import { registrationEmail } from "@/components/registrationEmail";
 import { dispatchWebhooks } from "@/libs/webhooks";
 
@@ -180,13 +180,22 @@ export async function finalizeVerifiedOrderRegistration({
     .filter(Boolean);
   const recipients = [profile.email, ...adminCopies].filter(Boolean).join(", ");
 
+  const supportEmail = getSupportEmail();
+  const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL || "https://igts.dhanakiist.org").replace(/\/$/, "");
+  const portalUrl = `${siteOrigin}/registered-tests`;
+
   if (recipients) {
     try {
       await sendMail({
         to: recipients,
         name: profile.name,
-        subject: "IGTS Dhanak 2027 · Registration Confirmed",
-        body: registrationEmail(candidateName, pid, testName, pack, payment.amount, profile.email),
+        replyTo: supportEmail,
+        subject: "IGTS Dhanak 2027 · Payment & Registration Confirmed",
+        body: registrationEmail(candidateName, pid, testName, pack, payment.amount, profile.email, {
+          orderId: oid,
+          supportEmail,
+          portalUrl,
+        }),
       });
     } catch (mailError) {
       console.error("Confirmation email failed (non-fatal):", mailError);

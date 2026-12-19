@@ -97,6 +97,16 @@ export default function AdminPage() {
   const [savingWebhook, setSavingWebhook] = useState(false);
   const [testingId, setTestingId] = useState(null);
 
+  // Bulk Question Importer state
+  const [questionBank, setQuestionBank] = useState({ totalQuestions: 0, papers: [] });
+  const [importFormat, setImportFormat] = useState("csv");
+  const [importText, setImportText] = useState("");
+  const [importFileName, setImportFileName] = useState("");
+  const [importUpsert, setImportUpsert] = useState(true);
+  const [importingQuestions, setImportingQuestions] = useState(false);
+  const [seedingDemo, setSeedingDemo] = useState(false);
+  const [importFeedback, setImportFeedback] = useState(null);
+
   const loadOverview = useCallback(async () => {
     setLoading(true);
     setAccessError("");
@@ -116,6 +126,15 @@ export default function AdminPage() {
         throw new Error(json.error || "Failed to load admin overview.");
       }
       setData(json);
+      try {
+        const qbRes = await fetch("/api/admin/questions/bulk", { cache: "no-store" });
+        if (qbRes.ok) {
+          const qbJson = await qbRes.json();
+          setQuestionBank(qbJson);
+        }
+      } catch {
+        // non-fatal
+      }
     } catch (err) {
       toast.error(err.message || "Failed to load admin console.");
     } finally {
@@ -385,6 +404,150 @@ export default function AdminPage() {
     }
   };
 
+  const downloadSampleTemplate = (fmt) => {
+    if (fmt === "csv") {
+      const sampleCsv = [
+        "questionId,domainId,packId,testId,section,type,questionText,optionA,optionB,optionC,optionD,correctAnswers,marks,negativeMarks,difficulty,diagramLink",
+        '"ECE-P1-T2-Q01","ECE","Pack 1","Test 2","aptitude","MCQ_SINGLE","If $2^x = 32$, find $x$.","3","4","5","6","c",1,0.33,"easy",""',
+        '"ECE-P1-T2-Q02","ECE","Pack 1","Test 2","subject","MCQ_MULTIPLE","Select ALL linear elements:","Resistor","Capacitor","Diode","Inductor","a;b;d",2,0,"medium",""',
+        '"ECE-P1-T2-Q03","ECE","Pack 1","Test 2","subject","NUMERICAL","Current through a $10\\,\\Omega$ resistor with $50\\,\\text{V}$ across it (in A):","","","","","4.9-5.1",2,0,"easy",""',
+      ].join("\n");
+      const blob = new Blob([sampleCsv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "igts-questions-template.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Sample CSV template downloaded.");
+    } else {
+      const sampleJson = JSON.stringify(
+        [
+          {
+            questionId: "ECE-P1-T2-Q01",
+            domainId: "ECE",
+            packId: "Pack 1",
+            testId: "Test 2",
+            section: "aptitude",
+            type: "MCQ_SINGLE",
+            questionText: "If $2^x = 32$, find $x$.",
+            options: [
+              { optionId: "a", optionText: "$3$", optionImage: "" },
+              { optionId: "b", optionText: "$4$", optionImage: "" },
+              { optionId: "c", optionText: "$5$", optionImage: "" },
+              { optionId: "d", optionText: "$6$", optionImage: "" },
+            ],
+            correctAnswers: ["c"],
+            marks: 1,
+            negativeMarks: 0.33,
+            difficulty: "easy",
+            diagramLink: null,
+          },
+          {
+            questionId: "ECE-P1-T2-Q02",
+            domainId: "ECE",
+            packId: "Pack 1",
+            testId: "Test 2",
+            section: "subject",
+            type: "NUMERICAL",
+            questionText: "Current through a $10\\,\\Omega$ resistor with $50\\,\\text{V}$ across it (in A):",
+            options: [],
+            correctAnswers: ["4.9-5.1"],
+            marks: 2,
+            negativeMarks: 0,
+            difficulty: "easy",
+            diagramLink: null,
+          },
+        ],
+        null,
+        2
+      );
+      const blob = new Blob([sampleJson], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "igts-questions-template.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Sample JSON template downloaded.");
+    }
+  };
+
+  const handleQuestionFileSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportFileName(file.name);
+    if (file.name.toLowerCase().endsWith(".json")) {
+      setImportFormat("json");
+    } else if (file.name.toLowerCase().endsWith(".csv")) {
+      setImportFormat("csv");
+    }
+    const text = await file.text();
+    setImportText(text);
+    setImportFeedback(null);
+  };
+
+  const handleBulkImportSubmit = async (e) => {
+    e.preventDefault();
+    if (!importText.trim()) {
+      toast.error("Please upload or paste CSV/JSON question data first.");
+      return;
+    }
+    setImportingQuestions(true);
+    setImportFeedback(null);
+    try {
+      const payload =
+        importFormat === "csv"
+          ? { format: "csv", csvText: importText, upsert: importUpsert }
+          : { format: "json", jsonText: importText, upsert: importUpsert };
+
+      const res = await fetch("/api/admin/questions/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setImportFeedback({ ok: false, message: json.error || "Import failed.", errors: json.errors || [] });
+        toast.error(json.error || "Bulk import failed.");
+        return;
+      }
+      setImportFeedback({
+        ok: true,
+        message: json.message,
+        errors: json.errors || [],
+      });
+      toast.success(json.message);
+      await loadOverview();
+    } catch (err) {
+      setImportFeedback({ ok: false, message: err.message || "Unexpected error.", errors: [] });
+      toast.error(err.message || "Unexpected import error.");
+    } finally {
+      setImportingQuestions(false);
+    }
+  };
+
+  const handleSeedDemoMock = async () => {
+    setSeedingDemo(true);
+    setImportFeedback(null);
+    try {
+      const res = await fetch("/api/admin/questions/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "seed-demo", upsert: true }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to seed demo questions.");
+      toast.success(json.message || "Demo mock test seeded.");
+      setImportFeedback({ ok: true, message: json.message, errors: [] });
+      await loadOverview();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSeedingDemo(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-black text-slate-900 dark:text-neutral-100">
       <Navbar />
@@ -525,6 +688,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-neutral-800 pb-3">
                 {[
                   { id: "participants", label: `Participants (${data.participants.length})` },
+                  { id: "questions", label: `Question Bank & Bulk Import (${questionBank?.totalQuestions ?? 0})` },
                   { id: "lectures", label: `Lectures Watched (${data.lectureViews.length})` },
                   { id: "webhooks", label: `DHANAK & Merch Webhooks (${data.webhooks.length})` },
                   { id: "support", label: `Support & Tools (${data.supportQueries.length})` },
@@ -1193,6 +1357,198 @@ export default function AdminPage() {
                         </tbody>
                       </table>
                     </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: QUESTION BANK & BULK IMPORT */}
+              {activeTab === "questions" && (
+                <div className="space-y-6">
+                  {/* Live Paper Summary */}
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+                    <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-bold">Live Supabase Question Bank</h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Uploaded GATE 2027 papers grouped by Branch, Pack, and Test.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSeedDemoMock}
+                          disabled={seedingDemo}
+                          className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-60"
+                        >
+                          {seedingDemo ? "Seeding..." : "Seed ECE Demo Mock (12 Qs)"}
+                        </button>
+                        <Link
+                          href="/addQuestion"
+                          className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                        >
+                          + Single Question Form
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead className="bg-slate-50 dark:bg-[#141416] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-neutral-800">
+                          <tr>
+                            <th className="py-3 px-4 font-semibold">Branch</th>
+                            <th className="py-3 px-4 font-semibold">Pack</th>
+                            <th className="py-3 px-4 font-semibold">Test</th>
+                            <th className="py-3 px-4 font-semibold">Aptitude Qs</th>
+                            <th className="py-3 px-4 font-semibold">Subject Qs</th>
+                            <th className="py-3 px-4 font-semibold">Total Qs</th>
+                            <th className="py-3 px-4 font-semibold">Total Marks</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 dark:divide-neutral-800 tabular-nums">
+                          {(questionBank?.papers || []).length === 0 ? (
+                            <tr>
+                              <td colSpan={7} className="py-8 text-center text-slate-500">
+                                No questions uploaded yet. Use the CSV/JSON importer below or click &ldquo;Seed ECE Demo Mock&rdquo;.
+                              </td>
+                            </tr>
+                          ) : (
+                            questionBank.papers.map((p) => (
+                              <tr key={`${p.domainId}-${p.packId}-${p.testId}`} className="hover:bg-slate-50 dark:hover:bg-neutral-900">
+                                <td className="py-3 px-4 font-bold">{p.domainId}</td>
+                                <td className="py-3 px-4">{p.packId}</td>
+                                <td className="py-3 px-4 font-medium">{p.testId}</td>
+                                <td className="py-3 px-4">{p.aptitudeCount}</td>
+                                <td className="py-3 px-4">{p.subjectCount}</td>
+                                <td className="py-3 px-4 font-semibold">{p.totalQuestions}</td>
+                                <td className="py-3 px-4 font-semibold text-[#0f4c81] dark:text-sky-400">{p.totalMarks}</td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Bulk CSV / JSON Importer */}
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-bold">Bulk Import Questions (CSV / JSON)</h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Supports MCQ_SINGLE (+1/-0.33, +2/-0.67), MCQ_MULTIPLE (MSQ, 0 negative), and NUMERICAL (NAT exact or min-max range). Inline math supported via <code className="font-mono">$...$</code>.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => downloadSampleTemplate("csv")}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                        >
+                          ↓ Sample CSV
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => downloadSampleTemplate("json")}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                        >
+                          ↓ Sample JSON
+                        </button>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleBulkImportSubmit} className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="inline-flex rounded-lg border border-slate-200 dark:border-neutral-700 p-0.5 bg-slate-50 dark:bg-[#141416]">
+                          {[
+                            { id: "csv", label: "CSV Format" },
+                            { id: "json", label: "JSON Format" },
+                          ].map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setImportFormat(opt.id)}
+                              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition ${
+                                importFormat === opt.id
+                                  ? "bg-[#0f4c81] dark:bg-[#1565c0] text-white"
+                                  : "text-slate-600 dark:text-slate-300"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 cursor-pointer px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-900 transition">
+                          <span>Choose .csv / .json file</span>
+                          <input
+                            type="file"
+                            accept=".csv,.json,text/csv,application/json"
+                            onChange={handleQuestionFileSelect}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {importFileName && (
+                        <p className="text-xs text-slate-500">
+                          Loaded file: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{importFileName}</span>
+                        </p>
+                      )}
+
+                      <textarea
+                        rows={9}
+                        value={importText}
+                        onChange={(e) => setImportText(e.target.value)}
+                        placeholder={
+                          importFormat === "csv"
+                            ? "questionId,domainId,packId,testId,section,type,questionText,optionA,optionB,optionC,optionD,correctAnswers,marks,negativeMarks,difficulty\nECE-P1-T2-Q01,ECE,Pack 1,Test 2,subject,MCQ_SINGLE,Find $V_0$...,1 V,2 V,3 V,4 V,b,2,0.67,medium"
+                            : '[\n  {\n    "questionId": "ECE-P1-T2-Q01",\n    "domainId": "ECE",\n    "packId": "Pack 1",\n    "testId": "Test 2",\n    "section": "subject",\n    "type": "MCQ_SINGLE",\n    "questionText": "Find $V_0$...",\n    "options": [{"optionId":"a","optionText":"1 V"},{"optionId":"b","optionText":"2 V"}],\n    "correctAnswers": ["b"],\n    "marks": 2\n  }\n]'
+                        }
+                        className="w-full rounded-lg border border-slate-300 dark:border-neutral-700 p-3 font-mono text-xs leading-relaxed"
+                      />
+
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={importUpsert}
+                            onChange={(e) => setImportUpsert(e.target.checked)}
+                            className="rounded border-slate-300"
+                          />
+                          <span>Update existing Question IDs if duplicates exist (Upsert)</span>
+                        </label>
+
+                        <button
+                          type="submit"
+                          disabled={importingQuestions}
+                          className="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] dark:bg-[#1565c0] dark:hover:bg-[#1976d2] transition disabled:opacity-60"
+                        >
+                          {importingQuestions ? "Importing..." : `Import ${importFormat.toUpperCase()} Questions`}
+                        </button>
+                      </div>
+
+                      {importFeedback && (
+                        <div
+                          className={`rounded-lg border p-3.5 text-xs space-y-1.5 ${
+                            importFeedback.ok
+                              ? "bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-200"
+                              : "bg-rose-50 border-rose-200 text-rose-900 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-200"
+                          }`}
+                        >
+                          <p className="font-semibold">{importFeedback.message}</p>
+                          {Array.isArray(importFeedback.errors) && importFeedback.errors.length > 0 && (
+                            <ul className="list-disc pl-4 space-y-0.5 font-mono text-[11px]">
+                              {importFeedback.errors.slice(0, 10).map((err, i) => (
+                                <li key={i}>{err}</li>
+                              ))}
+                              {importFeedback.errors.length > 10 && (
+                                <li>...and {importFeedback.errors.length - 10} more warning(s)</li>
+                              )}
+                            </ul>
+                          )}
+                        </div>
+                      )}
+                    </form>
                   </div>
                 </div>
               )}

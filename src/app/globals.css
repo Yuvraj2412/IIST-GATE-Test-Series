@@ -167,8 +167,15 @@ html.dark .cosmicHeader {
 }
 
 :where(html.dark) .hover\:bg-slate-50:hover,
-:where(html.dark) .hover\:bg-slate-100:hover {
-  background-color: #1c1c1f;
+:where(html.dark) .hover\:bg-slate-50\/50:hover,
+:where(html.dark) .hover\:bg-slate-50\/60:hover,
+:where(html.dark) .hover\:bg-slate-50\/70:hover,
+:where(html.dark) .hover\:bg-slate-50\/80:hover,
+:where(html.dark) .hover\:bg-slate-100:hover,
+:where(html.dark) .hover\:bg-gray-50:hover,
+:where(html.dark) .hover\:bg-gray-100:hover,
+:where(html.dark) table tbody tr:hover {
+  background-color: #18181b;
 }
 
 :where(html.dark) input:not([type="checkbox"]):not([type="radio"]),

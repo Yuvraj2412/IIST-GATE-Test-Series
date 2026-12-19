@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/libs/supabase/admin";
-import { sendMail } from "@/libs/mail";
+import { sendMail, getSupportEmail } from "@/libs/mail";
 import { signupOtp } from "@/components/signupOtp";
 import { hashOtp, normalizeEmail, otpExpiresAt } from "@/libs/supabase/signupOtpToken";
 
@@ -62,11 +62,13 @@ export async function POST(req) {
             );
         if (otpErr) throw otpErr;
 
+        const supportEmail = getSupportEmail();
         await sendMail({
             to: normalizedEmail,
             name: username,
-            subject: "GATE Mock OTP",
-            body: signupOtp(otp),
+            replyTo: supportEmail,
+            subject: "IGTS Dhanak 2027 · Email Verification OTP",
+            body: signupOtp(otp, supportEmail),
         });
 
         // Never return the OTP to the browser; verification happens via /api/signup/verifyOTP.
