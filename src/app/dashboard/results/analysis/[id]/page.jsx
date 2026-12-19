@@ -5,7 +5,6 @@ import Loader from "@/components/Loader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useMemo } from "react";
-import useScreenSize from "@/hooks/useMobile";
 import { useSearchParams } from "next/navigation";
 import style from "@/components/styles/resultsAnalysis.module.css";
 import toast from "react-hot-toast";
@@ -150,7 +149,7 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
           Question
         </p>
         <div
-          className="bg-slate-50 dark:bg-[#18181c] text-slate-800 dark:text-neutral-100 p-4 rounded-lg border border-slate-200/80 dark:border-neutral-800 text-sm sm:text-base leading-relaxed"
+          className="bg-slate-50 dark:bg-[#18181c] text-slate-800 dark:text-neutral-100 p-3.5 sm:p-4 rounded-lg border border-slate-200/80 dark:border-neutral-800 text-sm sm:text-base leading-relaxed overflow-x-auto"
           dangerouslySetInnerHTML={renderLatex(q.questionText)}
         />
         {q.diagramLink && (
@@ -191,7 +190,7 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
                   key={option.optionId}
                   className={`flex items-start justify-between gap-3 p-3 rounded-lg border text-sm ${optClass}`}
                 >
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0 overflow-x-auto">
                     <p className="font-medium leading-relaxed">
                       <span className="font-bold uppercase mr-1.5">{option.optionId})</span>
                       <span dangerouslySetInnerHTML={renderLatex(option.optionText)} />
@@ -266,7 +265,7 @@ function QuestionReviewCard({ item, status, renderLatex, indexLabel }) {
         </p>
         {solutionText ? (
           <div
-            className="text-sm text-slate-800 dark:text-neutral-200 leading-relaxed"
+            className="text-sm text-slate-800 dark:text-neutral-200 leading-relaxed overflow-x-auto"
             dangerouslySetInnerHTML={renderLatex(solutionText)}
           />
         ) : (
@@ -375,7 +374,6 @@ function buildScoreChart(scoreObj, isDark) {
 
 export default function ResultsAnalysis({ params }) {
   const router = useRouter();
-  const isMobile = useScreenSize();
   const pageParams = React.use(params);
   const AttemptId = pageParams.id;
 
@@ -493,19 +491,6 @@ export default function ResultsAnalysis({ params }) {
     if (solutionFilter === "all") return allReviewItems;
     return allReviewItems.filter((item) => item._status === solutionFilter);
   }, [allReviewItems, solutionFilter]);
-
-  if (isMobile) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-black">
-        <div className="text-center px-6">
-          <h1 className="text-2xl font-bold text-red-500">Access Restricted</h1>
-          <p className="text-lg mt-4 text-slate-700 dark:text-neutral-200">
-            Please use a tablet or PC to view your test report.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   if (loading) {
     return (
