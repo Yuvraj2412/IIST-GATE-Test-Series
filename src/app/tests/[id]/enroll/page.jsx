@@ -389,7 +389,7 @@ function EnrollContent() {
                 Open My Mock Tests
               </Link>
               <Link
-                className="px-5 py-2.5 bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-200 border border-slate-200 transition"
+                className="px-5 py-2.5 bg-slate-100 dark:bg-neutral-900 text-slate-700 dark:text-neutral-200 text-sm font-semibold rounded-lg hover:bg-slate-200 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-700 transition"
                 href="/dashboard"
               >
                 Go to Dashboard
@@ -499,7 +499,7 @@ function EnrollContent() {
                 type="button"
                 disabled={checkingPending}
                 onClick={() => checkPendingPayment({ silent: false })}
-                className="px-4 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold whitespace-nowrap transition disabled:opacity-60"
+                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-900 hover:bg-slate-100 dark:hover:bg-neutral-800 text-slate-800 dark:text-neutral-100 font-semibold whitespace-nowrap transition disabled:opacity-60"
               >
                 {checkingPending ? "Checking..." : "Verify Pending Payment"}
               </button>

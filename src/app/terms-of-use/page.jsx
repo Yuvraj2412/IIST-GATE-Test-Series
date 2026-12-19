@@ -119,9 +119,8 @@ export default function TermsOfUsePage() {
           </h2>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              Each live test opens on its scheduled date during the official window (
-              <strong>5:30 PM – 11:30 PM IST</strong>) with an individual{" "}
-              <strong>180-minute</strong> exam timer once started.
+              Enrolled mock tests can be attempted <strong>at any time (24×7)</strong> with an
+              individual <strong>180-minute</strong> exam timer once started.
             </li>
             <li>
               Active Computer-Based Tests require a{" "}

@@ -120,14 +120,14 @@ export default function About() {
                   href="https://dhanakiist.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#0f4c81] bg-sky-50 hover:bg-sky-100 border border-sky-200 transition"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold text-[#0f4c81] dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/70 border border-sky-200 dark:border-sky-800 transition"
                 >
                   <span>Visit Dhanak Website (dhanakiist.org)</span>
                   <span aria-hidden="true">↗</span>
                 </a>
                 <Link
                   href="/contact-us"
-                  className="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition"
+                  className="inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 bg-slate-100 dark:bg-neutral-900 hover:bg-slate-200 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-700 transition"
                 >
                   Contact Support
                 </Link>

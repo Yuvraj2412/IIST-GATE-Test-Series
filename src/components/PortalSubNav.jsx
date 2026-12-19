@@ -26,7 +26,7 @@ export default function PortalSubNav() {
               className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
                 active
                   ? "bg-[#0f4c81] text-white font-semibold"
-                  : "text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200"
+                  : "text-slate-700 dark:text-neutral-200 bg-slate-50 dark:bg-neutral-900 hover:bg-slate-100 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-700"
               }`}
             >
               {tab.label}

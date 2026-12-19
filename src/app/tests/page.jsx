@@ -19,7 +19,7 @@ export default function Tests() {
       label: `Mock Test ${idx + 1}`,
       pack: idx < 3 ? "Pack 1 & Combo" : "Pack 2 & Combo",
       date,
-      window: "5:30 PM – 11:30 PM IST",
+      window: "Attempt Anytime (24×7)",
       duration: "180 Minutes",
     })
   );
@@ -167,7 +167,7 @@ export default function Tests() {
                 </p>
               </div>
               <span className="text-xs font-semibold text-[#0f4c81] bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-md self-start tabular-nums">
-                5:30 PM – 11:30 PM IST Window
+                Flexible · Attempt Anytime (180 Mins)
               </span>
             </div>
 

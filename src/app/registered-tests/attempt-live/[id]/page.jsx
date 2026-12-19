@@ -842,7 +842,7 @@ export default function AttemptLive({ params }) {
 
                                             <p className="text-sm md:text-lg font-medium flex gap-2 items-center">
                                                 <span className="text-neutral-300 font-normal text-lg md:text-2xl leading-none flex items-center">•</span>
-                                                5:30 - 8:30 PM
+                                                Attempt Anytime
                                             </p>
                                         </div>
 
@@ -855,71 +855,28 @@ export default function AttemptLive({ params }) {
                                             </p>
                                         </div>
                                         <div className="text-xl font-medium text-gray-700 w-full">
-                                            {testLive ? (
-                                                <div className="flex flex-col items-center justify-center gap-2 bg-green-100 px-4 py-4 rounded-md">
-                                                    <span className="text-green-600 font-semibold text-xl">The test is live!</span>
-                                                    <span className="text-gray-700 text-lg">
-                                                        You have <span className="font-semibold text-blue-600 ">{timeRemaining}</span> remaining to start the test
-                                                    </span>
-                                                </div>
-                                            ) : isAdminPreview || isSandboxUnlocked ? (
-                                                <div className="flex flex-col items-center justify-center gap-1.5 bg-emerald-100 dark:bg-emerald-950/60 px-4 py-4 rounded-md border border-emerald-300 dark:border-emerald-700/60">
-                                                    <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-xl">
-                                                        {isAdminPreview ? "Admin CBT Preview Unlocked" : "Mock Test Ready"}
-                                                    </span>
-                                                    <span className="text-gray-700 dark:text-neutral-200 text-sm sm:text-base">
-                                                        Scheduled window: <span className="font-semibold text-blue-600 dark:text-sky-400">{testDate}</span> · Ready to launch immediately
-                                                    </span>
-                                                </div>
-                                            ) : isTestAttemptEnded ? (
-                                                <div className="flex flex-col items-center justify-center gap-2 bg-red-100 px-4 py-4 rounded-md">
-                                                    <span className="text-red-600 font-semibold text-lg rounded-md">This test has ended</span>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col items-center justify-center gap-2 bg-blue-100 px-4 py-4 rounded-md">
-                                                    <span className="text-gray-700 text-lg">
-                                                        The test will begin in <span className="font-semibold text-blue-600 rounded-md">{timeRemaining}</span>
-                                                    </span>
-                                                </div>
-                                            )}
+                                            <div className="flex flex-col items-center justify-center gap-1.5 bg-emerald-100 dark:bg-emerald-950/60 px-4 py-4 rounded-md border border-emerald-300 dark:border-emerald-700/60">
+                                                <span className="text-emerald-700 dark:text-emerald-300 font-semibold text-xl">
+                                                    Mock Test Ready
+                                                </span>
+                                                <span className="text-gray-700 dark:text-neutral-200 text-sm sm:text-base">
+                                                    Available Anytime · Your 180-minute exam timer begins when you press Start Now
+                                                </span>
+                                            </div>
                                         </div>
                                         <div>
-                                            {!testLive && !isAdminPreview && !isSandboxUnlocked && !isTestAttemptEnded && (
-                                                <button
-                                                    onClick={() =>
-                                                        toast("The test has not started yet. Please wait.", { icon: "⏳" })
-                                                    }
-                                                    className="transition duration-300 ease-in-out bg-gray-600 hover:bg-gray-700 text-white text-lg font-medium px-6 py-2 w-full rounded-md cursor-not-allowed"
-                                                >
-                                                    Start Test
-                                                </button>
-                                            )}
-
-                                            {!testLive && !isAdminPreview && !isSandboxUnlocked && isTestAttemptEnded && (
-                                                <button
-                                                    onClick={() =>
-                                                        toast("This test has ended. Thank you for participating!", { icon: "🚫" })
-                                                    }
-                                                    className="transition duration-300 ease-in-out bg-red-600 hover:bg-red-700 text-white text-lg font-medium px-6 py-2 w-full rounded-md cursor-not-allowed"
-                                                >
-                                                    Test Ended
-                                                </button>
-                                            )}
-
-                                            {(testLive || isAdminPreview || isSandboxUnlocked) && (
-                                                <button
-                                                    onClick={() => {
-                                                        setAttempting(true);
-                                                        setIsFullscreen(true);
-                                                        requestFullscreenSafe();
-                                                        setIsTestLoading(true);
-                                                        startTest();
-                                                    }}
-                                                    className="transition duration-300 ease-in-out bg-green-600 hover:bg-green-700 text-white text-lg font-medium px-6 py-2 w-full rounded-md"
-                                                >
-                                                    Start Now
-                                                </button>
-                                            )}
+                                            <button
+                                                onClick={() => {
+                                                    setAttempting(true);
+                                                    setIsFullscreen(true);
+                                                    requestFullscreenSafe();
+                                                    setIsTestLoading(true);
+                                                    startTest();
+                                                }}
+                                                className="transition duration-300 ease-in-out bg-green-600 hover:bg-green-700 text-white text-lg font-medium px-6 py-2 w-full rounded-md"
+                                            >
+                                                Start Now
+                                            </button>
                                         </div>
                                     </div>
                                 </div>

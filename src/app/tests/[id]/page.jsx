@@ -279,7 +279,7 @@ export default function TestDetails({ params }) {
                 <span>·</span>
                 <span>180 MINUTES</span>
                 <span>·</span>
-                <span>5:30 PM – 11:30 PM IST WINDOW</span>
+                <span>ATTEMPT ANYTIME (FLEXIBLE)</span>
               </div>
             </div>
           </div>
@@ -370,7 +370,7 @@ export default function TestDetails({ params }) {
                             <td className="py-3 px-4 border-r border-slate-200 font-semibold text-[#0f4c81]">
                               {dateVal}
                             </td>
-                            <td className="py-3 px-4 text-slate-600">5:30 PM – 11:30 PM IST (180 mins)</td>
+                            <td className="py-3 px-4 text-slate-600">Attempt Anytime (180 mins)</td>
                           </tr>
                         ))}
                       </tbody>
@@ -460,7 +460,7 @@ export default function TestDetails({ params }) {
                   <ul className="space-y-3 text-sm text-slate-700">
                     {[
                       "Fresh concept-driven questions curated by top GATE rankers and researchers at IIST.",
-                      "Supervised 180-minute full-screen Computer-Based Test window from 5:30 PM – 11:30 PM IST.",
+                      "Supervised 180-minute full-screen Computer-Based Test — attempt at any time once enrolled.",
                       "Requires a desktop, laptop, or tablet browser; mobile browsers are restricted during live attempts.",
                       "Full KaTeX mathematical rendering and diagrams across question statements and answer review.",
                       "Detailed section-wise score breakdown, accuracy chart, and estimated GATE rank range post-test.",

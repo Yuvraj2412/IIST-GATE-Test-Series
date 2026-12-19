@@ -126,7 +126,7 @@ export default function RegisteredTests() {
                         <img src="/images/clockIcon.svg" alt="" className="w-4 h-4" />
                         180 MIN
                       </span>
-                      <span>5:30 PM – 11:30 PM IST</span>
+                      <span>Attempt Anytime (24×7)</span>
                       <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                         Online CBT
                       </span>

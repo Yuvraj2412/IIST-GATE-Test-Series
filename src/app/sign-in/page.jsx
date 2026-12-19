@@ -326,7 +326,7 @@ const SignIn = () => {
                   type="button"
                   disabled={googleBusy}
                   onClick={handleGoogle}
-                  className="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center gap-3 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-2.5 px-4 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] hover:bg-slate-50 dark:hover:bg-neutral-800 text-slate-700 dark:text-neutral-100 font-semibold text-sm flex items-center justify-center gap-3 transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <svg className="w-4 h-4" preserveAspectRatio="xMidYMid" viewBox="0 0 256 262">
                     <path

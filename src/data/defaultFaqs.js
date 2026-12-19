@@ -31,9 +31,9 @@ const defaultFaqs = [
   },
   {
     category: "Test",
-    question: "When are the mock tests conducted and what is the live attempt window?",
+    question: "When are the mock tests conducted and when can I attempt them?",
     answer:
-      "Mock Tests 1 through 6 are scheduled on consecutive Sundays from 20th December 2026 to 24th January 2027. Each paper opens inside a 6-hour live window from 5:30 PM to 11:30 PM IST, during which you receive a full 180-minute exam timer.",
+      "Once enrolled in a test pack, you can attempt your unlocked GATE 2027 mock tests at any time (24×7) at your convenience. Your full 180-minute exam timer begins only when you click Start Now.",
   },
   {
     category: "Test",

@@ -219,7 +219,7 @@ export default function AttemptTestLayout({ params }) {
 
                                         <p className="text-sm md:text-base font-medium flex gap-2 items-center">
                                             <span className="text-slate-400">•</span>
-                                            5:30 - 11:30 PM IST
+                                            Attempt Anytime (24×7)
                                         </p>
                                     </div>
 
@@ -238,7 +238,7 @@ export default function AttemptTestLayout({ params }) {
                                     </div>
                                     <div className="border border-white/15 bg-white/5 text-sm md:text-base mt-2 text-slate-200 px-4 py-2.5 rounded-lg">
                                         <p>
-                                            You may begin the test at any time between 5:30 - 11:30 PM IST. The timer will start only when you press &#34;Attempt Test&#34;.
+                                            You may attempt this test at any time once unlocked. Your 180-minute exam timer starts only when you press &#34;Start Now&#34;.
                                         </p>
                                     </div>
                                 </div>
@@ -294,74 +294,32 @@ export default function AttemptTestLayout({ params }) {
                 </section>
                 <div className="relative">
                     {/* Floating horizontal bar */}
-                    <div className="fixed bottom-0 left-0 w-full bg-white shadow-xl border-t border-neutral-200">
-                        <div className="sm:max-w-xl md:max-w-4xl lg:max-w-5xl xl:max-w-7xl mx-auto flex justify-between items-center p-4">
-                            {/* Countdown or Test Live Message */}
-                            <div className="text-xl font-medium text-gray-700">
-                                {testLive ? (
-                                    <div className="flex flex-col gap-2">
-                                        <span className="text-green-600 font-semibold text-xl">The test is live!</span>
-                                        <span className="text-gray-700 text-lg">
-                                            You have <span className="font-semibold text-blue-600">{timeRemaining}</span> remaining to start the test
-                                        </span>
-                                    </div>
-                                ) : isAdminPreview || isSandboxUnlocked ? (
-                                    <div className="flex flex-col gap-1">
-                                        <span className="text-emerald-600 font-semibold text-base sm:text-lg">
-                                            {isAdminPreview ? "Admin CBT Preview Enabled" : "Mock Test Ready to Attempt"}
-                                        </span>
-                                        <span className="text-gray-600 text-xs sm:text-sm">
-                                            Scheduled window: <span className="font-semibold text-blue-600">{testDate}</span> · Unlocked for immediate CBT attempt
-                                        </span>
-                                    </div>
-                                ) : isTestAttemptEnded ? (
-                                    <span className="text-red-600 font-semibold text-lg">This test has ended</span>
-                                ) : (
-                                    <span className="text-gray-700 text-lg flex flex-wrap gap-2">
-                                        <span>The test will begin in</span> <span className="font-semibold text-blue-600">{timeRemaining}</span>
+                    <div className="fixed bottom-0 left-0 w-full bg-white dark:bg-[#0c0c0e] shadow-xl border-t border-neutral-200 dark:border-neutral-800">
+                        <div className="sm:max-w-xl md:max-w-4xl lg:max-w-5xl xl:max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3 p-4">
+                            {/* Flexible Anytime Message */}
+                            <div className="text-xl font-medium text-gray-700 dark:text-neutral-200">
+                                <div className="flex flex-col gap-0.5">
+                                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-base sm:text-lg">
+                                        Test Available Anytime
                                     </span>
-                                )}
+                                    <span className="text-gray-600 dark:text-neutral-400 text-xs sm:text-sm">
+                                        Begin whenever you are ready · 180-minute CBT timer starts on launch
+                                    </span>
+                                </div>
                             </div>
 
-                            {/* Attempt Test Now Button */}
-                            {!testLive && !isAdminPreview && !isSandboxUnlocked && !isTestAttemptEnded && (
-                                <button
-                                    onClick={() =>
-                                        toast("The test has not started yet.", { icon: "⏳" })
-                                    }
-                                    className="bg-gray-600 hover:bg-gray-700 text-white text-lg font-medium px-6 py-2 md:px-6 md:py-3 rounded-md cursor-not-allowed"
-                                >
-                                    Attempt Test
-                                </button>
-                            )}
-
-                            {!testLive && !isAdminPreview && !isSandboxUnlocked && isTestAttemptEnded && (
-                                <button
-                                    onClick={() =>
-                                        toast("This test has ended. Thank you for participating!", { icon: "🚫" })
-                                    }
-                                    className="bg-red-600 hover:bg-red-700 text-white text-lg font-medium px-6 py-2 md:px-6 md:py-3 rounded-md cursor-not-allowed"
-                                >
-                                    Test Ended
-                                </button>
-                            )}
-
-                            {(testLive || isAdminPreview || isSandboxUnlocked) && (
-                                <button
-                                    onClick={() => {
-                                        setAttempting(true);
-                                        router.push(
-                                            `/registered-tests/attempt-live/${RegisteredTestId}?domain=${encodeURIComponent(domain)}&pack=${encodeURIComponent(testPack)}&test=${encodeURIComponent(testNumber)}`
-                                        );
-                                    }}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white text-lg font-medium px-6 py-2 md:px-6 md:py-3 rounded-md"
-                                >
-                                    Attempt Test
-                                </button>
-                            )}
-
-
-
+                            {/* Attempt Test Now Button — Always Unlocked */}
+                            <button
+                                onClick={() => {
+                                    setAttempting(true);
+                                    router.push(
+                                        `/registered-tests/attempt-live/${RegisteredTestId}?domain=${encodeURIComponent(domain)}&pack=${encodeURIComponent(testPack)}&test=${encodeURIComponent(testNumber)}`
+                                    );
+                                }}
+                                className="bg-blue-600 hover:bg-blue-700 text-white text-lg font-medium px-6 py-2 md:px-6 md:py-3 rounded-md transition"
+                            >
+                                Attempt Test
+                            </button>
                         </div>
                     </div>
                 </div>

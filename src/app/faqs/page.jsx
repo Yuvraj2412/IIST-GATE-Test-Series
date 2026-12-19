@@ -136,7 +136,7 @@ export default function FAQPage() {
                           <button
                             type="button"
                             onClick={() => toggleFAQ(faqId)}
-                            className="w-full min-h-[52px] px-4 sm:px-5 py-4 flex justify-between items-center text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition focus:outline-none"
+                            className="w-full min-h-[52px] px-4 sm:px-5 py-4 flex justify-between items-center text-left font-semibold text-slate-900 dark:text-neutral-100 text-sm sm:text-base hover:bg-slate-50 dark:hover:bg-neutral-800 transition focus:outline-none"
                           >
                             <span>{faq.question}</span>
                             <span
@@ -149,7 +149,7 @@ export default function FAQPage() {
                           </button>
 
                           {isOpen && (
-                            <div className="px-5 pb-4 pt-1 text-sm text-slate-600 leading-relaxed bg-slate-50/50">
+                            <div className="px-5 pb-4 pt-1 text-sm text-slate-600 dark:text-neutral-300 leading-relaxed bg-slate-50/50 dark:bg-[#141417]">
                               {faq.answer}
                             </div>
                           )}

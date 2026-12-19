@@ -81,7 +81,7 @@ export const registrationEmail = (
                 </a>
               </div>
               <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;text-align:center;">
-                Access your scheduled GATE 2027 CBT papers from <strong>Dashboard &rarr; My Tests</strong> on a laptop, desktop, or tablet during your exam window (5:30 PM &ndash; 11:30 PM IST).
+                Access your GATE 2027 CBT papers from <strong>Dashboard &rarr; My Tests</strong> on a laptop, desktop, or tablet at any time (your 180-minute exam timer starts when you begin).
               </p>
             </td>
           </tr>

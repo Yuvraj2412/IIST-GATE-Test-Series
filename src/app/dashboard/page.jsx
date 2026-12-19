@@ -185,8 +185,8 @@ export default function Dashboard() {
                       onClick={() => setCurrOption(item.id)}
                       className={`w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium transition ${
                         currOption === item.id
-                          ? "bg-slate-100 text-[#0f4c81] font-semibold"
-                          : "text-slate-700 hover:bg-slate-50"
+                          ? "bg-slate-100 dark:bg-neutral-800 text-[#0f4c81] dark:text-sky-400 font-semibold"
+                          : "text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800"
                       }`}
                     >
                       {item.label}
@@ -195,7 +195,7 @@ export default function Dashboard() {
 
                   <Link
                     href="/dashboard/results"
-                    className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition block"
+                    className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition block"
                   >
                     Results &amp; Reports
                   </Link>
@@ -218,33 +218,33 @@ export default function Dashboard() {
                         onClick={() => setCurrOption("addFaq")}
                         className={`w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium transition ${
                           currOption === "addFaq"
-                            ? "bg-slate-100 text-[#0f4c81] font-semibold"
-                            : "text-slate-700 hover:bg-slate-50"
+                            ? "bg-slate-100 dark:bg-neutral-800 text-[#0f4c81] dark:text-sky-400 font-semibold"
+                            : "text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800"
                         }`}
                       >
                         Add FAQs
                       </button>
                       <Link
                         href="/addQuestion"
-                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition block"
+                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition block"
                       >
                         Add Questions
                       </Link>
                       <Link
                         href="/previewQuestion"
-                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition block"
+                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition block"
                       >
                         Preview Questions
                       </Link>
                       <Link
                         href="/editQuestion"
-                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition block"
+                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition block"
                       >
                         Edit Questions
                       </Link>
                       <Link
                         href="/deleteQuestion"
-                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition block"
+                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition block"
                       >
                         Delete Questions
                       </Link>
@@ -259,7 +259,7 @@ export default function Dashboard() {
                       await signOut();
                       window.location.href = "/sign-in";
                     }}
-                    className="w-full px-3.5 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 text-left transition"
+                    className="w-full px-3.5 py-2 rounded-lg text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-left transition"
                   >
                     Logout
                   </button>

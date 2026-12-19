@@ -191,27 +191,32 @@ html.dark .cosmicHeader {
   background-color: #141417;
 }
 
-:where(html.dark) .hover\:bg-slate-50:hover,
-:where(html.dark) .hover\:bg-slate-50\/50:hover,
-:where(html.dark) .hover\:bg-slate-50\/60:hover,
-:where(html.dark) .hover\:bg-slate-50\/70:hover,
-:where(html.dark) .hover\:bg-slate-50\/80:hover,
-:where(html.dark) .hover\:bg-slate-100:hover,
-:where(html.dark) .hover\:bg-gray-50:hover,
-:where(html.dark) .hover\:bg-gray-100:hover,
-:where(html.dark) .hover\:bg-gray-200:hover,
-:where(html.dark) .hover\:bg-neutral-100:hover,
-:where(html.dark) .hover\:bg-neutral-200:hover,
-:where(html.dark) .hover\:bg-green-50:hover,
-:where(html.dark) table tbody tr:hover {
+/* Higher-specificity dark hover safety net (beats Tailwind's 0,2,0 hover utilities
+   unless the element explicitly specifies its own `dark:hover:bg-*` / `dark:hover:text-*`) */
+html.dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-50\/50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-50\/60:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-50\/70:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-50\/80:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-200:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-gray-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-gray-100:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-gray-200:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-neutral-100:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-neutral-200:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-green-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-sky-100:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-rose-50:not([class*="dark:hover:bg-"]):hover,
+html.dark table tbody tr:not([class*="dark:hover:bg-"]):hover {
   background-color: #27272a;
 }
 
-:where(html.dark) .hover\:text-slate-900:hover,
-:where(html.dark) .hover\:text-slate-800:hover,
-:where(html.dark) .hover\:text-gray-900:hover,
-:where(html.dark) .hover\:text-gray-800:hover,
-:where(html.dark) .hover\:text-black:hover {
+html.dark .hover\:text-slate-900:not([class*="dark:hover:text-"]):hover,
+html.dark .hover\:text-slate-800:not([class*="dark:hover:text-"]):hover,
+html.dark .hover\:text-gray-900:not([class*="dark:hover:text-"]):hover,
+html.dark .hover\:text-gray-800:not([class*="dark:hover:text-"]):hover,
+html.dark .hover\:text-black:not([class*="dark:hover:text-"]):hover {
   color: #ffffff;
 }
 

@@ -348,7 +348,7 @@ const SignUp = () => {
                   type="button"
                   disabled={googleBusy}
                   onClick={handleGoogle}
-                  className="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center justify-center gap-3 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-2.5 px-4 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] hover:bg-slate-50 dark:hover:bg-neutral-800 text-slate-700 dark:text-neutral-100 font-semibold text-sm flex items-center justify-center gap-3 transition disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <svg className="w-4 h-4" preserveAspectRatio="xMidYMid" viewBox="0 0 256 262">
                     <path
@@ -400,7 +400,7 @@ const SignUp = () => {
                 type="button"
                 onClick={() => setShowOtpStep(false)}
                 aria-label="Back"
-                className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+                className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 font-bold"
               >
                 ×
               </button>
