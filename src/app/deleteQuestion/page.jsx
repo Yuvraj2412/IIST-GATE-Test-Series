@@ -206,7 +206,7 @@ export default function DeleteQuestionPage() {
                             </p>
                             <p className="text-center font-semibold flex flex-wrap justify-center items-center gap-2 text-sm md:text-lg lg:text-lg">
                                 Please
-                                <Link className="text-blue-500 hover:underline font-semibold" href="/sign-in">
+                                <Link className="text-blue-500 hover:underline font-semibold" href="/sign-in?next=%2FdeleteQuestion">
                                     login
                                 </Link>
                                 with an Admin account.

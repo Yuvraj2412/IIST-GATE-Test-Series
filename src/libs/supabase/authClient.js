@@ -97,7 +97,12 @@ export async function signInWithGoogle(nextPath) {
   const redirectTo = `${window.location.origin}/auth/callback`;
   const { error } = await getSupabaseBrowserClient().auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo },
+    options: {
+      redirectTo,
+      queryParams: {
+        prompt: "select_account",
+      },
+    },
   });
   if (error) throw error;
 }

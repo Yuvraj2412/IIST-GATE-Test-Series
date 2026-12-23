@@ -8,10 +8,32 @@ import {
   getSupabaseBrowserClient,
   onAuthStateChanged,
   signInWithGoogle,
+  signOut,
   sendPasswordResetEmail,
 } from "@/libs/supabase/authClient";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+
+function resolveSafeNext(raw) {
+  if (!raw) return null;
+  let value = raw;
+  if (value.startsWith("%2F") || value.startsWith("%2f")) {
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      return null;
+    }
+  }
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
+function getPostSignInTarget(userObj, explicitNext) {
+  if (explicitNext) return explicitNext;
+  const role = userObj?.role;
+  if (role === "admin" || role === "testAdmin") return "/admin";
+  return "/dashboard";
+}
 
 const SignIn = () => {
   const router = useRouter();
@@ -23,6 +45,8 @@ const SignIn = () => {
   const [inValidEmailId, setInValidEmailId] = useState(false);
   const [resetPassword, setResetPassword] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [nextDestination, setNextDestination] = useState(null);
+  const [activeSession, setActiveSession] = useState(null);
 
   const handleGoogle = async () => {
     if (googleBusy) return;
@@ -30,7 +54,8 @@ const SignIn = () => {
     const k = toast.loading("Redirecting to Google...");
     isFirstRef.current = false;
     try {
-      await signInWithGoogle("/sign-in?oauth=google");
+      const nextQuery = nextDestination ? `&next=${encodeURIComponent(nextDestination)}` : "";
+      await signInWithGoogle(`/sign-in?oauth=google${nextQuery}`);
     } catch (error) {
       toast.dismiss(k);
       setGoogleBusy(false);
@@ -58,27 +83,47 @@ const SignIn = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const authError = params.get("authError");
+    const explicitNext = resolveSafeNext(params.get("next"));
+    if (explicitNext) {
+      setNextDestination(explicitNext);
+    }
     if (authError) {
       toast.error(authError);
     }
 
     const unsubscribe = onAuthStateChanged(null, async (user) => {
-      if (!user) return;
-      const isOAuthReturn =
-        new URLSearchParams(window.location.search).get("oauth") === "google";
+      if (!user) {
+        setActiveSession(null);
+        return;
+      }
+      const currentParams = new URLSearchParams(window.location.search);
+      const isOAuthReturn = currentParams.get("oauth") === "google";
+      const nextParam = resolveSafeNext(currentParams.get("next"));
       if (!isFirstRef.current && !isOAuthReturn) return;
 
       const tempUser = await getUser();
       if (tempUser?.msg === "User Found") {
         if (isOAuthReturn) {
           toast.success("Welcome back!");
-          router.push("/dashboard");
+          router.push(getPostSignInTarget(tempUser.user, nextParam));
         } else {
-          router.push("/home");
+          // Stay on /sign-in instead of redirecting to /home so users can switch to an admin account.
+          setActiveSession({
+            email: tempUser.user?.email || user.email || "",
+            role: tempUser.user?.role || "user",
+          });
         }
       } else if (tempUser?.msg === "No user found") {
-        toast("Please complete your sign-up details!", { icon: "ℹ️" });
-        router.push("/sign-up?oauth=google");
+        if (isOAuthReturn) {
+          toast("Please complete your sign-up details!", { icon: "ℹ️" });
+          const nextQuery = nextParam ? `&next=${encodeURIComponent(nextParam)}` : "";
+          router.push(`/sign-up?oauth=google${nextQuery}`);
+        } else {
+          setActiveSession({
+            email: user.email || "",
+            role: "incomplete",
+          });
+        }
       }
     });
 
@@ -146,12 +191,13 @@ const SignIn = () => {
 
       if (tempUser?.msg === "No user found") {
         toast("Please complete your profile details!", { icon: "ℹ️" });
-        router.push("/sign-up?oauth=google");
+        const nextQuery = nextDestination ? `&next=${encodeURIComponent(nextDestination)}` : "";
+        router.push(`/sign-up?oauth=google${nextQuery}`);
         return;
       }
 
       toast.success("Welcome back!");
-      router.push("/dashboard");
+      router.push(getPostSignInTarget(tempUser?.user, nextDestination));
     } catch (error) {
       toast.dismiss(loadingToast);
       toast.error("An error occurred. Please try again later.");
@@ -245,11 +291,59 @@ const SignIn = () => {
                   <BrandLogo variant="light" size="sm" href={null} />
                 </div>
                 <div className="text-center">
-                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Candidate Sign In</h1>
+                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+                    {nextDestination === "/admin" ? "Admin Console Sign In" : "Candidate Sign In"}
+                  </h1>
                   <p className="text-sm text-slate-500 mt-1">
-                    Sign in to access your IGTS GATE 2027 portal
+                    {nextDestination === "/admin"
+                      ? "Sign in with an authorized IGTS administrator account"
+                      : "Sign in to access your IGTS GATE 2027 portal"}
                   </p>
                 </div>
+
+                {activeSession && (
+                  <div className="rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900 p-3.5 text-xs text-slate-700 dark:text-neutral-300 space-y-2.5">
+                    <p className="leading-relaxed">
+                      Currently signed in as{" "}
+                      <strong className="text-slate-900 dark:text-white break-all">
+                        {activeSession.email}
+                      </strong>
+                      {activeSession.role === "admin" || activeSession.role === "testAdmin" ? (
+                        <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 font-semibold">
+                          Admin
+                        </span>
+                      ) : null}
+                      . Sign in below to switch accounts, or continue with this session:
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(activeSession.role === "admin" || activeSession.role === "testAdmin") && (
+                        <Link
+                          href="/admin"
+                          className="px-2.5 py-1.5 rounded-md font-semibold bg-amber-600 hover:bg-amber-700 text-white transition"
+                        >
+                          Open Admin Console
+                        </Link>
+                      )}
+                      <Link
+                        href="/dashboard"
+                        className="px-2.5 py-1.5 rounded-md font-semibold bg-[#0f4c81] hover:bg-[#0a3963] text-white transition"
+                      >
+                        Go to Dashboard
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await signOut();
+                          setActiveSession(null);
+                          toast.success("Signed out. You can sign in with another account.");
+                        }}
+                        className="px-2.5 py-1.5 rounded-md font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-100 dark:hover:bg-neutral-800 text-slate-700 dark:text-neutral-200 transition"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {inValidEmailId && (
                   <div
@@ -352,7 +446,14 @@ const SignIn = () => {
 
               <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 text-center text-sm text-slate-600">
                 New to IGTS?{" "}
-                <Link href="/sign-up" className="font-semibold text-[#0f4c81] hover:underline">
+                <Link
+                  href={
+                    nextDestination
+                      ? `/sign-up?next=${encodeURIComponent(nextDestination)}`
+                      : "/sign-up"
+                  }
+                  className="font-semibold text-[#0f4c81] hover:underline"
+                >
                   Create an account
                 </Link>
               </div>

@@ -13,6 +13,27 @@ import {
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
+function resolveSafeNext(raw) {
+  if (!raw) return null;
+  let value = raw;
+  if (value.startsWith("%2F") || value.startsWith("%2f")) {
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      return null;
+    }
+  }
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
+function getPostSignUpTarget(userObj, explicitNext) {
+  if (explicitNext) return explicitNext;
+  const role = userObj?.role;
+  if (role === "admin" || role === "testAdmin") return "/admin";
+  return "/dashboard";
+}
+
 const SignUp = () => {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -46,7 +67,9 @@ const SignUp = () => {
     const k = toast.loading("Redirecting to Google...");
     isFirstRef.current = false;
     try {
-      await signInWithGoogle("/sign-up?oauth=google");
+      const nextParam = resolveSafeNext(new URLSearchParams(window.location.search).get("next"));
+      const nextQuery = nextParam ? `&next=${encodeURIComponent(nextParam)}` : "";
+      await signInWithGoogle(`/sign-up?oauth=google${nextQuery}`);
     } catch (error) {
       toast.dismiss(k);
       setGoogleBusy(false);
@@ -70,13 +93,16 @@ const SignUp = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(null, async (user) => {
       if (!user) return;
-      const isOAuthReturn =
-        new URLSearchParams(window.location.search).get("oauth") === "google";
+      const searchParams = new URLSearchParams(window.location.search);
+      const isOAuthReturn = searchParams.get("oauth") === "google";
+      const nextParam = resolveSafeNext(searchParams.get("next"));
       if (!isFirstRef.current && !isOAuthReturn) return;
 
       const tempUser = await getUser();
       if (tempUser?.msg === "User Found") {
-        router.push(isOAuthReturn ? "/dashboard" : "/home");
+        if (isOAuthReturn) {
+          router.push(getPostSignUpTarget(tempUser.user, nextParam));
+        }
       } else if (tempUser?.msg === "No user found") {
         setName(user.displayName || "");
         setEmail(user.email || "");
@@ -119,9 +145,10 @@ const SignUp = () => {
       toast.dismiss(k);
 
       if (res.status === 200) {
-        await getUser();
+        const freshUser = await getUser();
+        const nextParam = resolveSafeNext(new URLSearchParams(window.location.search).get("next"));
         toast.success("Welcome to IGTS GATE 2027!");
-        router.push("/dashboard");
+        router.push(getPostSignUpTarget(freshUser?.user || data?.nUser, nextParam));
       } else {
         toast.error(data.msg || "User not created. Please contact us.");
       }
@@ -273,9 +300,10 @@ const SignUp = () => {
           return;
         }
 
-        await getUser();
+        const freshUser = await getUser();
+        const nextParam = resolveSafeNext(new URLSearchParams(window.location.search).get("next"));
         toast.success("Welcome to IGTS GATE 2027!");
-        router.push("/dashboard");
+        router.push(getPostSignUpTarget(freshUser?.user || data?.nUser, nextParam));
       } else if (res.status === 401) {
         toast.dismiss(k);
         toast.error(data.msg || "Verification expired. Please verify your email again.");

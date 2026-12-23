@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin, withId } from "@/libs/supabase/admin";
-import { getAuthUser } from "@/libs/supabase/server";
+import { getAuthUser, isConfiguredAdminEmail } from "@/libs/supabase/server";
 import { normalizeEmail, verifyVerificationToken } from "@/libs/supabase/signupOtpToken";
 import { isValidBranch } from "@/data/branches";
 import { dispatchWebhooks } from "@/libs/webhooks";
@@ -68,7 +68,7 @@ export async function POST(req) {
         const supabase = getSupabaseAdmin();
         const authUser = await getAuthUser();
 
-        if (authUser) {
+        if (authUser && !verificationToken) {
             // Google OAuth (already authenticated via Supabase session cookie)
             const authEmail = normalizeEmail(authUser.email);
 
@@ -91,6 +91,7 @@ export async function POST(req) {
             }
 
             const finalUsername = await ensureUniqueUsername(username, authEmail);
+            const assignedRole = isConfiguredAdminEmail(authEmail) ? "admin" : "user";
             const { data: createdUser, error: insertErr } = await supabase
                 .from("users")
                 .insert({
@@ -98,7 +99,7 @@ export async function POST(req) {
                     username: finalUsername,
                     name: cleanName,
                     mobile: mobileNum,
-                    role: "user",
+                    role: assignedRole,
                     college: cleanCollege,
                     branch: cleanBranch,
                     email: authEmail,
@@ -191,6 +192,7 @@ export async function POST(req) {
         }
 
         const finalUsername = await ensureUniqueUsername(username, normalizedEmail);
+        const assignedRole = isConfiguredAdminEmail(normalizedEmail) ? "admin" : "user";
         const { data: createdUser, error: insertErr } = await supabase
             .from("users")
             .insert({
@@ -198,7 +200,7 @@ export async function POST(req) {
                 username: finalUsername,
                 name: cleanName,
                 mobile: mobileNum,
-                role: "user",
+                role: assignedRole,
                 college: cleanCollege,
                 branch: cleanBranch,
                 email: normalizedEmail,
