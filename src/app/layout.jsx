@@ -9,6 +9,8 @@ import { getAuth, onAuthStateChanged } from "@/libs/supabase/authClient";
 import { useEffect } from "react";
 import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -58,6 +60,8 @@ export default function RootLayout({ children }) {
             />
             {children}
           </ThemeProvider>
+          <Analytics />
+          <SpeedInsights />
         </body>
       </html>
     </Provider>
