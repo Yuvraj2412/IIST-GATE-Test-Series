@@ -4,6 +4,25 @@ function buildTransports() {
   const transports = [];
   const customFrom = (process.env.MAIL_FROM || "").trim();
 
+  if (process.env.SMTP_EMAIL && process.env.SMTP_PASSWORD) {
+    const smtpEmail = process.env.SMTP_EMAIL.trim();
+    // Google displays 16-character App Passwords grouped with spaces ("xxxx xxxx xxxx xxxx");
+    // strip whitespace so pasting directly from Google works without manual cleanup.
+    const smtpPassword = process.env.SMTP_PASSWORD.replace(/\s+/g, "");
+    transports.push({
+      name: "gmail-smtp",
+      from: customFrom || smtpEmail,
+      transport: nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: smtpEmail,
+          pass: smtpPassword,
+        },
+        connectionTimeout: 10000,
+      }),
+    });
+  }
+
   if (process.env.MAIL_HOST && process.env.MAIL_USER && process.env.MAIL_PASS) {
     const port = Number(process.env.MAIL_PORT || 465);
     transports.push({
@@ -16,21 +35,6 @@ function buildTransports() {
         auth: {
           user: process.env.MAIL_USER.trim(),
           pass: process.env.MAIL_PASS.trim(),
-        },
-        connectionTimeout: 10000,
-      }),
-    });
-  }
-
-  if (process.env.SMTP_EMAIL && process.env.SMTP_PASSWORD) {
-    transports.push({
-      name: "gmail-smtp",
-      from: customFrom || process.env.SMTP_EMAIL.trim(),
-      transport: nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-          user: process.env.SMTP_EMAIL.trim(),
-          pass: process.env.SMTP_PASSWORD.trim(),
         },
         connectionTimeout: 10000,
       }),
@@ -62,7 +66,6 @@ export async function sendMail({
   let lastError = null;
   for (const entry of transports) {
     try {
-      await entry.transport.verify();
       const sendResult = await entry.transport.sendMail({
         from: `"${fromDisplayName}" <${entry.from}>`,
         to,
