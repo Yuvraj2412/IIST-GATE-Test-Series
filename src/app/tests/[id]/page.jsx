@@ -239,7 +239,7 @@ export default function TestDetails({ params }) {
         )}
 
         <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-          Razorpay UPI / Cards · Laptop or Tablet required for live tests
+          Payments by TiQr Events (UPI / Cards / NetBanking) · Laptop or Tablet required for live tests
         </p>
       </div>
     </div>

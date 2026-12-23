@@ -2,6 +2,7 @@
 import Navbar from "@/components/Navbar.jsx";
 import Footer from "@/components/Footer";
 import Link from "next/link";
+import { TIQR_SHORT_URL } from "@/data/tiqr";
 
 export default function TermsOfUsePage() {
   return (
@@ -16,13 +17,13 @@ export default function TermsOfUsePage() {
                 Home
               </Link>
               <span>/</span>
-              <span className="text-slate-200 font-medium">Terms of Use</span>
+              <span className="text-slate-200 font-medium">Terms &amp; Refund Policy</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              Terms of Use &amp; Refund Policy
+              Terms &amp; Conditions and Refund &amp; Cancellation Policy
             </h1>
             <p className="text-sm text-slate-300">
-              Effective Date: November 2026 · IGTS GATE 2027 (Dhanak 2027, IIST Thiruvananthapuram)
+              Effective Date: December 2026 · IGTS GATE 2027 (Dhanak 2027, IIST Thiruvananthapuram)
             </p>
             <div className="pt-2 flex flex-wrap gap-3 text-xs font-medium">
               <Link
@@ -32,17 +33,23 @@ export default function TermsOfUsePage() {
                 ← Privacy Policy
               </Link>
               <span className="px-3 py-1 rounded-md bg-white/10 text-white border border-white/20">
-                Terms of Use &amp; Refund Policy
+                Terms &amp; Conditions
               </span>
+              <a
+                href="#refund-policy"
+                className="px-3 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 transition"
+              >
+                Jump to Refund &amp; Cancellation ↓
+              </a>
             </div>
           </div>
         </section>
 
         <article className="max-w-4xl mx-auto px-4 sm:px-6 mt-10 bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-10 text-sm sm:text-base text-slate-700 leading-relaxed space-y-5">
           <p>
-            By accessing this portal, creating a candidate account, or purchasing any package on{" "}
-            <strong>IGTS — IIST GATE Test Series (Dhanak 2027)</strong>, you agree to be bound by
-            these Terms of Use and our{" "}
+            By accessing this portal, creating a candidate account, or booking any test series
+            ticket for <strong>IGTS — IIST GATE Test Series (Dhanak 2027)</strong>, you agree to be
+            bound by these Terms &amp; Conditions, our Refund &amp; Cancellation Policy, and our{" "}
             <Link href="/privacy-policy" className="text-[#0f4c81] underline font-medium">
               Privacy Policy
             </Link>
@@ -53,65 +60,122 @@ export default function TermsOfUsePage() {
             1. Program Organizer &amp; Independence Notice
           </h2>
           <p>
-            IGTS is a student-led academic test series organized under Dhanak 2027 by students at
-            the <strong>Indian Institute of Space Science and Technology (IIST)</strong>,
-            Valiamala, Thiruvananthapuram, Kerala 695547. IGTS is an independent preparatory mock
-            test platform and is not affiliated with IITs, IISc, or the official GATE organizing
-            committee.
+            IGTS is a student-led academic mock examination series organized under{" "}
+            <strong>Dhanak 2027</strong> by students at the{" "}
+            <strong>Indian Institute of Space Science and Technology (IIST)</strong>, Valiamala,
+            Thiruvananthapuram, Kerala 695547. IGTS is an independent preparatory test platform and
+            is not affiliated with IITs, IISc, or the official GATE organizing institute.
           </p>
 
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 pt-2">
-            2. Account Eligibility &amp; Responsibilities
+            2. Account Eligibility &amp; Candidate Responsibilities
           </h2>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              You must provide accurate personal and academic details (full name, valid email,
-              10-digit mobile number, branch, and institution).
+              You must provide accurate personal and academic details (full name, valid email
+              address, 10-digit mobile number, engineering stream, and institution).
             </li>
             <li>
-              Each registration is strictly single-user. Account sharing, automated scraping, or
-              redistribution of test content or solutions is strictly prohibited.
+              To ensure seamless ticket linking, you must use the{" "}
+              <strong>same email address</strong> on <strong>TiQr Events</strong> checkout that you
+              use to sign in on <code>igts.dhanakiist.org</code>.
+            </li>
+            <li>
+              Each enrollment is strictly single-user. Account sharing, screen recording, automated
+              scraping, or redistribution of mock questions and worked solutions is strictly
+              prohibited.
             </li>
           </ul>
 
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 pt-2">
-            3. Pricing, Digital Access &amp; Razorpay Checkout
+            3. Pricing, Ticketing &amp; Payments by TiQr Events
           </h2>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              All test series fees are quoted and settled in Indian Rupees (INR): currently ₹120/-
-              for an individual 3-test pack (Pack 1 or Pack 2) and ₹200/- for the 6-test Combo pack
-              per engineering stream.
+              All test series ticket fees are listed and settled in Indian Rupees (INR): currently{" "}
+              <strong>₹120/-</strong> for an individual 3-test package (<strong>Pack 1</strong> or{" "}
+              <strong>Pack 2</strong>) and <strong>₹200/-</strong> for the 6-test{" "}
+              <strong>Combo Pack (Pack 1 + Pack 2)</strong> per engineering stream (ECE, Aerospace,
+              or Mechanical).
             </li>
             <li>
-              Payments are processed securely through <strong>Razorpay</strong> (UPI, credit/debit
-              cards, netbanking). Access to scheduled mocks unlocks immediately in{" "}
-              <strong>My Mock Tests</strong> once payment verification succeeds.
+              Online ticket bookings and payments (UPI, debit/credit cards, and netbanking) are
+              powered securely by{" "}
+              <a
+                href={TIQR_SHORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0f4c81] underline font-semibold"
+              >
+                TiQr Events
+              </a>{" "}
+              (<code>tiqr.events</code>, operated by <em>TiQr Labs Private Limited</em>). Standard
+              TiQr Events platform/ticketing convenience fees and applicable GST are displayed
+              transparently on TiQr Events prior to payment completion.
             </li>
             <li>
-              The system prevents purchasing overlapping packs for the same engineering stream.
+              After completing ticket payment on TiQr Events, candidates submit their{" "}
+              <strong>TiQr Ticket / Booking ID</strong> (or UPI UTR reference) on the IGTS
+              enrollment page (or await scheduled organizer ticket sync) to unlock their mock tests
+              inside <strong>My Mock Tests</strong>.
+            </li>
+            <li>
+              The portal prevents duplicate activation of overlapping packs within the same
+              engineering stream.
             </li>
           </ul>
 
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 pt-2">
-            4. Cancellation &amp; Refund Policy
+          <h2
+            id="refund-policy"
+            className="scroll-mt-24 text-lg sm:text-xl font-bold text-slate-900 pt-2"
+          >
+            4. Refund &amp; Cancellation Policy
           </h2>
-          <div className="bg-slate-50 border border-slate-200 border-l-4 border-l-[#0f4c81] rounded-md p-4 space-y-2 text-sm">
+          <div className="bg-slate-50 border border-slate-200 border-l-4 border-l-[#0f4c81] rounded-md p-4 sm:p-5 space-y-3 text-sm">
             <p>
-              <strong>Digital Mock Series Enrollments:</strong> Because IGTS provides instant digital
-              access to scheduled mock examination slots and proprietary academic material, fees
-              paid for a confirmed enrollment are <strong>non-refundable</strong> and{" "}
-              <strong>non-transferable</strong> between branches or candidates.
+              <strong>4.1 Non-Cancellable &amp; Non-Refundable Digital Enrollments:</strong> In
+              accordance with TiQr Events platform terms—under which ticket cancellation and refund
+              eligibility are determined by the Event Organizer—all confirmed IGTS mock test series
+              ticket purchases are <strong>final, non-cancellable, non-refundable, and non-transferable</strong>{" "}
+              between engineering streams or candidate accounts once a ticket is booked or digital
+              test access is unlocked.
             </p>
             <p>
-              <strong>Failed Transactions &amp; Duplicate Charges:</strong> If money is debited from
-              your bank or UPI account due to a network drop and your registration did not activate,
-              first revisit checkout to auto-reconcile, or write to us within{" "}
-              <strong>7 calendar days</strong> with your Razorpay Payment ID, Order ID, and
-              registered email. Verified duplicate or unfulfilled debits will either unlock your
-              selected test pack or be refunded in full via Razorpay to your original payment source
-              within <strong>5–7 business days</strong>.
+              <strong>4.2 Platform Fees &amp; Ticketing Facilitator Liability:</strong> Platform
+              convenience charges and applicable GST levied by <strong>TiQr Events</strong> at
+              checkout are non-refundable. Per TiQr Events&apos; terms of service,{" "}
+              <em>TiQr Labs Private Limited</em> acts solely as the ticketing and payment collection
+              platform and bears no liability for organizer-determined refund decisions, mock release
+              schedule adjustments, or lost/misplaced ticket credentials.
             </p>
+            <p>
+              <strong>4.3 Failed Debits, Duplicate Bookings &amp; Unactivated Tickets:</strong>
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                If money is debited from your bank or UPI account during TiQr Events checkout
+                without a ticket being issued due to a banking or network interruption, the payment
+                processor automatically reverses failed debits back to the original payment source
+                within <strong>5–7 business days</strong>.
+              </li>
+              <li>
+                If a valid TiQr Events ticket was issued (or if you accidentally completed a
+                duplicate payment for the exact same stream and package) and your test pack has not
+                yet activated on <code>igts.dhanakiist.org</code>, email{" "}
+                <a
+                  href="mailto:igts.dhanak@gmail.com"
+                  className="text-[#0f4c81] underline font-semibold"
+                >
+                  igts.dhanak@gmail.com
+                </a>{" "}
+                within <strong>7 calendar days</strong> with your <strong>TiQr Ticket / Booking ID</strong>,
+                payment receipt/UTR, and registered IGTS email. Verified bookings will be unlocked
+                promptly, and verified duplicate charges for the identical package will be approved
+                for refund processing to the original payment method within{" "}
+                <strong>7–10 business days</strong> (excluding non-refundable gateway/platform
+                charges, if any).
+              </li>
+            </ul>
           </div>
 
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 pt-2">
@@ -125,11 +189,12 @@ export default function TermsOfUsePage() {
             <li>
               Active Computer-Based Tests require a{" "}
               <strong>desktop, laptop, or tablet browser in full-screen mode</strong>. Mobile phones
-              are disabled during live test attempts.
+              are restricted during live CBT attempts, though scorecards, analytics, and worked
+              solutions can be viewed on mobile devices.
             </li>
             <li>
               Violation of exam integrity rules (copying, tampering, attempting from unauthorized
-              accounts) may result in disqualification without refund.
+              accounts) may result in disqualification and account suspension without refund.
             </li>
           </ul>
 
@@ -148,7 +213,8 @@ export default function TermsOfUsePage() {
           </h2>
           <p>
             These terms are governed by the laws of India, with exclusive jurisdiction in
-            Thiruvananthapuram, Kerala. For billing assistance, refunds, or general inquiries:
+            Thiruvananthapuram, Kerala. For ticket activation help, billing queries, or general
+            support:
           </p>
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-700 space-y-1">
             <p className="font-semibold text-slate-900">
@@ -160,7 +226,10 @@ export default function TermsOfUsePage() {
             </p>
             <p>
               Email:{" "}
-              <a href="mailto:igts.dhanak@gmail.com" className="text-[#0f4c81] underline font-medium">
+              <a
+                href="mailto:igts.dhanak@gmail.com"
+                className="text-[#0f4c81] underline font-medium"
+              >
                 igts.dhanak@gmail.com
               </a>{" "}
               ·{" "}

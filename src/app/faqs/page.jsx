@@ -80,8 +80,8 @@ export default function FAQPage() {
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Common questions about IGTS GATE 2027 mock schedules, Razorpay checkout, and exam
-                access for Dhanak 2027. Need personal assistance?{" "}
+                Common questions about IGTS GATE 2027 mock schedules, TiQr Events ticketing &amp;
+                payments, and exam access for Dhanak 2027. Need personal assistance?{" "}
                 <Link href="/contact-us" className="text-sky-300 underline hover:text-white">
                   Contact Support
                 </Link>

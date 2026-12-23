@@ -196,7 +196,7 @@ const Footer = () => {
             <Link href="/terms-of-use" className="hover:text-white transition">
               Terms &amp; Conditions
             </Link>
-            <Link href="/terms-of-use" className="hover:text-white transition">
+            <Link href="/terms-of-use#refund-policy" className="hover:text-white transition">
               Refund &amp; Cancellation Policy
             </Link>
             <Link href="/contact-us" className="hover:text-white transition">
@@ -204,9 +204,14 @@ const Footer = () => {
             </Link>
           </div>
 
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-300">
-            Payments Secured by Razorpay
-          </p>
+          <a
+            href="https://tiqr.events"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-300 hover:text-white transition"
+          >
+            Payments by TiQr Events
+          </a>
         </div>
       </div>
     </footer>

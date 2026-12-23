@@ -43,21 +43,21 @@ const defaultFaqs = [
   },
   {
     category: "Payments",
-    question: "What are the registration fees for IGTS GATE 2027?",
+    question: "What are the registration fees and how do I pay for IGTS GATE 2027?",
     answer:
-      "Under the 50% launch discount, Pack 1 or Pack 2 (3 full-length mocks) costs ₹120/- each (regularly ₹240/-), and the 6-Mock Combo Pack costs ₹200/- (regularly ₹480/-). All payments are processed securely via Razorpay.",
+      "Under the 50% launch discount, Pack 1 or Pack 2 (3 full-length mocks) costs ₹120/- each (regularly ₹240/-), and the 6-Mock Combo Pack costs ₹200/- (regularly ₹480/-), plus standard TiQr Events platform convenience fee & GST at checkout. All ticket bookings and payments (UPI, Cards, NetBanking) are processed securely via TiQr Events.",
   },
   {
     category: "Payments",
-    question: "My payment was deducted on UPI/Card, but my test pack did not unlock immediately. What should I do?",
+    question: "I completed my ticket purchase on TiQr Events. How does my mock test pack unlock?",
     answer:
-      "Wait 10–15 seconds and revisit the enrollment page or My Tests — our system automatically reconciles captured Razorpay orders via server webhooks and direct status checks. If it still does not appear, email your Razorpay Payment ID and registered email via the Contact Us page for prompt activation.",
+      "Use the exact same email address on TiQr Events that you used to sign in on igts.dhanakiist.org, then paste your TiQr Ticket / Booking ID (or 12-digit UPI UTR) in Step 3 on the IGTS enrollment checkout page. Once verified or synced by our team, your tests unlock in My Tests and you receive a confirmation email.",
   },
   {
     category: "Payments",
-    question: "Are refunds or pack transfers available after purchase?",
+    question: "What is the refund and cancellation policy for TiQr Events ticket bookings?",
     answer:
-      "Test series fees are generally non-refundable once digital access is activated, except in verified cases of duplicate payment deduction. Please review our Terms of Use & Refund Policy page for complete terms.",
+      "Confirmed digital mock test series tickets are non-cancellable, non-refundable, and non-transferable across branches or candidates once booked, except in verified cases of duplicate payment deduction for the identical package. Please review our Terms & Conditions and Refund & Cancellation Policy page for complete details.",
   },
   {
     category: "Technical",

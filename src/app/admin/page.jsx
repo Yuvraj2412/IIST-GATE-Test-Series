@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
 import { useAuthState } from "@/libs/supabase/authClient";
+import { TIQR_SHORT_URL } from "@/data/tiqr";
 
 const WEBHOOK_EVENTS = [
   { id: "user.registered", label: "Candidate Registered" },
@@ -106,6 +107,20 @@ export default function AdminPage() {
   const [importingQuestions, setImportingQuestions] = useState(false);
   const [seedingDemo, setSeedingDemo] = useState(false);
   const [importFeedback, setImportFeedback] = useState(null);
+
+  // TiQr Events Ticket Approval, Manual Grant & CSV Sync state
+  const [actingClaimId, setActingClaimId] = useState(null);
+  const [grantForm, setGrantForm] = useState({
+    email: "",
+    branch: "ECE",
+    pack: "Pack 1 + Pack 2 (Both)",
+    tiqrReference: "",
+  });
+  const [grantingAccess, setGrantingAccess] = useState(false);
+  const [tiqrCsvText, setTiqrCsvText] = useState("");
+  const [tiqrCsvFileName, setTiqrCsvFileName] = useState("");
+  const [syncingTiqrCsv, setSyncingTiqrCsv] = useState(false);
+  const [tiqrCsvFeedback, setTiqrCsvFeedback] = useState(null);
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
@@ -548,6 +563,85 @@ export default function AdminPage() {
     }
   };
 
+  const handleTiqrClaimAction = async (paymentRowId, action) => {
+    setActingClaimId(paymentRowId);
+    try {
+      const res = await fetch("/api/admin/enrollments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, paymentRowId }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || `Failed to ${action} claim.`);
+      toast.success(json.message || "Updated successfully.");
+      await loadOverview();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setActingClaimId(null);
+    }
+  };
+
+  const handleManualGrant = async (e) => {
+    e.preventDefault();
+    if (!grantForm.email.trim()) {
+      toast.error("Enter the candidate's registered email.");
+      return;
+    }
+    setGrantingAccess(true);
+    try {
+      const res = await fetch("/api/admin/enrollments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "grant", ...grantForm }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to grant enrollment.");
+      toast.success(json.message || "Pack unlocked!");
+      setGrantForm((prev) => ({ ...prev, email: "", tiqrReference: "" }));
+      await loadOverview();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setGrantingAccess(false);
+    }
+  };
+
+  const handleTiqrCsvFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setTiqrCsvFileName(file.name);
+    const txt = await file.text();
+    setTiqrCsvText(txt);
+  };
+
+  const handleSyncTiqrCsv = async (e) => {
+    e.preventDefault();
+    if (!tiqrCsvText.trim()) {
+      toast.error("Please select or paste a TiQr Events attendee CSV export.");
+      return;
+    }
+    setSyncingTiqrCsv(true);
+    setTiqrCsvFeedback(null);
+    try {
+      const res = await fetch("/api/admin/enrollments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "import-csv", csvText: tiqrCsvText }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "CSV sync failed.");
+      toast.success(json.message);
+      setTiqrCsvFeedback({ ok: true, message: json.message, unmatched: json.unmatched || [] });
+      await loadOverview();
+    } catch (err) {
+      toast.error(err.message);
+      setTiqrCsvFeedback({ ok: false, message: err.message, unmatched: [] });
+    } finally {
+      setSyncingTiqrCsv(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-black text-slate-900 dark:text-neutral-100">
       <Navbar />
@@ -693,6 +787,10 @@ export default function AdminPage() {
               <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-neutral-800 pb-3">
                 {[
                   { id: "participants", label: `Participants (${data.participants.length})` },
+                  {
+                    id: "tiqr",
+                    label: `TiQr Tickets (${data.stats.pendingTiqrClaimsCount || 0} Pending)`,
+                  },
                   { id: "questions", label: `Question Bank & Bulk Import (${questionBank?.totalQuestions ?? 0})` },
                   { id: "lectures", label: `Lectures Watched (${data.lectureViews.length})` },
                   { id: "webhooks", label: `DHANAK & Merch Webhooks (${data.webhooks.length})` },
@@ -1549,6 +1647,274 @@ export default function AdminPage() {
                               {importFeedback.errors.length > 10 && (
                                 <li>...and {importFeedback.errors.length - 10} more warning(s)</li>
                               )}
+                            </ul>
+                          )}
+                        </div>
+                      )}
+                    </form>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: TIQR EVENTS TICKETS & ENROLLMENT SYNC */}
+              {activeTab === "tiqr" && (
+                <div className="space-y-6">
+                  {/* Pending TiQr Claims Table */}
+                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+                    <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-base font-bold">
+                          Pending TiQr Events Ticket Claims (
+                          {(data.pendingTiqrClaims || []).filter(
+                            (c) => c.status === "verification_pending"
+                          ).length}{" "}
+                          awaiting verification)
+                        </h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Verify candidate Booking / Ticket IDs against your TiQr Events Organizer
+                          Dashboard and click Approve to unlock &amp; email their receipt.
+                        </p>
+                      </div>
+                      <a
+                        href={TIQR_SHORT_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0f4c81] hover:bg-[#0a3963] text-white transition whitespace-nowrap"
+                      >
+                        Open Live TiQr Page ↗
+                      </a>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead className="bg-slate-50 dark:bg-[#141416] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-neutral-800">
+                          <tr>
+                            <th className="py-3 px-4">Candidate</th>
+                            <th className="py-3 px-4">Selected Package</th>
+                            <th className="py-3 px-4">Amount</th>
+                            <th className="py-3 px-4">TiQr Reference / Status</th>
+                            <th className="py-3 px-4">Updated</th>
+                            <th className="py-3 px-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 dark:divide-neutral-800">
+                          {(data.pendingTiqrClaims || []).length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="py-10 px-4 text-center text-slate-500">
+                                No pending TiQr Events ticket claims right now.
+                              </td>
+                            </tr>
+                          ) : (
+                            (data.pendingTiqrClaims || []).map((claim) => (
+                              <tr
+                                key={claim.id}
+                                className="hover:bg-slate-50 dark:hover:bg-neutral-900 transition"
+                              >
+                                <td className="py-3 px-4">
+                                  <p className="font-semibold text-slate-900 dark:text-white">
+                                    {claim.candidateName}
+                                  </p>
+                                  <p className="text-xs text-slate-500">{claim.candidateEmail}</p>
+                                  {claim.candidateMobile && (
+                                    <p className="text-[11px] text-slate-400">
+                                      +91 {claim.candidateMobile}
+                                    </p>
+                                  )}
+                                </td>
+                                <td className="py-3 px-4 font-medium">{claim.test}</td>
+                                <td className="py-3 px-4 font-bold tabular-nums">
+                                  ₹{claim.amount}
+                                </td>
+                                <td className="py-3 px-4">
+                                  {claim.tiqrReference ? (
+                                    <code className="px-2 py-1 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 font-mono text-xs font-bold">
+                                      {claim.tiqrReference}
+                                    </code>
+                                  ) : (
+                                    <span className="text-xs text-slate-400 italic">
+                                      Opened checkout (no ID submitted yet)
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-3 px-4 text-xs text-slate-500">
+                                  {formatDate(claim.updatedTime)}
+                                </td>
+                                <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    disabled={actingClaimId === claim.id}
+                                    onClick={() => handleTiqrClaimAction(claim.id, "approve")}
+                                    className="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-60"
+                                  >
+                                    {actingClaimId === claim.id ? "Working..." : "✓ Approve & Unlock"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={actingClaimId === claim.id}
+                                    onClick={() => handleTiqrClaimAction(claim.id, "reject")}
+                                    className="px-2.5 py-1.5 rounded-md text-xs font-semibold border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition disabled:opacity-60"
+                                  >
+                                    Reject
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Direct Manual Grant + Bulk TiQr CSV Sync */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <form
+                      onSubmit={handleManualGrant}
+                      className="lg:col-span-5 bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 space-y-4"
+                    >
+                      <div>
+                        <h3 className="text-base font-bold">Grant / Unlock Pack Manually</h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Unlock a mock pack directly for any registered IGTS candidate who booked via
+                          TiQr Events.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-300 mb-1">
+                          Candidate IGTS Email *
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={grantForm.email}
+                          onChange={(e) =>
+                            setGrantForm((prev) => ({ ...prev, email: e.target.value }))
+                          }
+                          placeholder="candidate@gmail.com"
+                          className="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] text-sm"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-300 mb-1">
+                            GATE Stream *
+                          </label>
+                          <select
+                            value={grantForm.branch}
+                            onChange={(e) =>
+                              setGrantForm((prev) => ({ ...prev, branch: e.target.value }))
+                            }
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] text-sm"
+                          >
+                            <option value="ECE">ECE</option>
+                            <option value="Aerospace">Aerospace (AE)</option>
+                            <option value="Mechanical">Mechanical (ME)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-300 mb-1">
+                            Ticket Pack *
+                          </label>
+                          <select
+                            value={grantForm.pack}
+                            onChange={(e) =>
+                              setGrantForm((prev) => ({ ...prev, pack: e.target.value }))
+                            }
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] text-sm"
+                          >
+                            <option value="Pack 1">Pack 1 (₹120)</option>
+                            <option value="Pack 2">Pack 2 (₹120)</option>
+                            <option value="Pack 1 + Pack 2 (Both)">Combo Both (₹200)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 dark:text-neutral-300 mb-1">
+                          TiQr Booking / Ticket ID (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={grantForm.tiqrReference}
+                          onChange={(e) =>
+                            setGrantForm((prev) => ({ ...prev, tiqrReference: e.target.value }))
+                          }
+                          placeholder="e.g. TIQR-2308-0041"
+                          className="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] text-sm"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={grantingAccess}
+                        className="w-full py-2.5 rounded-lg text-sm font-semibold bg-[#0f4c81] hover:bg-[#0a3963] text-white transition disabled:opacity-60"
+                      >
+                        {grantingAccess ? "Unlocking..." : "Unlock Pack & Send Confirmation Mail"}
+                      </button>
+                    </form>
+
+                    <form
+                      onSubmit={handleSyncTiqrCsv}
+                      className="lg:col-span-7 bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-base font-bold">
+                            Bulk Sync TiQr Events Attendee CSV
+                          </h3>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Export your attendee/bookings CSV from TiQr Events and upload or paste it
+                            here to unlock all matching candidates automatically.
+                          </p>
+                        </div>
+                        <label className="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 cursor-pointer transition">
+                          Upload CSV File
+                          <input
+                            type="file"
+                            accept=".csv,text/csv"
+                            onChange={handleTiqrCsvFile}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {tiqrCsvFileName && (
+                        <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                          Loaded file: <code className="font-mono">{tiqrCsvFileName}</code>
+                        </p>
+                      )}
+
+                      <textarea
+                        rows={5}
+                        value={tiqrCsvText}
+                        onChange={(e) => setTiqrCsvText(e.target.value)}
+                        placeholder={`email,ticket_type,booking_id\ncandidate@gmail.com,"Combo Pack: Pack 1 + Pack 2 (All 6 GATE Mocks)",TIQR-001`}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] font-mono text-xs"
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={syncingTiqrCsv}
+                        className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-60"
+                      >
+                        {syncingTiqrCsv ? "Syncing TiQr CSV..." : "Sync & Unlock Paid Attendees"}
+                      </button>
+
+                      {tiqrCsvFeedback && (
+                        <div
+                          className={`rounded-lg border p-3.5 text-xs space-y-1.5 ${
+                            tiqrCsvFeedback.ok
+                              ? "bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200"
+                              : "bg-rose-50 border-rose-200 text-rose-900 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200"
+                          }`}
+                        >
+                          <p className="font-semibold">{tiqrCsvFeedback.message}</p>
+                          {tiqrCsvFeedback.unmatched?.length > 0 && (
+                            <ul className="list-disc pl-4 space-y-0.5 font-mono text-[11px]">
+                              {tiqrCsvFeedback.unmatched.slice(0, 12).map((u, idx) => (
+                                <li key={idx}>{u}</li>
+                              ))}
                             </ul>
                           )}
                         </div>

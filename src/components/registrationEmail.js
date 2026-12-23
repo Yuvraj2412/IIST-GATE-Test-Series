@@ -71,7 +71,7 @@ export const registrationEmail = (
                     : ""
                 }
                 <tr>
-                  <td style="padding:6px 0;font-size:14px;color:#475569;"><strong>Payment ID:</strong></td>
+                  <td style="padding:6px 0;font-size:14px;color:#475569;"><strong>Ticket / Payment Ref:</strong></td>
                   <td style="padding:6px 0;font-size:13px;color:#0f172a;font-family:monospace;text-align:right;">${pid}</td>
                 </tr>
               </table>

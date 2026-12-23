@@ -57,7 +57,7 @@ export async function GET() {
         .order("registrationDate", { ascending: false }),
       supabase
         .from("payments")
-        .select("id, user, amount, status, orderId, paymentId, test, createdAt")
+        .select("id, user, amount, status, orderId, paymentId, test, updatedTime, createdAt")
         .order("createdAt", { ascending: false }),
       supabase
         .from("test_attempts")
@@ -190,6 +190,27 @@ export async function GET() {
       };
     });
 
+    const pendingTiqrClaims = payments
+      .filter((p) => p.status === "verification_pending" || p.status === "tiqr_initiated")
+      .map((p) => {
+        const u = usersById.get(p.user);
+        return {
+          id: p.id,
+          userId: p.user,
+          candidateName: u?.name || u?.username || "Candidate",
+          candidateEmail: u?.email || "",
+          candidateMobile: u?.mobile ? String(u.mobile) : "",
+          candidateBranch: u?.branch || "",
+          test: p.test || "",
+          amount: Number(p.amount || 0),
+          status: p.status,
+          orderId: p.orderId || "",
+          tiqrReference: p.paymentId || "",
+          updatedTime: p.updatedTime || p.createdAt,
+          createdAt: p.createdAt,
+        };
+      });
+
     const stats = {
       totalUsers: users.length,
       enrolledParticipants: participants.filter((p) => p.enrolled).length,
@@ -199,6 +220,8 @@ export async function GET() {
       totalLectureViews: lectureViews.length,
       activeWebhooks: webhooks.filter((w) => w.enabled).length,
       supportQueriesCount: supportQueries.length,
+      pendingTiqrClaimsCount: pendingTiqrClaims.filter((c) => c.status === "verification_pending")
+        .length,
     };
 
     return NextResponse.json(
@@ -206,6 +229,7 @@ export async function GET() {
         admin: { email: profile.email, name: profile.name, role: profile.role },
         stats,
         participants,
+        pendingTiqrClaims,
         lectureViews: enrichedLectureViews,
         webhooks,
         deliveries: enrichedDeliveries,

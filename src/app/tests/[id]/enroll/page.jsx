@@ -7,6 +7,11 @@ import Link from "next/link";
 import Image from "next/image";
 import React, { Suspense, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import tests from "@/data/tests";
+import {
+  TIQR_SHORT_URL,
+  getTiqrCheckoutUrl,
+  getTiqrTicketForPack,
+} from "@/data/tiqr";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthState } from "@/libs/supabase/authClient";
@@ -26,6 +31,9 @@ function EnrollContent() {
   const router = useRouter();
   const [paymentRunning, setPaymentRunning] = useState(false);
   const [checkingPending, setCheckingPending] = useState(false);
+  const [submittingClaim, setSubmittingClaim] = useState(false);
+  const [tiqrReference, setTiqrReference] = useState("");
+  const [activeClaim, setActiveClaim] = useState(null);
   const [isRegistrationSuccess, setIsRegistrationSuccess] = useState(false);
   const autoCheckedKeyRef = useRef("");
 
@@ -122,43 +130,64 @@ function EnrollContent() {
     });
   }, []);
 
-  const checkPendingPayment = useCallback(
+  const loadClaimStatus = useCallback(
     async ({ silent = false } = {}) => {
       if (!targetTestString || !userDetails) return;
       if (!silent) setCheckingPending(true);
       try {
-        const res = await fetch("/api/payments/reconcile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ test: targetTestString }),
-        });
-        const data = await res.json();
-        if (res.ok && data.recovered) {
-          toast.success("Payment verified and registration activated!");
+        const [claimRes, recRes] = await Promise.all([
+          fetch(`/api/payments/tiqr/claim?test=${encodeURIComponent(targetTestString)}`, {
+            cache: "no-store",
+          }),
+          fetch("/api/payments/reconcile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ test: targetTestString }),
+          }),
+        ]);
+
+        const claimData = await claimRes.json().catch(() => ({}));
+        const recData = await recRes.json().catch(() => ({}));
+
+        if (claimData?.enrolled || recData?.recovered) {
+          toast.success("TiQr Events enrollment verified and unlocked!");
           if (user?.uid) await getUser(user.uid);
           triggerSuccessState();
-        } else if (!silent) {
-          toast("No completed pending payment found for this pack yet.", { icon: "ℹ️" });
+          return;
+        }
+
+        if (claimData?.claim) {
+          setActiveClaim(claimData.claim);
+          if (claimData.claim.paymentId && !tiqrReference) {
+            setTiqrReference(claimData.claim.paymentId);
+          }
+        }
+
+        if (!silent) {
+          toast(
+            recData?.message ||
+              "No activated enrollment found yet. Submit your TiQr Booking / Ticket ID below after paying.",
+            { icon: "ℹ️" }
+          );
         }
       } catch {
         if (!silent) {
-          toast.error("Unable to verify pending payments right now.");
+          toast.error("Unable to verify enrollment status right now.");
         }
       } finally {
         if (!silent) setCheckingPending(false);
       }
     },
-    [targetTestString, userDetails, getUser, user, triggerSuccessState]
+    [targetTestString, userDetails, getUser, user, triggerSuccessState, tiqrReference]
   );
 
-  // Silently reconcile once per candidate + package if checkout was previously interrupted.
   useEffect(() => {
     if (!userDetails || !targetTestString || alreadyOwned || isRegistrationSuccess) return;
     const key = `${userDetails._id || userDetails.id || ""}:${targetTestString}`;
     if (autoCheckedKeyRef.current === key) return;
     autoCheckedKeyRef.current = key;
-    checkPendingPayment({ silent: true });
-  }, [userDetails, targetTestString, alreadyOwned, isRegistrationSuccess, checkPendingPayment]);
+    loadClaimStatus({ silent: true });
+  }, [userDetails, targetTestString, alreadyOwned, isRegistrationSuccess, loadClaimStatus]);
 
   function calculateDiscountedPrice(originalPrice, discount) {
     return Math.round(originalPrice - originalPrice * discount);
@@ -184,147 +213,85 @@ function EnrollContent() {
 
   const discountedAmount = () => Math.max(0, totalAmount() - totalAmountAfterDiscount());
 
-  function loadScript(src) {
-    return new Promise((resolve) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve(true);
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = src;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  }
+  const directTiqrUrl = getTiqrCheckoutUrl(formattedPack);
+  const tiqrTicketInfo = getTiqrTicketForPack(formattedPack);
 
-  const handlePayment = async () => {
+  const handleTiqrCheckout = async () => {
     if (paymentRunning || !testDetails || !isValidPack || !userDetails || alreadyOwned) return;
 
-    const amount = totalAmountAfterDiscount();
-    const receipt = `TEST-${Date.now()}`;
-    const selectedTestLabel = targetTestString;
-
     setPaymentRunning(true);
-    const loadingId = toast.loading("Initializing secure checkout...");
+    // Open tab synchronously inside user gesture so mobile/desktop browsers never block it
+    const checkoutTab = window.open(directTiqrUrl, "_blank", "noopener,noreferrer");
 
     try {
-      const response = await fetch("/api/payments/init", {
+      const response = await fetch("/api/payments/tiqr/init", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: amount * 100,
-          receipt,
-          test: selectedTestLabel,
-        }),
+        body: JSON.stringify({ test: targetTestString }),
       });
+      const data = await response.json().catch(() => ({}));
 
-      const initPaymentResponse = await response.json();
-      toast.dismiss(loadingId);
-
-      if (!response.ok) {
-        toast.error(initPaymentResponse?.message || "Could not initialize payment.");
-        setPaymentRunning(false);
-        return;
-      }
-
-      if (initPaymentResponse.alreadyCompleted) {
-        toast.success(initPaymentResponse.message || "Enrollment confirmed!");
-        setPaymentRunning(false);
+      if (data?.alreadyCompleted) {
+        if (checkoutTab && !checkoutTab.closed) checkoutTab.close();
+        toast.success(data.message || "Enrollment already active!");
         if (user?.uid) await getUser(user.uid);
         triggerSuccessState();
         return;
       }
 
-      const activeKey = initPaymentResponse.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY;
-      if (!activeKey || !initPaymentResponse.id) {
-        toast.error("Payment gateway configuration is incomplete. Please contact support.");
-        setPaymentRunning(false);
-        return;
-      }
-
-      const loaded = await loadScript("https://checkout.razorpay.com/v2/checkout.js");
-      const RazorpayCheckout = typeof window !== "undefined" ? window["Razorpay"] : null;
-      if (!loaded || typeof RazorpayCheckout === "undefined" || !RazorpayCheckout) {
-        toast.error("Razorpay Checkout failed to load. Please check your connection.");
-        setPaymentRunning(false);
-        return;
-      }
-
-      const cleanMobile = String(userDetails.mobile || "").replace(/\D/g, "").slice(-10);
-
-      const options = {
-        key: activeKey,
-        amount: initPaymentResponse.amount || amount * 100,
-        currency: initPaymentResponse.currency || "INR",
-        name: "IGTS Registration - Dhanak 2027",
-        description: `GATE 2027 Mock Test (${testDetails.shortName} · ${formattedPack})`,
-        image: `${window.location.origin}/images/logo.png`,
-        order_id: initPaymentResponse.id,
-        handler: async function (rzpResponse) {
-          const confirmToastId = toast.loading("Confirming your enrollment, please hold on...");
-          try {
-            const verifyRes = await fetch("/api/test/registerTest", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                pid: rzpResponse.razorpay_payment_id,
-                oid: rzpResponse.razorpay_order_id,
-                signature: rzpResponse.razorpay_signature,
-                name: userDetails.name,
-                test: selectedTestLabel,
-              }),
-            });
-            const rdata = await verifyRes.json();
-            toast.dismiss(confirmToastId);
-
-            if (!verifyRes.ok) {
-              toast.error(rdata?.message || "Payment verification failed.");
-              setPaymentRunning(false);
-              return;
-            }
-
-            toast.success("Test registered successfully!");
-            setPaymentRunning(false);
-            if (user?.uid) await getUser(user.uid);
-            triggerSuccessState();
-          } catch {
-            toast.dismiss(confirmToastId);
-            toast.error(
-              "Confirmation interrupted. Click 'Verify Pending Payment' if your amount was debited."
-            );
-            setPaymentRunning(false);
-          }
-        },
-        modal: {
-          ondismiss: function () {
-            setPaymentRunning(false);
-          },
-        },
-        prefill: {
-          name: userDetails.name || "",
-          email: userDetails.email || "",
-          ...(cleanMobile.length === 10 ? { contact: cleanMobile } : {}),
-        },
-        notes: {
-          test: selectedTestLabel,
-          address: "IIST, Valiamala, Thiruvananthapuram, Kerala, India",
-        },
-        theme: {
-          color: "#0f4c81",
-        },
-      };
-
-      const rzp = new RazorpayCheckout(options);
-      rzp.on("payment.failed", function (rzpError) {
-        setPaymentRunning(false);
-        toast.error(rzpError?.error?.description || "Payment failed. Please try again.");
-      });
-      rzp.open();
+      toast.success(
+        "Opened TiQr Events checkout! Complete payment there, then paste your Booking / Ticket ID below."
+      );
+      await loadClaimStatus({ silent: true });
     } catch {
-      toast.dismiss(loadingId);
+      // Tab is already open on TiQr Events even if tracking ping failed
+    } finally {
       setPaymentRunning(false);
-      toast.error("Unable to reach payment gateway. Please try again.");
+    }
+  };
+
+  const handleSubmitClaim = async (e) => {
+    e?.preventDefault();
+    const cleanRef = tiqrReference.trim();
+    if (!cleanRef || cleanRef.length < 4) {
+      toast.error("Please enter your TiQr Booking / Ticket ID or UPI UTR reference.");
+      return;
+    }
+
+    setSubmittingClaim(true);
+    const toastId = toast.loading("Submitting your TiQr booking reference...");
+    try {
+      const res = await fetch("/api/payments/tiqr/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          test: targetTestString,
+          tiqrReference: cleanRef,
+          payerEmail: userDetails?.email,
+        }),
+      });
+      const data = await res.json();
+      toast.dismiss(toastId);
+
+      if (!res.ok) {
+        toast.error(data?.message || "Could not submit booking reference.");
+        return;
+      }
+
+      if (data.alreadyCompleted) {
+        toast.success(data.message || "Your enrollment is active!");
+        if (user?.uid) await getUser(user.uid);
+        triggerSuccessState();
+        return;
+      }
+
+      setActiveClaim(data.claim);
+      toast.success("TiQr booking reference submitted for verification!");
+    } catch {
+      toast.dismiss(toastId);
+      toast.error("Failed to submit booking reference. Please try again.");
+    } finally {
+      setSubmittingClaim(false);
     }
   };
 
@@ -378,8 +345,11 @@ function EnrollContent() {
               Registration Confirmed
             </h1>
             <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-              You are enrolled in <strong>{testDetails.title} ({formattedPack})</strong> for GATE 2027.
-              A confirmation email has been sent to {userDetails?.email}.
+              You are enrolled in{" "}
+              <strong>
+                {testDetails.title} ({formattedPack})
+              </strong>{" "}
+              for GATE 2027. Your mock exams are unlocked in My Mock Tests.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <Link
@@ -405,6 +375,8 @@ function EnrollContent() {
   const appliedDiscountPercent = Math.round(
     (testPack === "Both Packs" ? testDetails.comboDiscountRate : testDetails.discountRate) * 100
   );
+  const payableAmount = totalAmountAfterDiscount();
+  const isPendingVerification = activeClaim?.status === "verification_pending";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900">
@@ -425,7 +397,7 @@ function EnrollContent() {
               {testDetails.shortName}
             </Link>
             <span>/</span>
-            <span className="text-slate-900 font-medium">Checkout</span>
+            <span className="text-slate-900 font-medium">TiQr Events Checkout</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
             Confirm Your Enrollment
@@ -435,11 +407,16 @@ function EnrollContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Candidate Details */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">1. Candidate Details</h2>
-                <Link href="/dashboard" className="text-xs font-semibold text-[#0f4c81] hover:underline">
+            {/* 1. Candidate Details */}
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  1. Candidate Details
+                </h2>
+                <Link
+                  href="/dashboard"
+                  className="text-xs font-semibold text-[#0f4c81] hover:underline"
+                >
                   Update Profile
                 </Link>
               </div>
@@ -465,13 +442,25 @@ function EnrollContent() {
                   <strong className="text-slate-900">{userDetails?.college}</strong>
                 </p>
               </div>
+
+              <div className="rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 px-4 py-3 text-xs text-sky-900 dark:text-sky-200 leading-relaxed">
+                <strong>Important:</strong> Enter your exact IGTS email{" "}
+                <strong className="underline">{userDetails?.email}</strong> when booking your ticket
+                on <strong>TiQr Events</strong> so your mock tests link automatically to this
+                account.
+              </div>
             </div>
 
-            {/* Package Details */}
+            {/* 2. Selected Package */}
             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">2. Selected Package</h2>
-                <Link href={`/tests/${testDetails.id}`} className="text-xs font-semibold text-[#0f4c81] hover:underline">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  2. Selected Package &amp; TiQr Ticket
+                </h2>
+                <Link
+                  href={`/tests/${testDetails.id}`}
+                  className="text-xs font-semibold text-[#0f4c81] hover:underline"
+                >
                   Change Pack
                 </Link>
               </div>
@@ -480,34 +469,100 @@ function EnrollContent() {
                   GATE 2027 Mock Test Series — {testDetails.title}
                 </p>
                 <p>
-                  <span className="text-slate-500">Package:</span>{" "}
+                  <span className="text-slate-500">IGTS Package:</span>{" "}
                   <strong className="text-slate-900">{formattedPack}</strong>
                 </p>
+                <p>
+                  <span className="text-slate-500">TiQr Events Ticket:</span>{" "}
+                  <strong className="text-slate-900">
+                    {tiqrTicketInfo?.name || formattedPack} (₹{payableAmount})
+                  </strong>
+                </p>
                 <p className="text-slate-600">
-                  Includes {testPack === "Both Packs" ? "6" : "3"} full-length mock tests aligned with
-                  GATE 2027.
+                  Includes {testPack === "Both Packs" ? "6" : "3"} full-length GATE 2027 CBT mock
+                  tests with 24×7 anytime access and worked solutions.
                 </p>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-5 text-xs text-slate-600 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p>
-                Already debited via UPI/Card during an interrupted checkout? Click to verify and
-                unlock immediately without paying again.
-              </p>
-              <button
-                type="button"
-                disabled={checkingPending}
-                onClick={() => checkPendingPayment({ silent: false })}
-                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-900 hover:bg-slate-100 dark:hover:bg-neutral-800 text-slate-800 dark:text-neutral-100 font-semibold whitespace-nowrap transition disabled:opacity-60"
-              >
-                {checkingPending ? "Checking..." : "Verify Pending Payment"}
-              </button>
-            </div>
+            {/* 3. Submit TiQr Booking / Ticket ID after Payment */}
+            {!alreadyOwned && (
+              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div>
+                    <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                      3. Verify Your TiQr Events Ticket
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      After completing payment on TiQr Events, paste your Ticket / Booking ID (or UPI
+                      UTR) below to link and activate your pack.
+                    </p>
+                  </div>
+                  {isPendingVerification && (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+                      Verification in Progress
+                    </span>
+                  )}
+                </div>
+
+                {isPendingVerification && (
+                  <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200 space-y-1.5">
+                    <p className="font-semibold">
+                      Reference Submitted:{" "}
+                      <code className="font-mono font-bold">{activeClaim.paymentId}</code>
+                    </p>
+                    <p className="text-xs leading-relaxed">
+                      Our Dhanak 2027 team has been notified and will activate{" "}
+                      <strong>
+                        {testDetails.shortName} · {formattedPack}
+                      </strong>{" "}
+                      shortly (you will also receive a confirmation email at{" "}
+                      <strong>{userDetails?.email}</strong>). Click{" "}
+                      <strong>Check Activation Status</strong> below anytime to refresh.
+                    </p>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmitClaim} className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    value={tiqrReference}
+                    onChange={(e) => setTiqrReference(e.target.value)}
+                    placeholder="Enter TiQr Ticket / Booking ID or 12-digit UPI UTR"
+                    className="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#141417] text-sm text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#0f4c81]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingClaim}
+                    className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] transition whitespace-nowrap disabled:opacity-60"
+                  >
+                    {submittingClaim
+                      ? "Submitting..."
+                      : isPendingVerification
+                      ? "Update Reference"
+                      : "Submit Ticket ID"}
+                  </button>
+                </form>
+
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 text-xs text-slate-600">
+                  <span>
+                    Already paid on TiQr Events? Refresh to check if your pack is unlocked:
+                  </span>
+                  <button
+                    type="button"
+                    disabled={checkingPending}
+                    onClick={() => loadClaimStatus({ silent: false })}
+                    className="px-4 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-900 hover:bg-slate-100 dark:hover:bg-neutral-800 text-slate-800 dark:text-neutral-100 font-semibold whitespace-nowrap transition disabled:opacity-60"
+                  >
+                    {checkingPending ? "Checking..." : "Check Activation Status"}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right Column: Payment Summary */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-4 lg:sticky lg:top-24">
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="p-6 space-y-5">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 pb-3 border-b border-slate-100">
@@ -520,18 +575,23 @@ function EnrollContent() {
                     <span>₹{totalAmount()}.00</span>
                   </div>
                   <div className="flex justify-between text-emerald-700 font-medium">
-                    <span>Discount ({appliedDiscountPercent}% Off)</span>
+                    <span>Launch Discount ({appliedDiscountPercent}% Off)</span>
                     <span>- ₹{discountedAmount()}.00</span>
                   </div>
                 </div>
 
                 <hr className="border-slate-200" />
 
-                <div className="flex items-baseline justify-between tabular-nums">
-                  <span className="text-sm font-bold text-slate-900">Total Payable</span>
-                  <span className="text-2xl font-bold text-slate-900">
-                    ₹{totalAmountAfterDiscount()}.00
-                  </span>
+                <div className="space-y-1">
+                  <div className="flex items-baseline justify-between tabular-nums">
+                    <span className="text-sm font-bold text-slate-900">Ticket Fee</span>
+                    <span className="text-2xl font-bold text-slate-900">
+                      ₹{payableAmount}.00
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    + Standard TiQr Events convenience fee &amp; GST at checkout
+                  </p>
                 </div>
 
                 {alreadyOwned ? (
@@ -542,33 +602,60 @@ function EnrollContent() {
                     Already Enrolled · Go to My Mock Tests
                   </Link>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={paymentRunning}
-                    onClick={handlePayment}
-                    className={`w-full py-3 px-4 rounded-lg text-sm font-semibold text-white transition flex items-center justify-center ${paymentRunning
-                      ? "bg-[#0f4c81]/70 cursor-wait"
-                      : "bg-[#0f4c81] hover:bg-[#0a3963]"
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      disabled={paymentRunning}
+                      onClick={handleTiqrCheckout}
+                      className={`w-full py-3 px-4 rounded-lg text-sm font-semibold text-white transition flex items-center justify-center gap-2 ${
+                        paymentRunning
+                          ? "bg-[#0f4c81]/70 cursor-wait"
+                          : "bg-[#0f4c81] hover:bg-[#0a3963]"
                       }`}
-                  >
-                    {paymentRunning ? "Processing..." : "Pay Securely with Razorpay"}
-                  </button>
+                    >
+                      <span>
+                        {paymentRunning
+                          ? "Opening TiQr Events..."
+                          : `Pay ₹${payableAmount} on TiQr Events`}
+                      </span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+
+                    <a
+                      href={TIQR_SHORT_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full py-2 px-3 rounded-lg border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 text-center text-xs font-semibold text-slate-700 dark:text-neutral-200 transition"
+                    >
+                      View All Tickets on TiQr Events ↗
+                    </a>
+                  </div>
                 )}
 
                 <p className="text-[11px] text-slate-500 text-center leading-relaxed">
                   By enrolling, you agree to our{" "}
                   <Link href="/terms-of-use" className="text-[#0f4c81] hover:underline font-medium">
-                    Terms of Use &amp; Refund Policy
-                  </Link>{" "}
-                  and{" "}
-                  <Link href="/privacy-policy" className="text-[#0f4c81] hover:underline font-medium">
+                    Terms &amp; Conditions
+                  </Link>
+                  ,{" "}
+                  <Link
+                    href="/terms-of-use#refund-policy"
+                    className="text-[#0f4c81] hover:underline font-medium"
+                  >
+                    Refund &amp; Cancellation Policy
+                  </Link>
+                  , and{" "}
+                  <Link
+                    href="/privacy-policy"
+                    className="text-[#0f4c81] hover:underline font-medium"
+                  >
                     Privacy Policy
                   </Link>
                   .
                 </p>
               </div>
-              <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 text-center text-xs text-slate-500">
-                256-bit SSL Encrypted Checkout · Powered by Razorpay
+              <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 text-center text-xs font-medium text-slate-600">
+                256-bit SSL Encrypted Checkout · Payments by TiQr Events
               </div>
             </div>
           </div>
