@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/libs/supabase/admin";
 import { requireProfile, ADMIN_ROLES } from "@/libs/supabase/server";
 import { getSupportEmail } from "@/libs/mail";
+import { isFloatingPromoRow, serializePromoRow } from "@/libs/promos";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export async function GET() {
       attemptsRes,
       reportsRes,
       lectureViews,
-      webhooks,
+      rawWebhookRows,
       deliveries,
       supportQueries,
     ] = await Promise.all([
@@ -266,6 +267,12 @@ export async function GET() {
       };
     });
 
+    const webhooks = (rawWebhookRows || []).filter((row) => !isFloatingPromoRow(row));
+    const merchPromos = (rawWebhookRows || [])
+      .filter((row) => isFloatingPromoRow(row))
+      .map(serializePromoRow)
+      .filter(Boolean);
+
     const webhooksById = new Map(webhooks.map((w) => [w.id, w]));
     const enrichedDeliveries = deliveries.map((d) => {
       const ep = webhooksById.get(d.endpointId);
@@ -311,6 +318,7 @@ export async function GET() {
       totalAttempts: attempts.length,
       totalLectureViews: lectureViews.length,
       activeWebhooks: webhooks.filter((w) => w.enabled).length,
+      activeMerchPromos: merchPromos.filter((p) => p.enabled).length,
       supportQueriesCount: supportQueries.length,
       pendingTiqrClaimsCount: pendingTiqrClaims.filter((c) => c.status === "verification_pending")
         .length,
@@ -326,6 +334,7 @@ export async function GET() {
         pendingTiqrClaims,
         lectureViews: enrichedLectureViews,
         webhooks,
+        merchPromos,
         deliveries: enrichedDeliveries,
         supportQueries,
         supportInbox: getSupportEmail(),

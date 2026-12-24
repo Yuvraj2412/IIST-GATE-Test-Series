@@ -19,11 +19,30 @@ function formatCountdown(seconds) {
   return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
+function normalizeUrlPack(rawPack) {
+  const val = String(rawPack || "").trim();
+  const lower = val.toLowerCase();
+  if (lower === "pack 1" || lower === "pack1") return "Pack 1";
+  if (lower === "pack 2" || lower === "pack2") return "Pack 2";
+  if (
+    lower === "both packs" ||
+    lower === "both" ||
+    lower.includes("combo") ||
+    (lower.includes("pack 1") && lower.includes("pack 2"))
+  ) {
+    return "Both Packs";
+  }
+  return val;
+}
+
 function EnrollContent() {
   const [userDetails, setUserDetails] = useState(null);
   const [user, authLoading] = useAuthState();
   const searchParams = useSearchParams();
-  const testPack = searchParams.get("pack");
+  const testPack = useMemo(
+    () => normalizeUrlPack(searchParams.get("pack")),
+    [searchParams]
+  );
 
   const pageParams = useParams();
   const pageType = typeof pageParams?.id === "string" ? pageParams.id : "";
@@ -37,6 +56,25 @@ function EnrollContent() {
   const [guardSecondsLeft, setGuardSecondsLeft] = useState(0);
   const [isRegistrationSuccess, setIsRegistrationSuccess] = useState(false);
   const autoCheckedKeyRef = useRef("");
+  const paymentWindowRef = useRef(null);
+  const activeSessionRef = useRef(null);
+  const notifiedCancelUidRef = useRef("");
+
+  useEffect(() => {
+    activeSessionRef.current = activeSession;
+  }, [activeSession]);
+
+  const closePaymentWindow = useCallback(() => {
+    const win = paymentWindowRef.current;
+    paymentWindowRef.current = null;
+    if (win && !win.closed) {
+      try {
+        win.close();
+      } catch {
+        // Ignore cross-origin close errors if any
+      }
+    }
+  }, []);
 
   const getUser = useCallback(
     async (id) => {
@@ -91,6 +129,12 @@ function EnrollContent() {
   const targetTestString =
     testDetails && isValidPack ? `${testDetails.title}, ${formattedPack}` : null;
 
+  // Reset active session immediately whenever candidate switches branch or ₹120 / ₹200 package
+  useEffect(() => {
+    setActiveSession(null);
+    setGuardSecondsLeft(0);
+  }, [targetTestString]);
+
   const alreadyOwned = useMemo(() => {
     if (!userDetails?.registeredTests || !testDetails || !isValidPack) return false;
     const normalizePack = (pack) => (pack?.includes("Both") ? "Pack 1 + Pack 2" : pack);
@@ -122,6 +166,12 @@ function EnrollContent() {
   }, [userDetails, testDetails, isValidPack, testPack]);
 
   const triggerSuccessState = useCallback(() => {
+    closePaymentWindow();
+    if (typeof window !== "undefined") {
+      try {
+        window.focus();
+      } catch {}
+    }
     setActiveSession(null);
     setGuardSecondsLeft(0);
     setIsRegistrationSuccess(true);
@@ -131,17 +181,22 @@ function EnrollContent() {
       origin: { x: 0.5, y: 0.5 },
       colors: ["#f59e0b", "#0f4c81", "#10b981"],
     });
-  }, []);
+  }, [closePaymentWindow]);
 
   const verifyTiqrStatus = useCallback(
     async ({ silent = false } = {}) => {
       if (!targetTestString || !userDetails || isRegistrationSuccess) return;
       if (!silent) setCheckingPending(true);
+      const currentSession = activeSessionRef.current;
       try {
         const res = await fetch("/api/payments/reconcile", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ test: targetTestString }),
+          cache: "no-store",
+          body: JSON.stringify({
+            test: targetTestString,
+            activeBookingUid: currentSession?.bookingUid || null,
+          }),
         });
         const data = await res.json().catch(() => ({}));
 
@@ -152,8 +207,32 @@ function EnrollContent() {
           return;
         }
 
-        if (data?.activeSession) {
+        if (data?.cancelledOrFailed || (currentSession && !data?.activeSession)) {
+          const cancelledUid =
+            currentSession?.bookingUid || data?.failedBookingId || "cancelled";
+          closePaymentWindow();
+          if (typeof window !== "undefined") {
+            try {
+              window.focus();
+            } catch {}
+          }
+          setActiveSession(null);
+          setGuardSecondsLeft(0);
+          if (notifiedCancelUidRef.current !== cancelledUid) {
+            notifiedCancelUidRef.current = cancelledUid;
+            toast(
+              "Payment cancelled. Click Continue to Payment whenever you want to start a fresh checkout.",
+              { icon: "↺" }
+            );
+          }
+          return;
+        }
+
+        if (data?.activeSession && data.activeSession.test === targetTestString) {
           setActiveSession(data.activeSession);
+        } else {
+          setActiveSession(null);
+          setGuardSecondsLeft(0);
         }
 
         if (!silent) {
@@ -171,7 +250,15 @@ function EnrollContent() {
         if (!silent) setCheckingPending(false);
       }
     },
-    [targetTestString, userDetails, isRegistrationSuccess, user, getUser, triggerSuccessState]
+    [
+      targetTestString,
+      userDetails,
+      isRegistrationSuccess,
+      user,
+      getUser,
+      triggerSuccessState,
+      closePaymentWindow,
+    ]
   );
 
   // Initial silent check when page loads
@@ -201,13 +288,13 @@ function EnrollContent() {
     return () => clearInterval(id);
   }, [activeSession]);
 
-  // Auto-poll TiQr server-to-server while an active payment tab is open & whenever user focuses back
+  // Auto-poll TiQr every 2.5s while an active payment window/session exists so cancellation or payment resolves immediately
   useEffect(() => {
     if (!activeSession?.bookingUid || alreadyOwned || isRegistrationSuccess) return;
 
     const pollInterval = setInterval(() => {
       verifyTiqrStatus({ silent: true });
-    }, 4500);
+    }, 2500);
 
     const handleReturnFocus = () => {
       if (document.visibilityState === "visible") {
@@ -249,35 +336,54 @@ function EnrollContent() {
 
   const discountedAmount = () => Math.max(0, totalAmount() - totalAmountAfterDiscount());
 
-  const handleContinueToTiqr = async ({ forceNew = false } = {}) => {
-    if (paymentRunning || !testDetails || !isValidPack || !userDetails || alreadyOwned) return;
+  const openManagedCheckoutWindow = () => {
+    if (typeof window === "undefined") return null;
+    closePaymentWindow();
+    const isDesktop = window.innerWidth >= 768;
+    const width = 560;
+    const height = 740;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+    const features = isDesktop
+      ? `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      : undefined;
 
-    // If an active 5-minute guarded session exists and user didn't ask for a brand-new link, reopen it directly
-    if (!forceNew && activeSession?.paymentUrl && guardSecondsLeft > 0) {
-      window.open(activeSession.paymentUrl, "_blank", "noopener,noreferrer");
-      toast.success("Reopened your active TiQr payment session!");
-      return;
-    }
+    const win = features
+      ? window.open("about:blank", "igts_tiqr_checkout", features) ||
+        window.open("about:blank", "_blank")
+      : window.open("about:blank", "_blank");
 
-    setPaymentRunning(true);
-    const toastId = toast.loading("Creating prefilled TiQr Events payment link...");
-
-    // Open blank tab synchronously in click gesture so mobile & desktop browsers never block redirect
-    const paymentWindow = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
-    if (paymentWindow) {
+    if (win) {
+      paymentWindowRef.current = win;
       try {
-        paymentWindow.document.title = "Connecting to TiQr Events Secure Checkout...";
-        paymentWindow.document.body.innerHTML =
-          '<div style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#090a0f;color:#f8fafc;"><div style="text-align:center;padding:24px;"><p style="font-size:18px;font-weight:700;margin:0 0 8px;">Redirecting to Official TiQr Events Checkout...</p><p style="font-size:13px;color:#94a3b8;margin:0;">Prefilling your IGTS candidate profile. Please do not close this tab.</p></div></div>';
+        win.document.title = "Connecting to TiQr Events Secure Checkout...";
+        win.document.body.innerHTML =
+          '<div style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#090a0f;color:#f8fafc;"><div style="text-align:center;padding:24px;"><p style="font-size:18px;font-weight:700;margin:0 0 8px;">Redirecting to Official TiQr Events Checkout...</p><p style="font-size:13px;color:#94a3b8;margin:0;">Prefilling your IGTS candidate profile. Please wait...</p></div></div>';
       } catch {
         // Ignore cross-window DOM write issues
       }
     }
+    return win;
+  };
+
+  const handleContinueToTiqr = async ({ forceNew = false } = {}) => {
+    if (paymentRunning || !testDetails || !isValidPack || !userDetails || alreadyOwned) return;
+
+    setPaymentRunning(true);
+    const toastId = toast.loading(
+      forceNew
+        ? "Generating a fresh TiQr Events payment link..."
+        : "Connecting to TiQr Events payment gateway..."
+    );
+
+    // Open managed checkout window synchronously in click gesture (without noopener so we can auto-close on cancel/complete)
+    const paymentWindow = openManagedCheckoutWindow();
 
     try {
       const response = await fetch("/api/payments/tiqr/init", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        cache: "no-store",
         body: JSON.stringify({
           test: targetTestString,
           forceNew,
@@ -288,14 +394,14 @@ function EnrollContent() {
       toast.dismiss(toastId);
 
       if (!response.ok) {
-        if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
+        closePaymentWindow();
         toast.error(data?.message || "Could not initialize TiQr payment.");
         setPaymentRunning(false);
         return;
       }
 
       if (data.alreadyCompleted) {
-        if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
+        closePaymentWindow();
         toast.success(data.message || "Payment already confirmed! Unlocking your pack...");
         setPaymentRunning(false);
         if (user?.uid) await getUser(user.uid);
@@ -304,19 +410,20 @@ function EnrollContent() {
       }
 
       if (!data.paymentUrl) {
-        if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
+        closePaymentWindow();
         toast.error("TiQr payment link could not be generated. Please retry.");
         setPaymentRunning(false);
         return;
       }
 
+      notifiedCancelUidRef.current = "";
       setActiveSession(data);
 
       if (paymentWindow && !paymentWindow.closed) {
-        try {
-          paymentWindow.opener = null;
-        } catch {}
         paymentWindow.location.replace(data.paymentUrl);
+        try {
+          paymentWindow.focus();
+        } catch {}
       } else {
         window.location.href = data.paymentUrl;
       }
@@ -324,11 +431,11 @@ function EnrollContent() {
       toast.success(
         data.reusedGuardSession
           ? "Resumed your active 5-minute TiQr payment session!"
-          : "TiQr Events payment gateway opened! Complete payment within 5 minutes."
+          : "TiQr Events payment window opened! Complete payment or cancel anytime."
       );
     } catch {
       toast.dismiss(toastId);
-      if (paymentWindow && !paymentWindow.closed) paymentWindow.close();
+      closePaymentWindow();
       toast.error("Unable to reach TiQr Events gateway. Please check your connection.");
     } finally {
       setPaymentRunning(false);
@@ -692,16 +799,26 @@ function EnrollContent() {
                     >
                       {checkingPending ? "Verifying with TiQr..." : "✓ Verify Payment Status Now"}
                     </button>
-                    {guardSecondsLeft === 0 && (
-                      <button
-                        type="button"
-                        disabled={paymentRunning}
-                        onClick={() => handleContinueToTiqr({ forceNew: true })}
-                        className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition"
-                      >
-                        Start Fresh Session ↗
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={paymentRunning}
+                      onClick={() => handleContinueToTiqr({ forceNew: true })}
+                      className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition disabled:opacity-60"
+                    >
+                      ↺ Start Fresh Payment Link ↗
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closePaymentWindow();
+                        setActiveSession(null);
+                        setGuardSecondsLeft(0);
+                        toast("Payment session dismissed.", { icon: "✕" });
+                      }}
+                      className="px-3 py-2 rounded-lg text-xs font-semibold text-amber-900/80 dark:text-amber-300/80 hover:underline"
+                    >
+                      Cancel Session
+                    </button>
                   </div>
                 </div>
               )}

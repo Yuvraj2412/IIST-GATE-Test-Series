@@ -7,6 +7,7 @@ import {
   generateWebhookSecret,
   isValidWebhookUrl,
 } from "@/libs/webhooks";
+import { isFloatingPromoRow } from "@/libs/promos";
 
 const VALID_TARGETS = new Set(WEBHOOK_TARGETS.map((t) => t.id));
 const VALID_EVENTS = new Set(WEBHOOK_EVENTS.map((e) => e.id));
@@ -22,7 +23,8 @@ export async function GET() {
       .order("createdAt", { ascending: false });
 
     if (error) throw error;
-    return NextResponse.json({ webhooks: data || [] }, { status: 200 });
+    const webhooks = (data || []).filter((row) => !isFloatingPromoRow(row));
+    return NextResponse.json({ webhooks }, { status: 200 });
   } catch (error) {
     return NextResponse.json(
       { error: error.message || "Failed to list webhooks." },

@@ -8,14 +8,42 @@ const TITLE_TO_DOMAIN_ID = {
   Physics: "Physics",
 };
 
-/** Computes the authoritative Razorpay order amount in paise from `tests.js`. */
+/** Normalizes any pack label variant into the canonical DB pack label. */
+export function canonicalizePackLabel(rawPack) {
+  const p = String(rawPack || "").trim();
+  const lower = p.toLowerCase();
+  if (lower === "pack 1" || lower === "pack1") return "Pack 1";
+  if (lower === "pack 2" || lower === "pack2") return "Pack 2";
+  if (
+    p === "Pack 1 + Pack 2 (Both)" ||
+    lower === "both packs" ||
+    lower === "both" ||
+    lower.includes("combo") ||
+    (lower.includes("pack 1") && lower.includes("pack 2"))
+  ) {
+    return "Pack 1 + Pack 2 (Both)";
+  }
+  return p;
+}
+
+/** Normalizes `<Stream Title>, <Pack>` into its canonical test string. */
+export function canonicalizeTestString(testString) {
+  if (!testString || typeof testString !== "string") return "";
+  const idx = testString.indexOf(", ");
+  if (idx === -1) return testString.trim();
+  const title = testString.slice(0, idx).trim();
+  const pack = canonicalizePackLabel(testString.slice(idx + 2));
+  return `${title}, ${pack}`;
+}
+
+/** Computes the authoritative order amount in paise from `tests.js`. */
 export function computeTestAmountInPaise(testString) {
   if (!testString || typeof testString !== "string") return null;
   const idx = testString.indexOf(", ");
   if (idx === -1) return null;
 
   const title = testString.slice(0, idx).trim();
-  const pack = testString.slice(idx + 2).trim();
+  const pack = canonicalizePackLabel(testString.slice(idx + 2));
   const testObj = tests.find((t) => t.title === title);
   if (!testObj) return null;
 

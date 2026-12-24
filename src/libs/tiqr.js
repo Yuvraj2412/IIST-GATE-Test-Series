@@ -1,5 +1,10 @@
 import { getSupabaseAdmin } from "@/libs/supabase/admin";
-import { computeTestAmountInPaise, findOverlappingRegistration } from "@/libs/supabase/testAccess";
+import {
+  canonicalizePackLabel,
+  canonicalizeTestString,
+  computeTestAmountInPaise,
+  findOverlappingRegistration,
+} from "@/libs/supabase/testAccess";
 import { finalizeVerifiedOrderRegistration } from "@/libs/razorpay";
 import { TIQR_EVENT_ID, getTiqrTicketForPack } from "@/data/tiqr";
 
@@ -182,17 +187,23 @@ export function isTiqrBookingTerminalFailure(booking) {
 
 export function extractPackFromTestString(testString) {
   const idx = String(testString || "").indexOf(", ");
-  return idx !== -1 ? String(testString).slice(idx + 2).trim() : "";
+  return idx !== -1 ? canonicalizePackLabel(String(testString).slice(idx + 2)) : "";
 }
 
 /**
  * Server-to-server verification pipeline:
  * 1. Checks tracked TiQr booking UIDs in `public.payments` against TiQr's live API.
- * 2. Falls back to searching TiQr bookings by the candidate's phone + email for Event 2308.
- * Automatically finalizes & unlocks `public.test_registrations` as soon as TiQr confirms payment.
+ * 2. Detects cancelled/failed Easebuzz sessions immediately so the frontend can auto-close
+ *    the dead TiQr window and reset to a fresh payment button.
+ * 3. Automatically finalizes & unlocks `public.test_registrations` as soon as TiQr confirms payment.
  */
-export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
+export async function reconcileTiqrBookingsForUser(
+  profile,
+  rawTargetTest = null,
+  { activeBookingUid = null } = {}
+) {
   const supabase = getSupabaseAdmin();
+  const targetTest = rawTargetTest ? canonicalizeTestString(rawTargetTest) : null;
 
   if (targetTest) {
     const existingReg = await findOverlappingRegistration(profile.id, targetTest);
@@ -212,7 +223,7 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
     .eq("user", profile.id)
     .eq("status", "created")
     .order("createdAt", { ascending: false })
-    .limit(8);
+    .limit(10);
 
   if (targetTest) {
     query = query.eq("test", targetTest);
@@ -222,11 +233,21 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
   if (error) throw error;
 
   let activePendingSession = null;
+  let cancelledOrFailed = false;
+  let failedBookingId = null;
 
   for (const payRow of candidatePayments || []) {
     const meta = payRow.razorpayResponse || {};
-    if (meta.subStatus === "failed" || meta.subStatus === "rejected") continue;
     const bookingUid = meta.bookingUid || null;
+
+    if (meta.subStatus === "failed" || meta.subStatus === "rejected") {
+      if (activeBookingUid && bookingUid === activeBookingUid) {
+        cancelledOrFailed = true;
+        failedBookingId = meta.tiqrBookingId || payRow.orderId;
+      }
+      continue;
+    }
+
     const packPart = extractPackFromTestString(payRow.test);
     const expectedTicket = getTiqrTicketForPack(packPart);
 
@@ -261,12 +282,15 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
     }
 
     if (isTiqrBookingTerminalFailure(liveBooking)) {
+      cancelledOrFailed = true;
+      failedBookingId = liveBooking.booking_id || meta.tiqrBookingId || payRow.orderId;
       await supabase
         .from("payments")
         .update({
           razorpayResponse: {
             ...meta,
             subStatus: "failed",
+            failedAt: new Date().toISOString(),
           },
           updatedTime: new Date().toISOString(),
         })
@@ -279,6 +303,8 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
     if (!activePendingSession && meta.paymentUrl && Date.now() < guardExpiresAtMs) {
       activePendingSession = {
         paymentRowId: payRow.id,
+        test: canonicalizeTestString(payRow.test),
+        amount: Number(payRow.amount || 0),
         orderId: payRow.orderId,
         bookingUid,
         tiqrBookingId: meta.tiqrBookingId || payRow.orderId,
@@ -292,80 +318,24 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
     }
   }
 
-  // Fallback: check TiQr phone search in case candidate completed payment on another tab/link
-  if (targetTest && profile?.mobile && profile?.email) {
-    const packPart = extractPackFromTestString(targetTest);
-    const expectedTicket = getTiqrTicketForPack(packPart);
-    if (expectedTicket) {
-      const phoneBookings = await searchTiqrBookingsByPhone(normalizeIndianPhone(profile.mobile));
-      const cleanEmail = String(profile.email).trim().toLowerCase();
-
-      for (const b of phoneBookings) {
-        const bEmail = String(b?.email || "").trim().toLowerCase();
-        if (bEmail && bEmail !== cleanEmail) continue;
-        if (!isTiqrBookingConfirmed(b, expectedTicket.ticketId)) continue;
-
-        const bId = b.booking_id || b.uid;
-        if (!bId) continue;
-
-        // Ensure this TiQr booking hasn't already been redeemed
-        const { data: alreadyUsed } = await supabase
-          .from("payments")
-          .select("id, status")
-          .eq("paymentId", bId)
-          .eq("status", "paid")
-          .maybeSingle();
-        if (alreadyUsed) continue;
-
-        const amountInPaise = computeTestAmountInPaise(targetTest) || 12000;
-        const { data: newPayRow, error: insErr } = await supabase
-          .from("payments")
-          .insert({
-            amount: amountInPaise / 100,
-            updatedTime: new Date().toISOString(),
-            receipt: String(bId).slice(0, 40),
-            orderId: b.booking_id || `TIQR-${Date.now()}`,
-            paymentId: bId,
-            status: "created",
-            razorpayResponse: {
-              gateway: "tiqr_events_auto_search",
-              subStatus: "tiqr_initiated",
-              bookingUid: b.uid,
-              tiqrBookingId: b.booking_id,
-            },
-            user: profile.id,
-            test: targetTest,
-          })
-          .select("*")
-          .single();
-
-        if (!insErr && newPayRow) {
-          const finalized = await finalizeVerifiedOrderRegistration({
-            profile,
-            payment: newPayRow,
-            pid: bId,
-            signature: `verified_via_tiqr_search:${b.uid || bId}`,
-            name: profile.name,
-            test: targetTest,
-          });
-
-          return {
-            recovered: true,
-            tiqrBookingId: b.booking_id,
-            bookingUid: b.uid,
-            ...finalized,
-            message: "Found and verified your confirmed TiQr Events booking! Pack unlocked.",
-          };
-        }
-      }
+  // If the client specifically asked about an activeBookingUid not matched above, check TiQr directly
+  if (activeBookingUid && !activePendingSession && !cancelledOrFailed) {
+    const directBooking = await fetchTiqrBookingByUid(activeBookingUid);
+    if (directBooking && isTiqrBookingTerminalFailure(directBooking)) {
+      cancelledOrFailed = true;
+      failedBookingId = directBooking.booking_id || activeBookingUid;
     }
   }
 
   return {
     recovered: false,
+    cancelledOrFailed: Boolean(!activePendingSession && cancelledOrFailed),
+    failedBookingId: !activePendingSession ? failedBookingId : null,
     activeSession: activePendingSession,
     message: activePendingSession
       ? "Payment is still awaiting confirmation from TiQr Events / Easebuzz."
+      : cancelledOrFailed
+      ? "Payment was cancelled. Click Continue to Payment whenever you are ready to try again."
       : "No completed payment detected for this package yet.",
   };
 }

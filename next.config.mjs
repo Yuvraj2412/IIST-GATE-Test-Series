@@ -10,6 +10,18 @@ const nextConfig = {
         protocol: "https",
         hostname: "ik.imagekit.io",
       },
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+      },
+      {
+        protocol: "https",
+        hostname: "dhanakiist.org",
+      },
+      {
+        protocol: "https",
+        hostname: "www.dhanakiist.org",
+      },
     ],
   },
   async redirects() {

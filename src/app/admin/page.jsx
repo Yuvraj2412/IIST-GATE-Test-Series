@@ -9,6 +9,7 @@ import { useAuthState } from "@/libs/supabase/authClient";
 import { TIQR_SHORT_URL } from "@/data/tiqr";
 import { downloadExcelWorkbook } from "@/utils/exportExcel";
 import AdminQuestionEditor from "@/components/AdminQuestionEditor";
+import AdminMerchPromosManager from "@/components/AdminMerchPromosManager";
 
 const WEBHOOK_EVENTS = [
   { id: "user.registered", label: "Candidate Registered" },
@@ -875,9 +876,9 @@ export default function AdminPage() {
                     sub: `${questionBank?.papers?.length ?? 0} mock paper(s)`,
                   },
                   {
-                    label: "Active Webhooks",
-                    value: data.stats.activeWebhooks,
-                    sub: "DHANAK & Merch",
+                    label: "Live Merch Popups",
+                    value: data.stats.activeMerchPromos ?? 0,
+                    sub: "Floating on website",
                   },
                 ].map((kpi) => (
                   <div
@@ -904,7 +905,11 @@ export default function AdminPage() {
                     label: `TiQr Tickets (${data.stats.pendingTiqrClaimsCount || 0} Pending)`,
                   },
                   { id: "questions", label: `Question Bank & Editor (${questionBank?.totalQuestions ?? 0})` },
-                  { id: "webhooks", label: `DHANAK & Merch Webhooks (${data.webhooks.length})` },
+                  {
+                    id: "merch_promos",
+                    label: `Merch & Floating Popup (${(data.merchPromos || []).length})`,
+                  },
+                  { id: "webhooks", label: `Backend Webhooks (${data.webhooks.length})` },
                   { id: "support", label: `Support & Tools (${data.supportQueries.length})` },
                 ].map((tab) => (
                   <button
@@ -1058,9 +1063,34 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* TAB 3: WEBHOOKS (DHANAK WEBSITE & MERCH) */}
+              {/* TAB: FLOATING DHANAK MERCH & PROMO POPUP */}
+              {activeTab === "merch_promos" && (
+                <AdminMerchPromosManager
+                  promos={data.merchPromos || []}
+                  onChanged={loadOverview}
+                />
+              )}
+
+              {/* TAB 3: WEBHOOKS (BACKEND SERVER-TO-SERVER SYNC) */}
               {activeTab === "webhooks" && (
                 <div className="space-y-6">
+                  <div className="rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+                    <p className="text-amber-950 dark:text-amber-200 leading-relaxed">
+                      <strong>What are Backend Webhooks?</strong> Webhooks are hidden server-to-server
+                      API pings (invisible to students) for syncing enrollment data to another backend
+                      database. To show a{" "}
+                      <strong>floating Merch or DHANAK reminder window</strong> to visitors on the
+                      website, use the <strong>Merch &amp; Floating Popup</strong> tab instead.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("merch_promos")}
+                      className="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 whitespace-nowrap self-start sm:self-center"
+                    >
+                      Open Floating Merch Popup →
+                    </button>
+                  </div>
+
                   <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 space-y-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                       <div>
