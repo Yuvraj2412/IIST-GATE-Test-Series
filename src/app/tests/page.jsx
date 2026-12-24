@@ -143,7 +143,7 @@ export default function Tests() {
                       </div>
                     </div>
 
-                    <div className="w-full py-2.5 px-4 rounded-lg text-center text-sm font-semibold text-white bg-[#0f4c81] group-hover:bg-[#0a3963] transition">
+                    <div className="w-full py-2.5 px-4 rounded-lg text-center text-sm font-semibold text-white bg-[#0f4c81] group-hover:bg-[#1a6bb5] transition">
                       View Schedule &amp; Enroll
                     </div>
                   </div>

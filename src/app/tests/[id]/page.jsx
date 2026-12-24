@@ -131,7 +131,7 @@ export default function TestDetails({ params }) {
           </p>
           <Link
             href="/tests"
-            className="mt-6 px-5 py-2.5 rounded-lg bg-[#0f4c81] text-white text-sm font-semibold hover:bg-[#0a3963] transition"
+            className="mt-6 px-5 py-2.5 rounded-lg bg-[#0f4c81] text-white text-sm font-semibold hover:bg-[#1a6bb5] transition"
           >
             Back to All Tests
           </Link>
@@ -224,7 +224,7 @@ export default function TestDetails({ params }) {
           <button
             type="button"
             onClick={handleEnroll}
-            className="w-full py-3 px-4 rounded-lg text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] transition tabular-nums"
+            className="w-full py-3 px-4 rounded-lg text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#1a6bb5] transition tabular-nums"
           >
             Enroll Now · ₹{finalFee}
           </button>
@@ -239,7 +239,7 @@ export default function TestDetails({ params }) {
         )}
 
         <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-          Payments by TiQr Events (UPI / Cards / NetBanking) · Laptop or Tablet required for live tests
+          Payments by TiQr (UPI / Cards / NetBanking) · Laptop or Tablet required for live tests
         </p>
       </div>
     </div>

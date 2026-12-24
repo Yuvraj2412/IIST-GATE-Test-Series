@@ -337,48 +337,33 @@ function EnrollContent() {
 
   const discountedAmount = () => Math.max(0, totalAmount() - totalAmountAfterDiscount());
 
-  const openManagedCheckoutWindow = () => {
-    if (typeof window === "undefined") return null;
-    closePaymentWindow();
-    const isDesktop = window.innerWidth >= 768;
-    const width = 560;
-    const height = 740;
-    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
-    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
-    const features = isDesktop
-      ? `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-      : undefined;
+  const paymentReturnStatus = searchParams.get("payment_status") || "";
 
-    const win = features
-      ? window.open("about:blank", "igts_tiqr_checkout", features) ||
-        window.open("about:blank", "_blank")
-      : window.open("about:blank", "_blank");
-
-    if (win) {
-      paymentWindowRef.current = win;
+  // Handle instant redirect back from Easebuzz payment gateway (cancel or complete)
+  useEffect(() => {
+    if (!paymentReturnStatus || !testDetails || !isValidPack) return;
+    const cleanUrl = `/tests/${testDetails.id}/enroll?pack=${encodeURIComponent(testPack)}`;
+    if (typeof window !== "undefined") {
       try {
-        win.document.title = "Connecting to TiQr Events Secure Checkout...";
-        win.document.body.innerHTML =
-          '<div style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#090a0f;color:#f8fafc;"><div style="text-align:center;padding:24px;"><p style="font-size:18px;font-weight:700;margin:0 0 8px;">Redirecting to Official TiQr Events Checkout...</p><p style="font-size:13px;color:#94a3b8;margin:0;">Prefilling your IGTS candidate profile. Please wait...</p></div></div>';
-      } catch {
-        // Ignore cross-window DOM write issues
-      }
+        window.history.replaceState({}, "", cleanUrl);
+      } catch {}
     }
-    return win;
-  };
+    if (paymentReturnStatus === "cancelled") {
+      setActiveSession(null);
+      setGuardSecondsLeft(0);
+      toast("Payment cancelled. You can try again anytime.");
+    } else if (paymentReturnStatus === "success" || paymentReturnStatus === "returned") {
+      verifyTiqrStatus({ silent: true });
+    }
+  }, [paymentReturnStatus, testDetails, isValidPack, testPack, verifyTiqrStatus]);
 
   const handleContinueToTiqr = async ({ forceNew = false } = {}) => {
     if (paymentRunning || !testDetails || !isValidPack || !userDetails || alreadyOwned) return;
 
     setPaymentRunning(true);
-    const toastId = toast.loading(
-      forceNew
-        ? "Generating a fresh TiQr Events payment link..."
-        : "Connecting to TiQr Events payment gateway..."
-    );
+    const toastId = toast.loading("Connecting to secure payment gateway...");
 
-    // Open managed checkout window synchronously in click gesture (without noopener so we can auto-close on cancel/complete)
-    const paymentWindow = openManagedCheckoutWindow();
+    const returnPath = `/tests/${testDetails.id}/enroll?pack=${encodeURIComponent(testPack)}`;
 
     try {
       const response = await fetch("/api/payments/tiqr/init", {
@@ -388,6 +373,7 @@ function EnrollContent() {
         body: JSON.stringify({
           test: targetTestString,
           forceNew,
+          returnPath,
         }),
       });
 
@@ -395,14 +381,12 @@ function EnrollContent() {
       toast.dismiss(toastId);
 
       if (!response.ok) {
-        closePaymentWindow();
-        toast.error(data?.message || "Could not initialize TiQr payment.");
+        toast.error(data?.message || "Could not initialize payment.");
         setPaymentRunning(false);
         return;
       }
 
       if (data.alreadyCompleted) {
-        closePaymentWindow();
         toast.success(data.message || "Payment already confirmed! Unlocking your pack...");
         setPaymentRunning(false);
         if (user?.uid) await getUser(user.uid);
@@ -411,34 +395,16 @@ function EnrollContent() {
       }
 
       if (!data.paymentUrl) {
-        closePaymentWindow();
-        toast.error("TiQr payment link could not be generated. Please retry.");
+        toast.error("Payment link could not be generated. Please retry.");
         setPaymentRunning(false);
         return;
       }
 
-      notifiedCancelUidRef.current = "";
-      setActiveSession(data);
-
-      if (paymentWindow && !paymentWindow.closed) {
-        paymentWindow.location.replace(data.paymentUrl);
-        try {
-          paymentWindow.focus();
-        } catch {}
-      } else {
-        window.location.href = data.paymentUrl;
-      }
-
-      toast.success(
-        data.reusedGuardSession
-          ? "Reopened your active payment session."
-          : "Secure payment window opened. Complete payment to unlock your mock tests."
-      );
+      // Open Easebuzz payment gateway directly in the same browser window (full-screen desktop/mobile layout)
+      window.location.href = data.paymentUrl;
     } catch {
       toast.dismiss(toastId);
-      closePaymentWindow();
-      toast.error("Unable to reach TiQr Events gateway. Please check your connection.");
-    } finally {
+      toast.error("Unable to reach payment gateway. Please check your connection.");
       setPaymentRunning(false);
     }
   };
@@ -468,7 +434,7 @@ function EnrollContent() {
           </p>
           <Link
             href="/tests"
-            className="mt-6 px-5 py-2.5 rounded-lg bg-[#0f4c81] text-white text-sm font-semibold hover:bg-[#0a3963] transition"
+            className="mt-6 px-5 py-2.5 rounded-lg bg-[#0f4c81] text-white text-sm font-semibold hover:bg-[#1a6bb5] transition"
           >
             Browse Test Packages
           </Link>
@@ -859,7 +825,7 @@ function EnrollContent() {
                     className={`w-full py-3.5 px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 ${
                       paymentRunning
                         ? "bg-slate-400 dark:bg-neutral-700 text-white cursor-wait"
-                        : "bg-[#0f4c81] hover:bg-[#0a3963] text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-950 shadow-sm"
+                        : "bg-[#0f4c81] hover:bg-[#1a6bb5] text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-950 shadow-sm"
                     }`}
                   >
                     <svg

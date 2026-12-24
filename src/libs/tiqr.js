@@ -41,7 +41,7 @@ export function normalizeIndianPhone(rawMobile) {
  * Calls TiQr Events' participant booking API server-to-server with prefilled candidate details,
  * returning the direct hosted gateway URL (Easebuzz / UPI / Cards / NetBanking) and booking UID.
  */
-export async function createTiqrParticipantBooking({ ticketId, profile }) {
+export async function createTiqrParticipantBooking({ ticketId, profile, callbackUrl = "" }) {
   const { firstName, lastName } = splitCandidateName(profile?.name, profile?.email);
   const phoneNumber = normalizeIndianPhone(profile?.mobile);
   const email = String(profile?.email || "").trim().toLowerCase();
@@ -57,6 +57,7 @@ export async function createTiqrParticipantBooking({ ticketId, profile }) {
     booking_addons: [],
     meta_data: {},
     booking_id: "",
+    ...(callbackUrl ? { callback_url: callbackUrl } : {}),
   };
 
   const res = await fetch(`${TIQR_API_BASE}/participant/booking/`, {

@@ -28,6 +28,12 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     const rawTest = body?.test || "";
     const forceNew = Boolean(body?.forceNew);
+    const returnPath =
+      typeof body?.returnPath === "string" &&
+      body.returnPath.startsWith("/") &&
+      !body.returnPath.startsWith("//")
+        ? body.returnPath
+        : "/tests";
     const test = canonicalizeTestString(rawTest);
 
     const amountInPaise = computeTestAmountInPaise(test);
@@ -96,9 +102,18 @@ export async function POST(req) {
     }
 
     // 3. Create fresh prefilled booking via TiQr Booking API -> direct Easebuzz hosted checkout URL
+    //    with callback_url pointing back to our IGTS return handler (never leaving users on tiqr.events!)
+    const reqOrigin =
+      req.headers.get("origin") ||
+      (process.env.NEXT_PUBLIC_SITE_URL || "https://igts.dhanakiist.org").replace(/\/$/, "");
+    const callbackUrl = `${reqOrigin.replace(/\/$/, "")}/api/payments/tiqr/return?returnTo=${encodeURIComponent(
+      returnPath
+    )}`;
+
     const booking = await createTiqrParticipantBooking({
       ticketId: ticket.ticketId,
       profile,
+      callbackUrl,
     });
 
     const nowMs = Date.now();
