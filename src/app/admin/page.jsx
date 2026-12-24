@@ -8,13 +8,13 @@ import Loader from "@/components/Loader";
 import { useAuthState } from "@/libs/supabase/authClient";
 import { TIQR_SHORT_URL } from "@/data/tiqr";
 import { downloadExcelWorkbook } from "@/utils/exportExcel";
+import AdminQuestionEditor from "@/components/AdminQuestionEditor";
 
 const WEBHOOK_EVENTS = [
   { id: "user.registered", label: "Candidate Registered" },
   { id: "test.enrolled", label: "Test Pack Enrolled" },
   { id: "payment.captured", label: "Payment Captured" },
   { id: "test.completed", label: "Mock Test Completed" },
-  { id: "lecture.watched", label: "Lecture Watched" },
   { id: "merch.order_sync", label: "Merch Eligibility Sync" },
 ];
 
@@ -34,7 +34,7 @@ const TARGET_BADGE = {
 };
 
 const MIGRATION_HINT_SQL = `-- Run supabase/admin_migration.sql in Supabase Dashboard → SQL Editor
--- Creates: public.lecture_views, public.webhook_endpoints, public.webhook_deliveries, public.support_queries`;
+-- Creates: public.webhook_endpoints, public.webhook_deliveries, public.support_queries`;
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -51,15 +51,6 @@ function formatDate(iso) {
   }
 }
 
-function formatDuration(seconds) {
-  const s = Math.max(0, Number(seconds || 0));
-  if (!s) return "0m";
-  const hrs = Math.floor(s / 3600);
-  const mins = Math.floor((s % 3600) / 60);
-  if (hrs > 0) return `${hrs}h ${mins}m`;
-  return `${mins}m`;
-}
-
 export default function AdminPage() {
   const [authUser, authLoading] = useAuthState();
   const [loading, setLoading] = useState(true);
@@ -71,21 +62,7 @@ export default function AdminPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [branchFilter, setBranchFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
-
-  // Lecture filter & form
-  const [lectureSearch, setLectureSearch] = useState("");
-  const [lectureBranchFilter, setLectureBranchFilter] = useState("ALL");
-  const [showLectureForm, setShowLectureForm] = useState(false);
-  const [lectureForm, setLectureForm] = useState({
-    userId: "",
-    lectureTitle: "",
-    moduleName: "",
-    branch: "ECE",
-    progressPercent: 100,
-    watchedMinutes: 45,
-    durationMinutes: 45,
-  });
-  const [savingLecture, setSavingLecture] = useState(false);
+  const [selectedEditorPaper, setSelectedEditorPaper] = useState(null);
 
   // Webhook form
   const [showWebhookForm, setShowWebhookForm] = useState(false);
@@ -187,21 +164,6 @@ export default function AdminPage() {
     });
   }, [data, searchTerm, branchFilter, statusFilter]);
 
-  const filteredLectures = useMemo(() => {
-    const list = data?.lectureViews || [];
-    const q = lectureSearch.trim().toLowerCase();
-    return list.filter((lv) => {
-      if (lectureBranchFilter !== "ALL" && lv.branch !== lectureBranchFilter) return false;
-      if (!q) return true;
-      return (
-        lv.lectureTitle.toLowerCase().includes(q) ||
-        (lv.moduleName || "").toLowerCase().includes(q) ||
-        (lv.participantName || "").toLowerCase().includes(q) ||
-        (lv.participantEmail || "").toLowerCase().includes(q)
-      );
-    });
-  }, [data, lectureSearch, lectureBranchFilter]);
-
   const exportParticipantsCsv = () => {
     const headers = [
       "Name",
@@ -210,10 +172,9 @@ export default function AdminPage() {
       "Branch",
       "College",
       "Enrolled",
-      "Registered Packs",
+      "Chosen Package(s)",
+      "Tests Completed",
       "Total Paid (INR)",
-      "Attempts",
-      "Lectures Watched",
       "Joined At",
     ];
     const rows = filteredParticipants.map((p) => [
@@ -224,9 +185,8 @@ export default function AdminPage() {
       p.college,
       p.enrolled ? "Yes" : "No",
       p.registrations.map((r) => r.test).join(" ; "),
+      `${p.completedAttemptsCount} / ${p.totalUnlockedTests || p.attemptsCount || 0}`,
       p.totalPaid,
-      p.attemptsCount,
-      p.lecturesWatchedCount,
       p.createdAt || "",
     ]);
     const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
@@ -256,8 +216,6 @@ export default function AdminPage() {
       : `${p.completedAttemptsCount}`,
     p.inProgressAttemptsCount || 0,
     p.completedTestsBreakdown || "None completed yet",
-    p.lecturesWatchedCount,
-    p.lecturesCompletedCount,
     Number(p.totalPaid || 0),
     p.registrations.map((r) => r.pid).filter(Boolean).join(" ; "),
     p.registrations.map((r) => r.oid).filter(Boolean).join(" ; "),
@@ -278,8 +236,6 @@ export default function AdminPage() {
     "Completion Progress",
     "Tests In Progress",
     "Completed Tests & Scores",
-    "Lectures Watched",
-    "Lectures Completed",
     "Total Paid (INR)",
     "TiQr / Payment Ref(s)",
     "Order ID(s)",
@@ -316,7 +272,6 @@ export default function AdminPage() {
     const enrolledList = allParticipants.filter((p) => p.enrolled);
     const allAttempts = data.attempts || [];
     const allPayments = data.payments || [];
-    const allLectures = data.lectureViews || [];
     const allSupport = data.supportQueries || [];
     const allWebhooks = data.webhooks || [];
 
@@ -404,35 +359,6 @@ export default function AdminPage() {
         ]),
       },
       {
-        name: "Lectures Watched",
-        headers: [
-          "S.No",
-          "Student Name",
-          "Email",
-          "Branch",
-          "Module",
-          "Lecture Title",
-          "Progress (%)",
-          "Watched Duration",
-          "Total Duration",
-          "Completed",
-          "Last Watched At",
-        ],
-        rows: allLectures.map((lv, idx) => [
-          idx + 1,
-          lv.participantName || "",
-          lv.participantEmail || "",
-          lv.branch || lv.participantBranch || "",
-          lv.moduleName || "",
-          lv.lectureTitle || "",
-          Number(lv.progressPercent || 0),
-          formatDuration(lv.watchedSeconds),
-          formatDuration(lv.durationSeconds),
-          lv.completed || Number(lv.progressPercent) >= 95 ? "Yes" : "No",
-          formatDate(lv.lastWatchedAt),
-        ]),
-      },
-      {
         name: "Support & Webhooks",
         headers: [
           "Record Type",
@@ -464,55 +390,7 @@ export default function AdminPage() {
     ];
 
     downloadExcelWorkbook(`IGTS-2027-Full-Admin-Portal-${dateStamp}.xlsx`, sheets);
-    toast.success("Complete 6-sheet Admin Excel (.xlsx) workbook downloaded!");
-  };
-
-  const handleSaveLecture = async (e) => {
-    e.preventDefault();
-    if (!lectureForm.userId || !lectureForm.lectureTitle.trim()) {
-      toast.error("Please select a participant and enter a lecture title.");
-      return;
-    }
-    setSavingLecture(true);
-    try {
-      const res = await fetch("/api/admin/lectures", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: lectureForm.userId,
-          lectureTitle: lectureForm.lectureTitle.trim(),
-          moduleName: lectureForm.moduleName.trim(),
-          branch: lectureForm.branch,
-          progressPercent: Number(lectureForm.progressPercent),
-          watchedSeconds: Number(lectureForm.watchedMinutes || 0) * 60,
-          durationSeconds: Number(lectureForm.durationMinutes || 0) * 60,
-          completed: Number(lectureForm.progressPercent) >= 95,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Failed to save lecture watch entry.");
-      toast.success("Lecture watch record saved.");
-      setShowLectureForm(false);
-      setLectureForm((prev) => ({ ...prev, lectureTitle: "", moduleName: "" }));
-      await loadOverview();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setSavingLecture(false);
-    }
-  };
-
-  const handleDeleteLecture = async (id) => {
-    try {
-      const res = await fetch(`/api/admin/lectures?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error("Failed to remove lecture record.");
-      toast.success("Lecture watch record removed.");
-      await loadOverview();
-    } catch (err) {
-      toast.error(err.message);
-    }
+    toast.success("Complete 5-sheet Admin Excel (.xlsx) workbook downloaded!");
   };
 
   const applyWebhookPreset = (preset) => {
@@ -890,8 +768,8 @@ export default function AdminPage() {
                   IGTS 2027 Admin Console
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                  Manage test series participants, lecture watch progress, and outgoing webhooks for
-                  DHANAK Website &amp; Merch.
+                  Manage test series participants, question bank &amp; diagrams, TiQr tickets, and
+                  outgoing webhooks for DHANAK Website &amp; Merch.
                 </p>
               </div>
               {data && (
@@ -964,7 +842,7 @@ export default function AdminPage() {
                     </p>
                     <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200/90">
                       Missing tables: <code className="font-mono font-semibold">{data.missingTables.join(", ")}</code>. Run{" "}
-                      <code className="font-mono font-semibold">supabase/admin_migration.sql</code> once in Supabase Dashboard → SQL Editor to enable Lecture Tracking, Webhooks, and Support Logs.
+                      <code className="font-mono font-semibold">supabase/admin_migration.sql</code> once in Supabase Dashboard → SQL Editor to enable Webhooks and Support Logs.
                     </p>
                   </div>
                   <button
@@ -992,9 +870,9 @@ export default function AdminPage() {
                     sub: `${data.stats.totalAttempts} test attempts`,
                   },
                   {
-                    label: "Lectures Watched",
-                    value: data.stats.totalLectureViews,
-                    sub: "Tracked watch logs",
+                    label: "Question Bank",
+                    value: questionBank?.totalQuestions ?? 0,
+                    sub: `${questionBank?.papers?.length ?? 0} mock paper(s)`,
                   },
                   {
                     label: "Active Webhooks",
@@ -1025,8 +903,7 @@ export default function AdminPage() {
                     id: "tiqr",
                     label: `TiQr Tickets (${data.stats.pendingTiqrClaimsCount || 0} Pending)`,
                   },
-                  { id: "questions", label: `Question Bank & Bulk Import (${questionBank?.totalQuestions ?? 0})` },
-                  { id: "lectures", label: `Lectures Watched (${data.lectureViews.length})` },
+                  { id: "questions", label: `Question Bank & Editor (${questionBank?.totalQuestions ?? 0})` },
                   { id: "webhooks", label: `DHANAK & Merch Webhooks (${data.webhooks.length})` },
                   { id: "support", label: `Support & Tools (${data.supportQueries.length})` },
                 ].map((tab) => (
@@ -1104,13 +981,12 @@ export default function AdminPage() {
                           <th className="py-3 px-4 font-semibold">Chosen Package(s)</th>
                           <th className="py-3 px-4 font-semibold">Paid</th>
                           <th className="py-3 px-4 font-semibold">Tests Completed</th>
-                          <th className="py-3 px-4 font-semibold">Lectures</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                         {filteredParticipants.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-10 text-center text-slate-500">
+                            <td colSpan={5} className="py-10 text-center text-slate-500">
                               No matching participants found.
                             </td>
                           </tr>
@@ -1173,270 +1049,11 @@ export default function AdminPage() {
                                   </p>
                                 )}
                               </td>
-                              <td className="py-3.5 px-4 align-top tabular-nums whitespace-nowrap">
-                                <span className="font-semibold text-[#0f4c81] dark:text-sky-300">
-                                  {p.lecturesWatchedCount}
-                                </span>{" "}
-                                <span className="text-xs text-slate-500">
-                                  ({p.lecturesCompletedCount} done)
-                                </span>
-                              </td>
                             </tr>
                           ))
                         )}
                       </tbody>
                     </table>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 2: LECTURES WATCHED */}
-              {activeTab === "lectures" && (
-                <div className="space-y-4">
-                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-4 sm:p-5 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
-                        <input
-                          type="text"
-                          value={lectureSearch}
-                          onChange={(e) => setLectureSearch(e.target.value)}
-                          placeholder="Search participant, lecture title, or module..."
-                          className="w-full sm:max-w-xs px-3.5 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                        />
-                        <select
-                          value={lectureBranchFilter}
-                          onChange={(e) => setLectureBranchFilter(e.target.value)}
-                          className="px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                        >
-                          <option value="ALL">All Branches</option>
-                          <option value="ECE">ECE</option>
-                          <option value="Aerospace">Aerospace</option>
-                          <option value="Mechanical">Mechanical</option>
-                        </select>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowLectureForm((v) => !v)}
-                        className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a3963] transition self-start sm:self-auto"
-                      >
-                        {showLectureForm ? "Close Form" : "+ Log Lecture Watch"}
-                      </button>
-                    </div>
-
-                    {showLectureForm && (
-                      <form
-                        onSubmit={handleSaveLecture}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-4 border-t border-slate-200 dark:border-neutral-800"
-                      >
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Participant *</label>
-                          <select
-                            required
-                            value={lectureForm.userId}
-                            onChange={(e) => {
-                              const picked = data.participants.find((p) => p.id === e.target.value);
-                              setLectureForm((prev) => ({
-                                ...prev,
-                                userId: e.target.value,
-                                branch:
-                                  picked && ["ECE", "Aerospace", "Mechanical"].includes(picked.branch)
-                                    ? picked.branch
-                                    : prev.branch,
-                              }));
-                            }}
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                          >
-                            <option value="">Select Participant</option>
-                            {data.participants.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name} ({p.email})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Lecture Title *</label>
-                          <input
-                            type="text"
-                            required
-                            value={lectureForm.lectureTitle}
-                            onChange={(e) =>
-                              setLectureForm((prev) => ({ ...prev, lectureTitle: e.target.value }))
-                            }
-                            placeholder="e.g., Propulsion — Jet Cycles Lecture 01"
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Module / Subject</label>
-                          <input
-                            type="text"
-                            value={lectureForm.moduleName}
-                            onChange={(e) =>
-                              setLectureForm((prev) => ({ ...prev, moduleName: e.target.value }))
-                            }
-                            placeholder="e.g., Propulsion / Signals / Thermo"
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Branch *</label>
-                          <select
-                            value={lectureForm.branch}
-                            onChange={(e) =>
-                              setLectureForm((prev) => ({ ...prev, branch: e.target.value }))
-                            }
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                          >
-                            <option value="ECE">ECE</option>
-                            <option value="Aerospace">Aerospace</option>
-                            <option value="Mechanical">Mechanical</option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Progress (%)</label>
-                          <input
-                            type="number"
-                            min={0}
-                            max={100}
-                            value={lectureForm.progressPercent}
-                            onChange={(e) =>
-                              setLectureForm((prev) => ({
-                                ...prev,
-                                progressPercent: e.target.value,
-                              }))
-                            }
-                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-xs font-semibold mb-1">Watched (min)</label>
-                            <input
-                              type="number"
-                              min={0}
-                              value={lectureForm.watchedMinutes}
-                              onChange={(e) =>
-                                setLectureForm((prev) => ({
-                                  ...prev,
-                                  watchedMinutes: e.target.value,
-                                }))
-                              }
-                              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold mb-1">Total (min)</label>
-                            <input
-                              type="number"
-                              min={0}
-                              value={lectureForm.durationMinutes}
-                              onChange={(e) =>
-                                setLectureForm((prev) => ({
-                                  ...prev,
-                                  durationMinutes: e.target.value,
-                                }))
-                              }
-                              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
-                          <button
-                            type="submit"
-                            disabled={savingLecture}
-                            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60"
-                          >
-                            {savingLecture ? "Saving..." : "Save Lecture Record"}
-                          </button>
-                        </div>
-                      </form>
-                    )}
-                  </div>
-
-                  <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead className="bg-slate-50 dark:bg-[#141416] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-neutral-800">
-                          <tr>
-                            <th className="py-3 px-4 font-semibold">Participant</th>
-                            <th className="py-3 px-4 font-semibold">Lecture &amp; Module</th>
-                            <th className="py-3 px-4 font-semibold">Branch</th>
-                            <th className="py-3 px-4 font-semibold">Progress</th>
-                            <th className="py-3 px-4 font-semibold">Last Watched</th>
-                            <th className="py-3 px-4 font-semibold text-right">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                          {filteredLectures.length === 0 ? (
-                            <tr>
-                              <td colSpan={6} className="py-10 text-center text-slate-500">
-                                No lecture watch records logged yet. Use &ldquo;+ Log Lecture Watch&rdquo; or POST to{" "}
-                                <code className="font-mono text-xs">/api/admin/lectures</code>.
-                              </td>
-                            </tr>
-                          ) : (
-                            filteredLectures.map((lv) => (
-                              <tr key={lv.id}>
-                                <td className="py-3.5 px-4">
-                                  <p className="font-semibold text-slate-900 dark:text-white">
-                                    {lv.participantName}
-                                  </p>
-                                  <p className="text-xs text-slate-500">{lv.participantEmail}</p>
-                                </td>
-                                <td className="py-3.5 px-4">
-                                  <p className="font-semibold">{lv.lectureTitle}</p>
-                                  {lv.moduleName && (
-                                    <p className="text-xs text-slate-500">{lv.moduleName}</p>
-                                  )}
-                                </td>
-                                <td className="py-3.5 px-4">
-                                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300">
-                                    {lv.branch}
-                                  </span>
-                                </td>
-                                <td className="py-3.5 px-4 min-w-[150px]">
-                                  <div className="flex items-center gap-2">
-                                    <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                                      <div
-                                        className={`h-full rounded-full ${
-                                          lv.completed ? "bg-emerald-500" : "bg-sky-500"
-                                        }`}
-                                        style={{ width: `${Math.min(100, Number(lv.progressPercent || 0))}%` }}
-                                      />
-                                    </div>
-                                    <span className="text-xs font-bold tabular-nums">
-                                      {lv.progressPercent}%
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-slate-500 mt-0.5">
-                                    {formatDuration(lv.watchedSeconds)} / {formatDuration(lv.durationSeconds)}
-                                  </p>
-                                </td>
-                                <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
-                                  {formatDate(lv.lastWatchedAt)}
-                                </td>
-                                <td className="py-3.5 px-4 text-right">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteLecture(lv.id)}
-                                    className="text-xs font-semibold text-rose-600 hover:underline"
-                                  >
-                                    Remove
-                                  </button>
-                                </td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
                   </div>
                 </div>
               )}
@@ -1764,12 +1381,13 @@ export default function AdminPage() {
                             <th className="py-3 px-4 font-semibold">Subject Qs</th>
                             <th className="py-3 px-4 font-semibold">Total Qs</th>
                             <th className="py-3 px-4 font-semibold">Total Marks</th>
+                            <th className="py-3 px-4 font-semibold text-right">Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-neutral-800 tabular-nums">
                           {(questionBank?.papers || []).length === 0 ? (
                             <tr>
-                              <td colSpan={7} className="py-8 text-center text-slate-500">
+                              <td colSpan={8} className="py-8 text-center text-slate-500">
                                 No questions uploaded yet. Use the CSV/JSON importer below or click &ldquo;Seed ECE Demo Mock&rdquo;.
                               </td>
                             </tr>
@@ -1783,6 +1401,21 @@ export default function AdminPage() {
                                 <td className="py-3 px-4">{p.subjectCount}</td>
                                 <td className="py-3 px-4 font-semibold">{p.totalQuestions}</td>
                                 <td className="py-3 px-4 font-semibold text-[#0f4c81] dark:text-sky-400">{p.totalMarks}</td>
+                                <td className="py-3 px-4 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setSelectedEditorPaper({
+                                        domainId: p.domainId,
+                                        packId: p.packId,
+                                        testId: p.testId,
+                                      })
+                                    }
+                                    className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#0f4c81] hover:bg-[#0a3963] text-white transition"
+                                  >
+                                    ✎ View / Edit Qs
+                                  </button>
+                                </td>
                               </tr>
                             ))
                           )}
@@ -1790,6 +1423,12 @@ export default function AdminPage() {
                       </table>
                     </div>
                   </div>
+
+                  {/* Interactive Existing Question & Diagram Browser/Editor */}
+                  <AdminQuestionEditor
+                    selectedPaper={selectedEditorPaper}
+                    onQuestionsChanged={loadOverview}
+                  />
 
                   {/* Bulk CSV / JSON Importer */}
                   <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm p-5 sm:p-6 space-y-5">

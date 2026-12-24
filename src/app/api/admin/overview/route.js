@@ -58,7 +58,7 @@ export async function GET() {
         .order("registrationDate", { ascending: false }),
       supabase
         .from("payments")
-        .select("id, user, amount, status, orderId, paymentId, test, updatedTime, createdAt")
+        .select("id, user, amount, status, orderId, paymentId, test, razorpayResponse, updatedTime, createdAt")
         .order("createdAt", { ascending: false }),
       supabase
         .from("test_attempts")
@@ -78,7 +78,7 @@ export async function GET() {
           .order("lastWatchedAt", { ascending: false })
           .limit(300),
         "lecture_views",
-        missingTables
+        []
       ),
       safeSelect(
         supabase
@@ -277,9 +277,15 @@ export async function GET() {
     });
 
     const pendingTiqrClaims = payments
-      .filter((p) => p.status === "verification_pending" || p.status === "tiqr_initiated")
+      .filter((p) => {
+        if (p.status !== "created") return false;
+        const meta = p.razorpayResponse || {};
+        if (meta.subStatus === "rejected" || meta.subStatus === "failed") return false;
+        return meta.gateway?.startsWith("tiqr") || String(p.orderId || "").startsWith("TQ-") || String(p.orderId || "").startsWith("TIQR-");
+      })
       .map((p) => {
         const u = usersById.get(p.user);
+        const subStatus = p.razorpayResponse?.subStatus || "tiqr_initiated";
         return {
           id: p.id,
           userId: p.user,
@@ -289,7 +295,7 @@ export async function GET() {
           candidateBranch: u?.branch || "",
           test: p.test || "",
           amount: Number(p.amount || 0),
-          status: p.status,
+          status: subStatus,
           orderId: p.orderId || "",
           tiqrReference: p.paymentId || "",
           updatedTime: p.updatedTime || p.createdAt,

@@ -81,7 +81,7 @@ export async function POST(req) {
       .from("payments")
       .select("*")
       .eq("user", candidate.id)
-      .in("status", ["verification_pending", "tiqr_initiated"])
+      .eq("status", "created")
       .order("createdAt", { ascending: false });
 
     const matchingPending = (pendingRows || []).find((p) =>
@@ -118,8 +118,8 @@ export async function POST(req) {
           receipt: `TIQR-WH-${Date.now()}`.slice(0, 40),
           orderId: `TIQR-WH-${Date.now()}`,
           paymentId: bookingId,
-          status: "verification_pending",
-          razorpayResponse: { gateway: "tiqr_events_webhook", payload },
+          status: "created",
+          razorpayResponse: { gateway: "tiqr_events_webhook", subStatus: "verification_pending", payload },
           user: candidate.id,
           test: testString,
         })

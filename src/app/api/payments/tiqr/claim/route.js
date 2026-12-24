@@ -27,17 +27,24 @@ export async function GET(req) {
     const supabase = getSupabaseAdmin();
     const { data: rows, error } = await supabase
       .from("payments")
-      .select("id, orderId, paymentId, status, amount, test, updatedTime, createdAt")
+      .select("id, orderId, paymentId, status, amount, test, updatedTime, createdAt, razorpayResponse")
       .eq("user", profile.id)
       .eq("test", test)
-      .in("status", ["verification_pending", "tiqr_initiated", "rejected"])
+      .eq("status", "created")
       .order("createdAt", { ascending: false })
       .limit(1);
 
     if (error) throw error;
 
+    const claimRow = rows?.[0]
+      ? {
+          ...rows[0],
+          status: rows[0].razorpayResponse?.subStatus || rows[0].status,
+        }
+      : null;
+
     return NextResponse.json(
-      { enrolled: false, claim: rows?.[0] || null },
+      { enrolled: false, claim: claimRow },
       { status: 200 }
     );
   } catch (error) {
@@ -83,7 +90,6 @@ export async function POST(req) {
 
     const supabase = getSupabaseAdmin();
 
-    // Prevent claiming a reference ID already used by another paid/pending record
     const { data: dupPayment } = await supabase
       .from("payments")
       .select("id, user, status")
@@ -108,7 +114,7 @@ export async function POST(req) {
       .select("id, orderId, razorpayResponse")
       .eq("user", profile.id)
       .eq("test", test)
-      .in("status", ["tiqr_initiated", "verification_pending", "rejected"])
+      .eq("status", "created")
       .order("createdAt", { ascending: false })
       .limit(1);
 
@@ -116,6 +122,7 @@ export async function POST(req) {
 
     const metaPayload = {
       gateway: "tiqr_events",
+      subStatus: "verification_pending",
       ticketId: ticket?.ticketId || null,
       ticketName: ticket?.name || packPart,
       checkoutUrl: getTiqrCheckoutUrl(packPart),
@@ -135,7 +142,7 @@ export async function POST(req) {
         .from("payments")
         .update({
           paymentId: cleanRef,
-          status: "verification_pending",
+          status: "created",
           updatedTime: nowIso,
           razorpayResponse: {
             ...(existingRows[0].razorpayResponse || {}),
@@ -146,7 +153,7 @@ export async function POST(req) {
         .select("id, orderId, paymentId, status, amount, test, updatedTime")
         .single();
       if (updErr) throw updErr;
-      savedClaim = updated;
+      savedClaim = { ...updated, status: "verification_pending" };
     } else {
       const orderId = `TIQR-${Date.now()}-${String(profile.id).slice(0, 6).toUpperCase()}`;
       const { data: inserted, error: insErr } = await supabase
@@ -157,7 +164,7 @@ export async function POST(req) {
           receipt: `TIQR-${Date.now()}`.slice(0, 40),
           orderId,
           paymentId: cleanRef,
-          status: "verification_pending",
+          status: "created",
           razorpayResponse: metaPayload,
           user: profile.id,
           test,
@@ -165,10 +172,9 @@ export async function POST(req) {
         .select("id, orderId, paymentId, status, amount, test, updatedTime")
         .single();
       if (insErr) throw insErr;
-      savedClaim = inserted;
+      savedClaim = { ...inserted, status: "verification_pending" };
     }
 
-    // Non-blocking alert to IGTS support inbox so admin can approve immediately
     try {
       const supportEmail = getSupportEmail();
       await sendMail({

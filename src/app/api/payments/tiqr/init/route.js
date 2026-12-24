@@ -92,9 +92,10 @@ export async function POST(req) {
       receipt: String(orderId).slice(0, 40),
       orderId,
       paymentId: booking.providerOrderId || booking.bookingUid,
-      status: "tiqr_initiated",
+      status: "created",
       razorpayResponse: {
         gateway: "tiqr_events",
+        subStatus: "tiqr_initiated",
         paymentGateway: booking.paymentGateway,
         ticketId: ticket.ticketId,
         ticketName: ticket.name,

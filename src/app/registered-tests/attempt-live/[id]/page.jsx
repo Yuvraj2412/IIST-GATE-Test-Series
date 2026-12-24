@@ -9,6 +9,7 @@ import style from "@/components/styles/attemptTest.module.css";
 import NavbarLite from "@/components/NavbarLite";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
+import ExamWhiteNoise from "@/components/ExamWhiteNoise";
 import tests from "@/data/tests";
 import { parseTestWindow } from "@/utils/dateParser";
 import toast from "react-hot-toast";
@@ -1076,13 +1077,16 @@ export default function AttemptLive({ params }) {
                                                 <div className={`space-y-3`}>
                                                     <div className="bg-white">
                                                         {/* Question Header */}
-                                                        <div className="grid grid-cols-2 justify-between items-center border-b-2 border-gray-300 pb-4 mb-6">
+                                                        <div className="flex flex-wrap justify-between items-center border-b-2 border-gray-300 pb-4 mb-6 gap-3">
                                                             {/* Question Number */}
-                                                            <h2 className="text-blue-600 w-full text-3xl font-semibold flex items-center">
+                                                            <h2 className="text-blue-600 text-2xl lg:text-3xl font-semibold flex items-center">
                                                                 Question {selectedQuestionIndex + 1}
                                                             </h2>
 
-                                                            <div className={`flex justify-end w-full gap-4`}>
+                                                            <div className="flex flex-wrap items-center justify-end gap-3">
+                                                                {/* White-Noise Focus Audio (unlocked & visible ONLY during active live test attempt) */}
+                                                                <ExamWhiteNoise active={isTestReady && !isTestLoading && !isSubmitted} />
+
                                                                 {/* Time Remaining */}
                                                                 <div className="flex items-center shadow-sm justify-between text-gray-600 border border-neutral-300 px-6 py-2 rounded-md w-56">
                                                                     {/* SVG Icon */}

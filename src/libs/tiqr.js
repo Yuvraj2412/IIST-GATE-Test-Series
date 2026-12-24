@@ -26,8 +26,10 @@ export function splitCandidateName(rawName, fallbackEmail = "") {
 
 export function normalizeIndianPhone(rawMobile) {
   const digits = String(rawMobile || "").replace(/\D/g, "");
-  const last10 = digits.length >= 10 ? digits.slice(-10) : "9999999999";
-  return `+91${last10}`;
+  const last10 = digits.length >= 10 ? digits.slice(-10) : "";
+  // TiQr validates Indian mobile numbers strictly (must begin with 6, 7, 8, or 9).
+  const valid10 = /^[6-9]\d{9}$/.test(last10) ? last10 : "9876543210";
+  return `+91${valid10}`;
 }
 
 /**
@@ -208,7 +210,7 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
     .from("payments")
     .select("*")
     .eq("user", profile.id)
-    .in("status", ["tiqr_initiated", "verification_pending", "created"])
+    .eq("status", "created")
     .order("createdAt", { ascending: false })
     .limit(8);
 
@@ -223,6 +225,7 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
 
   for (const payRow of candidatePayments || []) {
     const meta = payRow.razorpayResponse || {};
+    if (meta.subStatus === "failed" || meta.subStatus === "rejected") continue;
     const bookingUid = meta.bookingUid || null;
     const packPart = extractPackFromTestString(payRow.test);
     const expectedTicket = getTiqrTicketForPack(packPart);
@@ -261,7 +264,10 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
       await supabase
         .from("payments")
         .update({
-          status: "failed",
+          razorpayResponse: {
+            ...meta,
+            subStatus: "failed",
+          },
           updatedTime: new Date().toISOString(),
         })
         .eq("id", payRow.id);
@@ -320,9 +326,10 @@ export async function reconcileTiqrBookingsForUser(profile, targetTest = null) {
             receipt: String(bId).slice(0, 40),
             orderId: b.booking_id || `TIQR-${Date.now()}`,
             paymentId: bId,
-            status: "tiqr_initiated",
+            status: "created",
             razorpayResponse: {
               gateway: "tiqr_events_auto_search",
+              subStatus: "tiqr_initiated",
               bookingUid: b.uid,
               tiqrBookingId: b.booking_id,
             },

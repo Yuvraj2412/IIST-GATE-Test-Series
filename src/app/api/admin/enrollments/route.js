@@ -134,10 +134,19 @@ export async function POST(req) {
       if (!paymentRowId) {
         return NextResponse.json({ error: "Missing payment record ID." }, { status: 400 });
       }
+      const { data: existingPay } = await supabase
+        .from("payments")
+        .select("razorpayResponse")
+        .eq("id", paymentRowId)
+        .maybeSingle();
+
       const { error: updErr } = await supabase
         .from("payments")
         .update({
-          status: "rejected",
+          razorpayResponse: {
+            ...(existingPay?.razorpayResponse || {}),
+            subStatus: "rejected",
+          },
           updatedTime: new Date().toISOString(),
         })
         .eq("id", paymentRowId);
@@ -205,9 +214,10 @@ export async function POST(req) {
           receipt: `TIQR-${Date.now()}`.slice(0, 40),
           orderId,
           paymentId: tiqrRef,
-          status: "verification_pending",
+          status: "created",
           razorpayResponse: {
             gateway: "tiqr_events",
+            subStatus: "verification_pending",
             grantedBy: adminProfile.email,
             tiqrReference: tiqrRef,
           },
@@ -266,7 +276,7 @@ export async function POST(req) {
       const { data: pendingPayments } = await supabase
         .from("payments")
         .select("*")
-        .in("status", ["verification_pending", "tiqr_initiated"])
+        .eq("status", "created")
         .order("createdAt", { ascending: false });
 
       let unlockedCount = 0;
@@ -346,9 +356,10 @@ export async function POST(req) {
               receipt: `TIQR-CSV-${i}`,
               orderId,
               paymentId: rawBookingId,
-              status: "verification_pending",
+              status: "created",
               razorpayResponse: {
                 gateway: "tiqr_events_csv",
+                subStatus: "verification_pending",
                 importedBy: adminProfile.email,
                 rawRow: r,
               },
