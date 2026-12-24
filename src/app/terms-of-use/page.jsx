@@ -2,7 +2,6 @@
 import Navbar from "@/components/Navbar.jsx";
 import Footer from "@/components/Footer";
 import Link from "next/link";
-import { TIQR_SHORT_URL } from "@/data/tiqr";
 
 export default function TermsOfUsePage() {
   return (
@@ -99,25 +98,15 @@ export default function TermsOfUsePage() {
               or Mechanical).
             </li>
             <li>
-              Online ticket bookings and payments (UPI, debit/credit cards, and netbanking) are
-              powered securely by{" "}
-              <a
-                href={TIQR_SHORT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#0f4c81] underline font-semibold"
-              >
-                TiQr Events
-              </a>{" "}
-              (<code>tiqr.events</code>, operated by <em>TiQr Labs Private Limited</em>). Standard
-              TiQr Events platform/ticketing convenience fees and applicable GST are displayed
-              transparently on TiQr Events prior to payment completion.
+              Online payments (UPI, debit/credit cards, and netbanking) are processed securely via
+              the <strong>TiQr</strong> payment gateway (operated by{" "}
+              <em>TiQr Labs Private Limited</em>). Standard payment gateway convenience fees and
+              applicable GST are displayed transparently on the payment screen prior to completion.
             </li>
             <li>
-              After completing ticket payment on TiQr Events, candidates submit their{" "}
-              <strong>TiQr Ticket / Booking ID</strong> (or UPI UTR reference) on the IGTS
-              enrollment page (or await scheduled organizer ticket sync) to unlock their mock tests
-              inside <strong>My Mock Tests</strong>.
+              Once payment is confirmed by the gateway, your selected mock test pack is unlocked
+              automatically inside <strong>My Mock Tests</strong> and a confirmation receipt is
+              emailed to your registered address.
             </li>
             <li>
               The portal prevents duplicate activation of overlapping packs within the same

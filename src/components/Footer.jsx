@@ -204,14 +204,9 @@ const Footer = () => {
             </Link>
           </div>
 
-          <a
-            href="https://tiqr.events"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-300 hover:text-white transition"
-          >
-            Payments by TiQr Events
-          </a>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-300">
+            Payments by TiQr
+          </span>
         </div>
       </div>
     </footer>

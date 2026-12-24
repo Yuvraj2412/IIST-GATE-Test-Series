@@ -292,9 +292,10 @@ function EnrollContent() {
   useEffect(() => {
     if (!activeSession?.bookingUid || alreadyOwned || isRegistrationSuccess) return;
 
+    // Auto-poll every 1.5s while an active payment window/session exists so cancellation or payment resolves immediately
     const pollInterval = setInterval(() => {
       verifyTiqrStatus({ silent: true });
-    }, 2500);
+    }, 1500);
 
     const handleReturnFocus = () => {
       if (document.visibilityState === "visible") {
@@ -430,8 +431,8 @@ function EnrollContent() {
 
       toast.success(
         data.reusedGuardSession
-          ? "Resumed your active 5-minute TiQr payment session!"
-          : "TiQr Events payment window opened! Complete payment or cancel anytime."
+          ? "Reopened your active payment session."
+          : "Secure payment window opened. Complete payment to unlock your mock tests."
       );
     } catch {
       toast.dismiss(toastId);
@@ -529,283 +530,301 @@ function EnrollContent() {
   const mockCount = testPack === "Both Packs" ? 6 : 3;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-black text-slate-900 dark:text-neutral-100">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-[#09090b] text-slate-900 dark:text-neutral-100">
       <NavbarLite />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="text-xs sm:text-sm flex flex-wrap items-center gap-2 text-slate-500 dark:text-neutral-400 mb-2">
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition">
-              Home
-            </Link>
-            <span>/</span>
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        {/* Minimal Breadcrumb & Page Heading */}
+        <div className="mb-8 pb-5 border-b border-slate-200 dark:border-neutral-800/90">
+          <nav
+            aria-label="Breadcrumb"
+            className="text-xs flex flex-wrap items-center gap-1.5 text-slate-500 dark:text-neutral-400 mb-2.5"
+          >
             <Link href="/tests" className="hover:text-slate-900 dark:hover:text-white transition">
               Mock Tests
             </Link>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <Link
               href={`/tests/${testDetails.id}`}
               className="hover:text-slate-900 dark:hover:text-white transition"
             >
               {testDetails.shortName}
             </Link>
-            <span>/</span>
-            <span className="text-slate-900 dark:text-neutral-200 font-medium">
-              Secure Payment Gateway
-            </span>
+            <span aria-hidden="true">/</span>
+            <span className="text-slate-900 dark:text-neutral-200 font-medium">Checkout</span>
+          </nav>
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white">
+              Complete Enrollment
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400">
+              IGTS GATE 2027 · IIST Thiruvananthapuram
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Secure Payment Gateway
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-neutral-400 mt-1">
-            Review your IGTS GATE 2027 mock package and continue to the official TiQr Events
-            payment portal.
-          </p>
         </div>
 
-        {/* Dhanak-Style Two-Card TiQr Portal Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* LEFT COLUMN: ORDER SUMMARY + PREFILLED REGISTRANT DETAILS */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0d0e12] p-6 shadow-sm space-y-5">
-              {/* Top Summary Header */}
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">
-                    Order Summary
-                  </p>
+        {/* Clean Two-Column Checkout Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* LEFT COLUMN: ITEMIZED ORDER SUMMARY & CANDIDATE INFO */}
+          <div className="lg:col-span-5 space-y-6">
+            <section className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#111215] overflow-hidden">
+              {/* Selected Package Row */}
+              <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-neutral-800/90 flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900 flex items-center justify-center p-1.5 flex-shrink-0">
+                  <Image
+                    src={testDetails.imageUrl}
+                    width={32}
+                    height={32}
+                    alt={testDetails.shortName}
+                    className="object-contain"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                      {testDetails.title}
+                    </h2>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums whitespace-nowrap">
+                      ₹{payableAmount}
+                    </span>
+                  </div>
                   <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
-                    1 package selected
-                  </p>
-                </div>
-                <div className="text-right tabular-nums">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">
-                    Total Payable
-                  </p>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
-                    ₹{payableAmount}
-                  </p>
-                </div>
-              </div>
-
-              {/* Selected Package Pill */}
-              <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#13151b] p-4 flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                    GATE 2027 — {testDetails.title}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-neutral-400">
-                    Qty: 1 · {formattedPack} ({mockCount} Full-Length Mocks)
+                    {formattedPack} · {mockCount} Full-Length CBT Mocks
                   </p>
                   <Link
                     href={`/tests/${testDetails.id}`}
-                    className="inline-block text-[11px] font-semibold text-[#0f4c81] dark:text-amber-400 hover:underline pt-0.5"
+                    className="inline-block mt-2 text-xs font-medium text-[#0f4c81] dark:text-sky-400 hover:underline"
                   >
-                    Change Package →
+                    Change package
                   </Link>
                 </div>
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums whitespace-nowrap">
-                  ₹{payableAmount}
-                </span>
               </div>
 
               {/* Price Breakdown */}
-              <div className="space-y-2 text-xs sm:text-sm tabular-nums pt-1 border-t border-slate-200 dark:border-neutral-800">
-                <div className="flex justify-between text-slate-500 dark:text-neutral-400">
-                  <span>Original Fee</span>
-                  <span className="line-through">₹{totalAmount()}</span>
+              <div className="p-5 sm:p-6 space-y-2.5 text-sm tabular-nums">
+                <div className="flex justify-between text-slate-600 dark:text-neutral-400">
+                  <span>Package Fee</span>
+                  <span className="line-through text-slate-400 dark:text-neutral-500">
+                    ₹{totalAmount()}.00
+                  </span>
                 </div>
-                <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-medium">
-                  <span>Launch Discount ({appliedDiscountPercent}% Off)</span>
-                  <span>- ₹{discountedAmount()}</span>
+                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                  <span>Launch Discount ({appliedDiscountPercent}%)</span>
+                  <span>− ₹{discountedAmount()}.00</span>
                 </div>
-                <div className="flex justify-between items-baseline pt-2 border-t border-slate-200 dark:border-neutral-800">
-                  <span className="font-bold text-slate-900 dark:text-white">Amount Payable</span>
-                  <span className="text-lg font-extrabold text-amber-600 dark:text-amber-400">
+                <div className="pt-3 mt-1 border-t border-slate-200 dark:border-neutral-800 flex justify-between items-baseline">
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    Total Payable
+                  </span>
+                  <span className="text-xl font-bold text-slate-900 dark:text-white">
                     ₹{payableAmount}.00
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-neutral-500">
-                  * Standard TiQr Events gateway convenience fee (~3% + GST) applies on checkout.
+                <p className="text-[11px] text-slate-500 dark:text-neutral-500 pt-1 leading-relaxed">
+                  Applicable payment gateway fee (~3% + GST) is shown on the payment screen before
+                  confirmation.
                 </p>
               </div>
+            </section>
 
-              {/* Registrant Details (Prefilled in TiQR) */}
-              <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#13151b] p-4 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-neutral-400">
-                    Registrant Details (Prefilled in TiQr)
-                  </p>
-                  <Link
-                    href="/dashboard"
-                    className="text-[11px] font-semibold text-[#0f4c81] dark:text-amber-400 hover:underline"
-                  >
-                    Edit
-                  </Link>
+            {/* Candidate Profile Summary */}
+            <section className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#111215] p-5 sm:p-6 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                  Candidate Details
+                </h3>
+                <Link
+                  href="/dashboard"
+                  className="text-xs font-medium text-[#0f4c81] dark:text-sky-400 hover:underline"
+                >
+                  Edit
+                </Link>
+              </div>
+              <dl className="divide-y divide-slate-100 dark:divide-neutral-800/80 text-xs sm:text-sm">
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-slate-500 dark:text-neutral-400">Name</dt>
+                  <dd className="font-medium text-slate-900 dark:text-neutral-100 text-right">
+                    {userDetails?.name}
+                  </dd>
                 </div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  {userDetails?.name}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-neutral-300 break-all">
-                  {userDetails?.email}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-neutral-300 font-mono">
-                  {userDetails?.mobile}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-neutral-400">
-                  {userDetails?.college} · {userDetails?.branch}
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom Security Note Card */}
-            <div className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0d0e12] p-4 flex items-start gap-3 text-xs text-slate-600 dark:text-neutral-400 leading-relaxed shadow-sm">
-              <span className="text-amber-500 text-base leading-none mt-0.5" aria-hidden="true">
-                🔒
-              </span>
-              <p>
-                Payments are processed on <strong>TiQr Events&apos;</strong> official hosted
-                checkout and verified server-to-server via TiQr booking confirmation and webhook
-                before unlocking your IGTS mock test pack.
-              </p>
-            </div>
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-slate-500 dark:text-neutral-400">Email</dt>
+                  <dd className="font-medium text-slate-900 dark:text-neutral-100 text-right break-all">
+                    {userDetails?.email}
+                  </dd>
+                </div>
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-slate-500 dark:text-neutral-400">Phone</dt>
+                  <dd className="font-mono text-xs text-slate-900 dark:text-neutral-100 text-right">
+                    {userDetails?.mobile}
+                  </dd>
+                </div>
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-slate-500 dark:text-neutral-400">Stream</dt>
+                  <dd className="font-medium text-slate-900 dark:text-neutral-100 text-right">
+                    {userDetails?.branch}
+                    {userDetails?.college ? ` · ${userDetails.college}` : ""}
+                  </dd>
+                </div>
+              </dl>
+            </section>
           </div>
 
-          {/* RIGHT COLUMN: OFFICIAL TIQR EVENTS PORTAL */}
+          {/* RIGHT COLUMN: PAYMENT ACTION PANEL */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0d0e12] p-6 sm:p-8 shadow-sm space-y-6">
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                  <span aria-hidden="true">🛡️</span>
-                  <span>Official TiQr Events Portal</span>
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  Complete Your Payment
+            <section className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#111215] p-6 sm:p-8 space-y-6">
+              <div className="space-y-1.5">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                  Payment Method
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-400 leading-relaxed">
-                  Complete payment within <strong>5 minutes</strong> after opening TiQr. If a
-                  UPI/bank debit settles right at the boundary, our webhook and server-to-server
-                  verification checks still unlock your mock tests automatically.
+                <p className="text-sm text-slate-600 dark:text-neutral-400 leading-relaxed">
+                  Proceed to the encrypted payment gateway to complete your fee via UPI, Card, or
+                  NetBanking. Your mock test pack activates automatically as soon as payment is
+                  confirmed.
                 </p>
               </div>
 
-              {/* Payment Options on TiQR Portal (4 Tiles) */}
-              <div className="space-y-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-neutral-400">
-                  Payment Options on TiQr Portal
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {[
-                    {
-                      icon: "📱",
-                      title: "UPI Apps",
-                      sub: "GPay, PhonePe, Paytm",
-                    },
-                    {
-                      icon: "🔳",
-                      title: "UPI QR",
-                      sub: "Scan & pay instantly",
-                    },
-                    {
-                      icon: "💳",
-                      title: "Cards",
-                      sub: "Visa, Mastercard, RuPay",
-                    },
-                    {
-                      icon: "🏦",
-                      title: "NetBanking",
-                      sub: "Major Indian banks",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.title}
-                      className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#13151b] p-3.5 space-y-1.5"
-                    >
-                      <span className="text-base block" aria-hidden="true">
-                        {item.icon}
-                      </span>
-                      <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-neutral-400 leading-snug">
-                        {item.sub}
-                      </p>
+              {/* Supported Payment Instruments (Clean Monochrome SVGs) */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[
+                  {
+                    title: "UPI Apps",
+                    sub: "GPay, PhonePe, Paytm",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4"
+                      >
+                        <rect x="6" y="2" width="12" height="20" rx="2" />
+                        <line x1="12" y1="18" x2="12.01" y2="18" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "UPI QR",
+                    sub: "Scan & pay",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4"
+                      >
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <path d="M14 14h3v3h-3zM19 19h2v2h-2zM19 14h2v2h-2zM14 19h2v2h-2z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Cards",
+                    sub: "Visa, Mastercard, RuPay",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4"
+                      >
+                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                        <line x1="2" y1="10" x2="22" y2="10" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "NetBanking",
+                    sub: "All major banks",
+                    icon: (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4"
+                      >
+                        <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3l9 7H3l9-7z" />
+                      </svg>
+                    ),
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/50 p-3 space-y-1.5"
+                  >
+                    <div className="text-slate-700 dark:text-neutral-300" aria-hidden="true">
+                      {item.icon}
                     </div>
-                  ))}
-                </div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-neutral-400 leading-snug">
+                      {item.sub}
+                    </p>
+                  </div>
+                ))}
               </div>
 
-              {/* Verification Pipeline Box */}
-              <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-[#13151b] p-4 space-y-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-neutral-400">
-                  Verification Pipeline
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-semibold text-slate-700 dark:text-neutral-200">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-                      ✓
-                    </span>
-                    <span>1. TiQr Booking API</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-                      ✓
-                    </span>
-                    <span>2. 5-Min Double-Pay Guard</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-                      ✓
-                    </span>
-                    <span>3. Webhook + Auto-Unlock</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Active 5-Minute Guard Session Banner (when initiated) */}
+              {/* Active Payment Session Bar (shown only while a payment window is live) */}
               {activeSession && !alreadyOwned && (
-                <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 p-4 space-y-3 text-xs sm:text-sm">
+                <div className="rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-900/80 p-4 space-y-3 text-xs sm:text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="space-y-0.5">
-                      <p className="font-bold text-amber-950 dark:text-amber-200">
+                    <div className="flex items-center gap-2">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                      </span>
+                      <p className="font-semibold text-slate-900 dark:text-white">
                         {guardSecondsLeft > 0
-                          ? "Active TiQr Payment Session Running"
-                          : "Previous Payment Window Elapsed"}
-                      </p>
-                      <p className="text-xs text-amber-800 dark:text-amber-300/90 font-mono">
-                        Booking ID: {activeSession.tiqrBookingId || activeSession.orderId}
+                          ? "Awaiting payment confirmation"
+                          : "Payment session timed out"}
                       </p>
                     </div>
                     {guardSecondsLeft > 0 && (
-                      <span className="px-3 py-1 rounded-full font-mono text-xs font-bold bg-amber-200/80 dark:bg-amber-900/70 text-amber-950 dark:text-amber-100">
-                        ⏱ {formatCountdown(guardSecondsLeft)}
+                      <span className="font-mono text-xs font-semibold text-slate-600 dark:text-neutral-300 tabular-nums">
+                        {formatCountdown(guardSecondsLeft)}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
-                    {guardSecondsLeft > 0
-                      ? "We are automatically checking TiQr Events every few seconds. As soon as your UPI/Card payment succeeds on the Easebuzz tab, this page will unlock your mock tests automatically."
-                      : "If your payment was debited, click Verify Payment Status below. Otherwise, click Start Fresh Session to generate a new payment link."}
+                  <p className="text-xs text-slate-600 dark:text-neutral-400 leading-relaxed">
+                    Reference:{" "}
+                    <span className="font-mono text-slate-800 dark:text-neutral-200">
+                      {activeSession.tiqrBookingId || activeSession.orderId}
+                    </span>
+                    . This page updates automatically once your transaction succeeds or is
+                    cancelled.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <button
                       type="button"
                       disabled={checkingPending}
                       onClick={() => verifyTiqrStatus({ silent: false })}
-                      className="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-60"
+                      className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:opacity-90 transition disabled:opacity-60"
                     >
-                      {checkingPending ? "Verifying with TiQr..." : "✓ Verify Payment Status Now"}
+                      {checkingPending ? "Checking..." : "Check Status"}
                     </button>
                     <button
                       type="button"
                       disabled={paymentRunning}
                       onClick={() => handleContinueToTiqr({ forceNew: true })}
-                      className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition disabled:opacity-60"
+                      className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 transition disabled:opacity-60"
                     >
-                      ↺ Start Fresh Payment Link ↗
+                      New Payment Link
                     </button>
                     <button
                       type="button"
@@ -813,89 +832,115 @@ function EnrollContent() {
                         closePaymentWindow();
                         setActiveSession(null);
                         setGuardSecondsLeft(0);
-                        toast("Payment session dismissed.", { icon: "✕" });
+                        toast("Payment session dismissed.");
                       }}
-                      className="px-3 py-2 rounded-lg text-xs font-semibold text-amber-900/80 dark:text-amber-300/80 hover:underline"
+                      className="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition"
                     >
-                      Cancel Session
+                      Cancel
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Primary CTA Button */}
+              {/* Primary Payment CTA */}
               {alreadyOwned ? (
                 <Link
                   href="/registered-tests"
-                  className="w-full py-4 px-6 rounded-full text-sm sm:text-base font-extrabold uppercase tracking-wider text-white bg-emerald-600 hover:bg-emerald-700 transition flex items-center justify-center shadow-sm"
+                  className="w-full py-3.5 px-5 rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition flex items-center justify-center"
                 >
-                  Already Enrolled · Open My Mock Tests →
+                  Already Enrolled · Go to My Mock Tests →
                 </Link>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   <button
                     type="button"
                     disabled={paymentRunning}
                     onClick={() => handleContinueToTiqr({ forceNew: false })}
-                    className={`w-full py-4 px-6 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-950 transition flex items-center justify-center gap-2 shadow-md ${
+                    className={`w-full py-3.5 px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 ${
                       paymentRunning
-                        ? "bg-amber-400/70 cursor-wait"
-                        : "bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:via-orange-400 hover:to-amber-400 text-black"
+                        ? "bg-slate-400 dark:bg-neutral-700 text-white cursor-wait"
+                        : "bg-[#0f4c81] hover:bg-[#0a3963] text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-950 shadow-sm"
                     }`}
                   >
-                    <span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span className="tabular-nums">
                       {paymentRunning
-                        ? "CONNECTING TO TIQR EVENTS..."
+                        ? "Opening Payment Gateway..."
                         : activeSession && guardSecondsLeft > 0
-                        ? `RESUME PAYMENT — ₹${payableAmount} VIA TIQR`
-                        : `CONTINUE TO PAYMENT — ₹${payableAmount} VIA TIQR`}
-                    </span>
-                    <span aria-hidden="true" className="text-base leading-none">
-                      ↗
+                        ? `Resume Payment · ₹${payableAmount}.00`
+                        : `Pay ₹${payableAmount}.00 Securely`}
                     </span>
                   </button>
 
-                  {!activeSession && (
-                    <div className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-500 dark:text-neutral-400">
-                      <span>Already completed payment earlier?</span>
+                  {/* Quiet Security & Manual Recheck Footer */}
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400 pt-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                      </svg>
+                      <span>SSL Encrypted · Payments by TiQr</span>
+                    </span>
+                    {!activeSession && (
                       <button
                         type="button"
                         disabled={checkingPending}
                         onClick={() => verifyTiqrStatus({ silent: false })}
-                        className="font-semibold text-[#0f4c81] dark:text-amber-400 hover:underline disabled:opacity-60"
+                        className="font-medium text-slate-700 dark:text-neutral-300 hover:text-[#0f4c81] dark:hover:text-white underline underline-offset-2 text-left sm:text-right disabled:opacity-60"
                       >
-                        {checkingPending ? "Checking TiQr..." : "Verify Existing TiQr Payment →"}
+                        {checkingPending ? "Checking payment..." : "Already paid? Verify status"}
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )}
 
-              <p className="text-[11px] text-slate-500 dark:text-neutral-400 text-center leading-relaxed pt-1 border-t border-slate-100 dark:border-neutral-800/80">
-                By continuing, you agree to IGTS Dhanak 2027&apos;s{" "}
+              <p className="text-[11px] text-slate-500 dark:text-neutral-500 leading-relaxed pt-4 border-t border-slate-100 dark:border-neutral-800/80">
+                By completing this enrollment, you agree to the IGTS Dhanak 2027{" "}
                 <Link
                   href="/terms-of-use"
-                  className="text-amber-700 dark:text-amber-400 hover:underline font-medium"
+                  className="text-slate-700 dark:text-neutral-300 hover:underline font-medium"
                 >
                   Terms &amp; Conditions
                 </Link>
                 ,{" "}
                 <Link
                   href="/privacy-policy"
-                  className="text-amber-700 dark:text-amber-400 hover:underline font-medium"
+                  className="text-slate-700 dark:text-neutral-300 hover:underline font-medium"
                 >
                   Privacy Policy
                 </Link>
                 , and{" "}
                 <Link
                   href="/terms-of-use#refund-policy"
-                  className="text-amber-700 dark:text-amber-400 hover:underline font-medium"
+                  className="text-slate-700 dark:text-neutral-300 hover:underline font-medium"
                 >
-                  Refund &amp; Cancellation Policy
+                  Refund Policy
                 </Link>
                 .
               </p>
-            </div>
+            </section>
           </div>
         </div>
       </main>
