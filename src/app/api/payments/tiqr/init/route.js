@@ -2,19 +2,20 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/libs/supabase/admin";
 import { requireProfile } from "@/libs/supabase/server";
 import { computeTestAmountInPaise, findOverlappingRegistration } from "@/libs/supabase/testAccess";
+import { getTiqrTicketForPack } from "@/data/tiqr";
 import {
-  TIQR_SHORT_URL,
-  TIQR_EVENT_URL,
-  getTiqrCheckoutUrl,
-  getTiqrTicketForPack,
-} from "@/data/tiqr";
+  DOUBLE_PAY_GUARD_MS,
+  createTiqrParticipantBooking,
+  extractPackFromTestString,
+  reconcileTiqrBookingsForUser,
+} from "@/libs/tiqr";
 
 export async function POST(req) {
   try {
     const { profile, response: authResponse } = await requireProfile();
     if (authResponse) return authResponse;
 
-    const { test } = await req.json();
+    const { test, forceNew = false } = await req.json();
     const amountInPaise = computeTestAmountInPaise(test);
     if (!amountInPaise) {
       return NextResponse.json(
@@ -35,57 +36,77 @@ export async function POST(req) {
       );
     }
 
-    const idx = String(test).indexOf(", ");
-    const packPart = idx !== -1 ? String(test).slice(idx + 2).trim() : "";
-    const ticket = getTiqrTicketForPack(packPart);
-    const checkoutUrl = getTiqrCheckoutUrl(packPart);
-    const amountInRupees = amountInPaise / 100;
-
-    const supabase = getSupabaseAdmin();
-
-    // Reuse an existing tiqr_initiated or verification_pending payment row for this exact user + test
-    const { data: existingRows, error: findErr } = await supabase
-      .from("payments")
-      .select("id, orderId, paymentId, status, amount, test, createdAt, razorpayResponse")
-      .eq("user", profile.id)
-      .eq("test", test)
-      .in("status", ["verification_pending", "tiqr_initiated"])
-      .order("createdAt", { ascending: false })
-      .limit(1);
-
-    if (findErr) throw findErr;
-
-    const existing = existingRows?.[0] || null;
-    if (existing) {
+    // 1. Reconcile any existing TiQr booking first (also checks 5-minute Double-Pay Guard!)
+    const reconcileResult = await reconcileTiqrBookingsForUser(profile, test);
+    if (reconcileResult.recovered) {
       return NextResponse.json(
         {
-          orderId: existing.orderId,
-          status: existing.status,
-          tiqrReference: existing.paymentId || null,
-          amount: amountInRupees,
-          checkoutUrl,
-          shortUrl: TIQR_SHORT_URL,
-          eventUrl: TIQR_EVENT_URL,
-          ticketName: ticket?.name || packPart,
+          alreadyCompleted: true,
+          message:
+            reconcileResult.message ||
+            "Your previous TiQr payment was already confirmed and your pack is active!",
+          registration: reconcileResult.registration,
         },
         { status: 200 }
       );
     }
 
-    const orderId = `TIQR-${Date.now()}-${String(profile.id).slice(0, 6).toUpperCase()}`;
-    const receipt = `TIQR-${Date.now()}`.slice(0, 40);
+    // 2. 5-Min Double-Pay Guard: reuse active pending Easebuzz payment session if still within 5 mins
+    if (!forceNew && reconcileResult.activeSession?.paymentUrl) {
+      return NextResponse.json(
+        {
+          reusedGuardSession: true,
+          ...reconcileResult.activeSession,
+          amount: amountInPaise / 100,
+        },
+        { status: 200 }
+      );
+    }
+
+    const packPart = extractPackFromTestString(test);
+    const ticket = getTiqrTicketForPack(packPart);
+    if (!ticket?.ticketId) {
+      return NextResponse.json(
+        { message: "TiQr Events ticket mapping not found for selected pack." },
+        { status: 400 }
+      );
+    }
+
+    // 3. Create fresh prefilled booking via TiQr Booking API -> direct Easebuzz hosted checkout URL
+    const booking = await createTiqrParticipantBooking({
+      ticketId: ticket.ticketId,
+      profile,
+    });
+
+    const amountInRupees = amountInPaise / 100;
+    const nowMs = Date.now();
+    const guardExpiresAtMs = nowMs + DOUBLE_PAY_GUARD_MS;
+    const guardExpiresAt = new Date(guardExpiresAtMs).toISOString();
+
+    const supabase = getSupabaseAdmin();
+    const orderId = booking.tiqrBookingId || `TIQR-${nowMs}`;
 
     const { error: insertErr } = await supabase.from("payments").insert({
       amount: amountInRupees,
-      updatedTime: new Date().toISOString(),
-      receipt,
+      updatedTime: new Date(nowMs).toISOString(),
+      receipt: String(orderId).slice(0, 40),
       orderId,
+      paymentId: booking.providerOrderId || booking.bookingUid,
       status: "tiqr_initiated",
       razorpayResponse: {
         gateway: "tiqr_events",
-        ticketId: ticket?.ticketId || null,
-        ticketName: ticket?.name || packPart,
-        checkoutUrl,
+        paymentGateway: booking.paymentGateway,
+        ticketId: ticket.ticketId,
+        ticketName: ticket.name,
+        bookingUid: booking.bookingUid,
+        bookingNumericId: booking.bookingNumericId,
+        tiqrBookingId: booking.tiqrBookingId,
+        providerOrderId: booking.providerOrderId,
+        paymentUrl: booking.paymentUrl,
+        totalInRupees: booking.totalInRupees || amountInRupees,
+        platformFeeInRupees: booking.platformFeeInRupees || 0,
+        guardExpiresAtMs,
+        guardExpiresAt,
         candidateEmail: profile.email,
         candidateName: profile.name,
         candidateMobile: profile.mobile,
@@ -99,22 +120,29 @@ export async function POST(req) {
 
     return NextResponse.json(
       {
+        reusedGuardSession: false,
         orderId,
-        status: "tiqr_initiated",
-        tiqrReference: null,
+        bookingUid: booking.bookingUid,
+        tiqrBookingId: booking.tiqrBookingId,
+        providerOrderId: booking.providerOrderId,
+        paymentUrl: booking.paymentUrl,
+        paymentGateway: booking.paymentGateway,
         amount: amountInRupees,
-        checkoutUrl,
-        shortUrl: TIQR_SHORT_URL,
-        eventUrl: TIQR_EVENT_URL,
-        ticketName: ticket?.name || packPart,
+        totalInRupees: booking.totalInRupees || amountInRupees,
+        platformFeeInRupees: booking.platformFeeInRupees || 0,
+        guardExpiresAt,
+        remainingSeconds: Math.ceil(DOUBLE_PAY_GUARD_MS / 1000),
       },
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error initializing TiQr Events checkout:", error);
+    console.error("Error initializing TiQr Booking API checkout:", error);
     return NextResponse.json(
-      { message: "Could not initialize TiQr Events checkout.", error: error.message },
-      { status: 500 }
+      {
+        message:
+          error.message || "Could not connect to TiQr Events payment portal. Please try again.",
+      },
+      { status: error.status || 500 }
     );
   }
 }

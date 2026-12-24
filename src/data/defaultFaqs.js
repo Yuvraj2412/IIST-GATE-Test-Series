@@ -49,9 +49,9 @@ const defaultFaqs = [
   },
   {
     category: "Payments",
-    question: "I completed my ticket purchase on TiQr Events. How does my mock test pack unlock?",
+    question: "I completed my payment via TiQr Events. How does my mock test pack unlock?",
     answer:
-      "Use the exact same email address on TiQr Events that you used to sign in on igts.dhanakiist.org, then paste your TiQr Ticket / Booking ID (or 12-digit UPI UTR) in Step 3 on the IGTS enrollment checkout page. Once verified or synced by our team, your tests unlock in My Tests and you receive a confirmation email.",
+      "When you click Continue to Payment via TiQr on the IGTS checkout page, your candidate details are prefilled automatically via the TiQr Booking API and verified server-to-server (along with a 5-minute double-pay guard and webhook sync). As soon as your UPI, Card, or NetBanking payment completes, your mock tests unlock automatically in My Tests.",
   },
   {
     category: "Payments",

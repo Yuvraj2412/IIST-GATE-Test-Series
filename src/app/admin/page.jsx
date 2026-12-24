@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
 import { useAuthState } from "@/libs/supabase/authClient";
 import { TIQR_SHORT_URL } from "@/data/tiqr";
+import { downloadExcelWorkbook } from "@/utils/exportExcel";
 
 const WEBHOOK_EVENTS = [
   { id: "user.registered", label: "Candidate Registered" },
@@ -238,6 +239,232 @@ export default function AdminPage() {
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Participants CSV downloaded.");
+  };
+
+  const buildParticipantRow = (p, idx) => [
+    idx + 1,
+    p.name,
+    p.email,
+    p.mobile ? `+91 ${p.mobile}` : "",
+    p.branch,
+    p.college,
+    p.registrations.map((r) => r.test).join(" ; ") || "Not Enrolled",
+    p.completedAttemptsCount,
+    p.totalUnlockedTests || 0,
+    p.totalUnlockedTests > 0
+      ? `${p.completedAttemptsCount} / ${p.totalUnlockedTests}`
+      : `${p.completedAttemptsCount}`,
+    p.inProgressAttemptsCount || 0,
+    p.completedTestsBreakdown || "None completed yet",
+    p.lecturesWatchedCount,
+    p.lecturesCompletedCount,
+    Number(p.totalPaid || 0),
+    p.registrations.map((r) => r.pid).filter(Boolean).join(" ; "),
+    p.registrations.map((r) => r.oid).filter(Boolean).join(" ; "),
+    p.registrations.map((r) => formatDate(r.registrationDate)).filter(Boolean).join(" ; "),
+    formatDate(p.createdAt),
+  ];
+
+  const PARTICIPANT_EXCEL_HEADERS = [
+    "S.No",
+    "Student Name",
+    "Email",
+    "Mobile",
+    "GATE Branch",
+    "College",
+    "Chosen Package(s)",
+    "Tests Completed",
+    "Total Tests in Package",
+    "Completion Progress",
+    "Tests In Progress",
+    "Completed Tests & Scores",
+    "Lectures Watched",
+    "Lectures Completed",
+    "Total Paid (INR)",
+    "TiQr / Payment Ref(s)",
+    "Order ID(s)",
+    "Enrollment Date(s)",
+    "Account Created At",
+  ];
+
+  const exportEnrolledStudentsExcel = () => {
+    if (!data) return;
+    const enrolledList = (data.participants || []).filter((p) => p.enrolled);
+    const dateStamp = new Date().toISOString().slice(0, 10);
+
+    const sheets = [
+      {
+        name: "Enrolled Students",
+        headers: PARTICIPANT_EXCEL_HEADERS,
+        rows: enrolledList.map((p, idx) => buildParticipantRow(p, idx)),
+      },
+      {
+        name: "Current Filtered View",
+        headers: PARTICIPANT_EXCEL_HEADERS,
+        rows: filteredParticipants.map((p, idx) => buildParticipantRow(p, idx)),
+      },
+    ];
+
+    downloadExcelWorkbook(`IGTS-2027-Enrolled-Students-${dateStamp}.xlsx`, sheets);
+    toast.success(`Downloaded Excel (.xlsx) for ${enrolledList.length} enrolled student(s).`);
+  };
+
+  const exportFullAdminExcel = () => {
+    if (!data) return;
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const allParticipants = data.participants || [];
+    const enrolledList = allParticipants.filter((p) => p.enrolled);
+    const allAttempts = data.attempts || [];
+    const allPayments = data.payments || [];
+    const allLectures = data.lectureViews || [];
+    const allSupport = data.supportQueries || [];
+    const allWebhooks = data.webhooks || [];
+
+    const sheets = [
+      {
+        name: "Enrolled Students",
+        headers: PARTICIPANT_EXCEL_HEADERS,
+        rows: enrolledList.map((p, idx) => buildParticipantRow(p, idx)),
+      },
+      {
+        name: "All Candidates",
+        headers: [
+          "S.No",
+          "Enrolled",
+          "Role",
+          ...PARTICIPANT_EXCEL_HEADERS.slice(1),
+        ],
+        rows: allParticipants.map((p, idx) => [
+          idx + 1,
+          p.enrolled ? "Yes" : "No",
+          p.role || "user",
+          ...buildParticipantRow(p, idx).slice(1),
+        ]),
+      },
+      {
+        name: "Test Attempts & Scores",
+        headers: [
+          "S.No",
+          "Student Name",
+          "Email",
+          "Branch",
+          "Paper Stream",
+          "Pack",
+          "Test",
+          "Status",
+          "Score (/100)",
+          "Accuracy (%)",
+          "Predicted GATE Rank",
+          "Started At",
+          "End Time",
+        ],
+        rows: allAttempts.map((a, idx) => [
+          idx + 1,
+          a.candidateName,
+          a.candidateEmail,
+          a.candidateBranch,
+          a.domainId,
+          a.packId,
+          a.testId,
+          a.status,
+          a.score !== null && a.score !== undefined ? Number(Number(a.score).toFixed(2)) : "",
+          a.accuracy !== null && a.accuracy !== undefined
+            ? Number(Number(a.accuracy).toFixed(2))
+            : "",
+          a.gateRank || "",
+          formatDate(a.startTime),
+          formatDate(a.endTime),
+        ]),
+      },
+      {
+        name: "Payments & TiQr",
+        headers: [
+          "S.No",
+          "Student Name",
+          "Email",
+          "Mobile",
+          "Chosen Package",
+          "Amount (INR)",
+          "Status",
+          "TiQr Booking / Order ID",
+          "Payment Ref",
+          "Created At",
+        ],
+        rows: allPayments.map((pay, idx) => [
+          idx + 1,
+          pay.candidateName,
+          pay.candidateEmail,
+          pay.candidateMobile ? `+91 ${pay.candidateMobile}` : "",
+          pay.test,
+          Number(pay.amount || 0),
+          pay.status,
+          pay.orderId,
+          pay.paymentId,
+          formatDate(pay.createdAt),
+        ]),
+      },
+      {
+        name: "Lectures Watched",
+        headers: [
+          "S.No",
+          "Student Name",
+          "Email",
+          "Branch",
+          "Module",
+          "Lecture Title",
+          "Progress (%)",
+          "Watched Duration",
+          "Total Duration",
+          "Completed",
+          "Last Watched At",
+        ],
+        rows: allLectures.map((lv, idx) => [
+          idx + 1,
+          lv.participantName || "",
+          lv.participantEmail || "",
+          lv.branch || lv.participantBranch || "",
+          lv.moduleName || "",
+          lv.lectureTitle || "",
+          Number(lv.progressPercent || 0),
+          formatDuration(lv.watchedSeconds),
+          formatDuration(lv.durationSeconds),
+          lv.completed || Number(lv.progressPercent) >= 95 ? "Yes" : "No",
+          formatDate(lv.lastWatchedAt),
+        ]),
+      },
+      {
+        name: "Support & Webhooks",
+        headers: [
+          "Record Type",
+          "Name / Endpoint",
+          "Email / Target URL",
+          "Status / Routed To",
+          "Details / Events",
+          "Timestamp",
+        ],
+        rows: [
+          ...allSupport.map((q) => [
+            "Support Enquiry",
+            q.name,
+            q.email,
+            q.routedTo || data.supportInbox || "",
+            q.message,
+            formatDate(q.createdAt),
+          ]),
+          ...allWebhooks.map((w) => [
+            `Webhook (${w.target || "custom"})`,
+            w.name,
+            w.url,
+            w.enabled ? "Active" : "Paused",
+            Array.isArray(w.events) ? w.events.join(", ") : "",
+            formatDate(w.createdAt),
+          ]),
+        ],
+      },
+    ];
+
+    downloadExcelWorkbook(`IGTS-2027-Full-Admin-Portal-${dateStamp}.xlsx`, sheets);
+    toast.success("Complete 6-sheet Admin Excel (.xlsx) workbook downloaded!");
   };
 
   const handleSaveLecture = async (e) => {
@@ -671,6 +898,13 @@ export default function AdminPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
+                    onClick={exportFullAdminExcel}
+                    className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+                  >
+                    ⬇ Download Full Admin Excel (.xlsx)
+                  </button>
+                  <button
+                    type="button"
                     onClick={loadOverview}
                     className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition"
                   >
@@ -843,13 +1077,22 @@ export default function AdminPage() {
                         <option value="NOT_ENROLLED">Signed Up (Not Enrolled)</option>
                       </select>
                     </div>
-                    <button
-                      type="button"
-                      onClick={exportParticipantsCsv}
-                      className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition whitespace-nowrap self-start lg:self-auto"
-                    >
-                      ↓ Export CSV ({filteredParticipants.length})
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                      <button
+                        type="button"
+                        onClick={exportEnrolledStudentsExcel}
+                        className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition whitespace-nowrap"
+                      >
+                        ⬇ Enrolled Excel (.xlsx)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={exportParticipantsCsv}
+                        className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition whitespace-nowrap"
+                      >
+                        ↓ CSV ({filteredParticipants.length})
+                      </button>
+                    </div>
                   </div>
 
                   <div className="overflow-x-auto">
@@ -858,9 +1101,9 @@ export default function AdminPage() {
                         <tr>
                           <th className="py-3 px-4 font-semibold">Participant</th>
                           <th className="py-3 px-4 font-semibold">Branch &amp; College</th>
-                          <th className="py-3 px-4 font-semibold">Enrolled Packs</th>
+                          <th className="py-3 px-4 font-semibold">Chosen Package(s)</th>
                           <th className="py-3 px-4 font-semibold">Paid</th>
-                          <th className="py-3 px-4 font-semibold">Attempts</th>
+                          <th className="py-3 px-4 font-semibold">Tests Completed</th>
                           <th className="py-3 px-4 font-semibold">Lectures</th>
                         </tr>
                       </thead>
@@ -911,8 +1154,24 @@ export default function AdminPage() {
                               <td className="py-3.5 px-4 align-top font-semibold tabular-nums whitespace-nowrap">
                                 {p.totalPaid > 0 ? `₹${p.totalPaid}` : "—"}
                               </td>
-                              <td className="py-3.5 px-4 align-top tabular-nums whitespace-nowrap">
-                                {p.completedAttemptsCount} / {p.attemptsCount}
+                              <td className="py-3.5 px-4 align-top tabular-nums">
+                                <p className="font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                  {p.completedAttemptsCount} /{" "}
+                                  {p.totalUnlockedTests || p.attemptsCount || 0}{" "}
+                                  <span className="text-xs font-normal text-slate-500">
+                                    completed
+                                  </span>
+                                </p>
+                                {p.inProgressAttemptsCount > 0 && (
+                                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                                    {p.inProgressAttemptsCount} in progress
+                                  </p>
+                                )}
+                                {p.completedTestsBreakdown && (
+                                  <p className="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5 max-w-[220px]">
+                                    {p.completedTestsBreakdown}
+                                  </p>
+                                )}
                               </td>
                               <td className="py-3.5 px-4 align-top tabular-nums whitespace-nowrap">
                                 <span className="font-semibold text-[#0f4c81] dark:text-sky-300">

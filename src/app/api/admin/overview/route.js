@@ -42,6 +42,7 @@ export async function GET() {
       regsRes,
       paymentsRes,
       attemptsRes,
+      reportsRes,
       lectureViews,
       webhooks,
       deliveries,
@@ -63,6 +64,13 @@ export async function GET() {
         .from("test_attempts")
         .select("id, userId, domainId, packId, testId, status, startTime, endTime")
         .order("startTime", { ascending: false }),
+      safeSelect(
+        supabase
+          .from("reports")
+          .select("attemptId, score, accuracy, gateRank"),
+        "reports",
+        missingTables
+      ),
       safeSelect(
         supabase
           .from("lecture_views")
@@ -139,11 +147,49 @@ export async function GET() {
       lecturesByUser.get(lv.userId).push(lv);
     }
 
+    const reportsByAttemptId = new Map((reportsRes || []).map((rep) => [rep.attemptId, rep]));
+
+    const countUnlockedTestsForRegistrations = (userRegs) => {
+      const packsByStream = new Map();
+      for (const r of userRegs) {
+        const [stream = "", pack = ""] = String(r.test || "").split(", ");
+        if (!packsByStream.has(stream)) packsByStream.set(stream, new Set());
+        const set = packsByStream.get(stream);
+        if (pack.includes("Both")) {
+          set.add("Pack 1");
+          set.add("Pack 2");
+        } else if (pack === "Pack 1" || pack === "Pack 2") {
+          set.add(pack);
+        }
+      }
+      let total = 0;
+      for (const set of packsByStream.values()) {
+        total += set.size * 3;
+      }
+      return total;
+    };
+
     const participants = users.map((u) => {
       const userRegs = regsByUser.get(u.id) || [];
       const userAttempts = attemptsByUser.get(u.id) || [];
       const userLectures = lecturesByUser.get(u.id) || [];
-      const completedLectures = userLectures.filter((l) => l.completed || Number(l.progressPercent) >= 95).length;
+      const completedLectures = userLectures.filter(
+        (l) => l.completed || Number(l.progressPercent) >= 95
+      ).length;
+      const completedAttempts = userAttempts.filter((a) => a.status !== "attempting");
+      const inProgressAttempts = userAttempts.filter((a) => a.status === "attempting");
+      const totalUnlockedTests = countUnlockedTestsForRegistrations(userRegs);
+
+      const completedTestsBreakdown = completedAttempts
+        .map((a) => {
+          const rep = reportsByAttemptId.get(a.id);
+          const scoreTxt =
+            rep && rep.score !== undefined && rep.score !== null
+              ? ` [Score: ${Number(rep.score).toFixed(2)}]`
+              : "";
+          return `${a.domainId} · ${a.packId} · ${a.testId}${scoreTxt}`;
+        })
+        .join(" ; ");
 
       return {
         id: u.id,
@@ -163,10 +209,50 @@ export async function GET() {
           registrationDate: r.registrationDate,
         })),
         totalPaid: paidByUser.get(u.id) || 0,
+        totalUnlockedTests,
         attemptsCount: userAttempts.length,
-        completedAttemptsCount: userAttempts.filter((a) => a.status !== "attempting").length,
+        completedAttemptsCount: completedAttempts.length,
+        inProgressAttemptsCount: inProgressAttempts.length,
+        completedTestsBreakdown,
         lecturesWatchedCount: userLectures.length,
         lecturesCompletedCount: completedLectures,
+      };
+    });
+
+    const enrichedAttempts = attempts.map((a) => {
+      const u = usersById.get(a.userId);
+      const rep = reportsByAttemptId.get(a.id);
+      return {
+        id: a.id,
+        userId: a.userId,
+        candidateName: u?.name || u?.username || "Candidate",
+        candidateEmail: u?.email || "",
+        candidateBranch: u?.branch || a.domainId || "",
+        domainId: a.domainId,
+        packId: a.packId,
+        testId: a.testId,
+        status: a.status === "attempting" ? "In Progress" : "Completed",
+        score: rep?.score ?? null,
+        accuracy: rep?.accuracy ?? null,
+        gateRank: rep?.gateRank || "",
+        startTime: a.startTime,
+        endTime: a.endTime,
+      };
+    });
+
+    const enrichedPayments = payments.map((p) => {
+      const u = usersById.get(p.user);
+      return {
+        id: p.id,
+        candidateName: u?.name || u?.username || "Candidate",
+        candidateEmail: u?.email || "",
+        candidateMobile: u?.mobile ? String(u.mobile) : "",
+        test: p.test || "",
+        amount: Number(p.amount || 0),
+        status: p.status || "",
+        orderId: p.orderId || "",
+        paymentId: p.paymentId || "",
+        createdAt: p.createdAt,
       };
     });
 
@@ -229,6 +315,8 @@ export async function GET() {
         admin: { email: profile.email, name: profile.name, role: profile.role },
         stats,
         participants,
+        attempts: enrichedAttempts,
+        payments: enrichedPayments,
         pendingTiqrClaims,
         lectureViews: enrichedLectureViews,
         webhooks,
