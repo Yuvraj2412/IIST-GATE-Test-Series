@@ -1,5 +1,7 @@
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://igts.dhanakiist.org").replace(/\/$/, "");
 
+export const dynamic = "force-static";
+
 // Served at /robots.txt
 export default function robots() {
   return {
@@ -22,6 +24,5 @@ export default function robots() {
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

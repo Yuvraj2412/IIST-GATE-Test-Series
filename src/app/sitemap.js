@@ -2,12 +2,14 @@ import tests from "@/data/tests";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://igts.dhanakiist.org").replace(/\/$/, "");
 
+export const dynamic = "force-static";
+
 // Served at /sitemap.xml — submit this URL in Google Search Console.
 export default function sitemap() {
   const lastModified = new Date();
 
   const staticRoutes = [
-    { path: "", changeFrequency: "weekly", priority: 1.0 },
+    { path: "/", changeFrequency: "weekly", priority: 1.0 },
     { path: "/tests", changeFrequency: "weekly", priority: 0.9 },
     { path: "/about", changeFrequency: "monthly", priority: 0.7 },
     { path: "/faqs", changeFrequency: "monthly", priority: 0.7 },
