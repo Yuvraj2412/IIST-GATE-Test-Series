@@ -85,6 +85,11 @@ export function useAuthState() {
 export async function signOut() {
   const { error } = await getSupabaseBrowserClient().auth.signOut();
   authState.currentUser = null;
+  if (typeof window !== "undefined") {
+    try {
+      sessionStorage.removeItem("igts_cached_user_v1");
+    } catch {}
+  }
   if (error) throw error;
 }
 

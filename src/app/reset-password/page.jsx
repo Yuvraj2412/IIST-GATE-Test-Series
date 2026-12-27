@@ -54,7 +54,20 @@ export default function ResetPasswordPage() {
       <NavbarLite />
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-12">
         {loading ? (
-          <Loader />
+          <div className="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-sm p-8 space-y-5 min-h-[348px]">
+            <div className="flex justify-center">
+              <BrandLogo variant="light" size="sm" href={null} />
+            </div>
+            <div className="text-center">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Set New Password</h1>
+              <div className="mt-2 h-4 w-48 mx-auto rounded bg-slate-200/80 animate-pulse" />
+            </div>
+            <div className="space-y-4">
+              <div className="h-10 w-full rounded-lg bg-slate-100 border border-slate-200 animate-pulse" />
+              <div className="h-10 w-full rounded-lg bg-slate-100 border border-slate-200 animate-pulse" />
+              <div className="h-10 w-full rounded-lg bg-slate-200/80 animate-pulse" />
+            </div>
+          </div>
         ) : !user ? (
           <div className="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
             <h2 className="text-xl font-bold text-slate-900">Invalid or Expired Link</h2>

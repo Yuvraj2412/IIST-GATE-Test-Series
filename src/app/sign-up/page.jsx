@@ -10,6 +10,7 @@ import {
   signInWithGoogle,
   signOut,
 } from "@/libs/supabase/authClient";
+import { fetchCurrentUserDeduped } from "@/libs/features/auth/authSlice";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
@@ -52,6 +53,16 @@ const SignUp = () => {
   const [LocalOTP, setLocalOTP] = useState(new Array(4).fill(""));
   const isFirstRef = useRef(true);
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [oauthChecking, setOauthChecking] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("oauth") === "google") {
+        setOauthChecking(true);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!showOtpStep || resendtimer <= 0) return;
@@ -78,31 +89,32 @@ const SignUp = () => {
     }
   };
 
-  const getUser = async () => {
-    const res = await fetch("/api/getUser", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    if (res.status === 200) {
-      return await res.json();
+  const getUser = async (opts = {}) => {
+    try {
+      return await fetchCurrentUserDeduped(opts);
+    } catch {
+      return null;
     }
-    return null;
   };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(null, async (user) => {
-      if (!user) return;
+      if (!user) {
+        setOauthChecking(false);
+        return;
+      }
       const searchParams = new URLSearchParams(window.location.search);
       const isOAuthReturn = searchParams.get("oauth") === "google";
       const nextParam = resolveSafeNext(searchParams.get("next"));
       if (!isFirstRef.current && !isOAuthReturn) return;
 
-      const tempUser = await getUser();
+      const tempUser = await getUser({ uid: user.uid });
       if (tempUser?.msg === "User Found") {
         if (isOAuthReturn) {
           router.push(getPostSignUpTarget(tempUser.user, nextParam));
+          return;
         }
+        setOauthChecking(false);
       } else if (tempUser?.msg === "No user found") {
         setName(user.displayName || "");
         setEmail(user.email || "");
@@ -110,9 +122,12 @@ const SignUp = () => {
         setShowOtpStep(false);
         setVerified(false);
         setGoogleVerified(true);
+        setOauthChecking(false);
         if (isOAuthReturn) {
           toast.success("Google account connected!");
         }
+      } else {
+        setOauthChecking(false);
       }
     });
 
@@ -145,7 +160,7 @@ const SignUp = () => {
       toast.dismiss(k);
 
       if (res.status === 200) {
-        const freshUser = await getUser();
+        const freshUser = await getUser({ force: true });
         const nextParam = resolveSafeNext(new URLSearchParams(window.location.search).get("next"));
         toast.success("Welcome to IGTS GATE 2027!");
         router.push(getPostSignUpTarget(freshUser?.user || data?.nUser, nextParam));
@@ -300,7 +315,7 @@ const SignUp = () => {
           return;
         }
 
-        const freshUser = await getUser();
+        const freshUser = await getUser({ force: true });
         const nextParam = resolveSafeNext(new URLSearchParams(window.location.search).get("next"));
         toast.success("Welcome to IGTS GATE 2027!");
         router.push(getPostSignUpTarget(freshUser?.user || data?.nUser, nextParam));
@@ -325,8 +340,16 @@ const SignUp = () => {
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
+          {oauthChecking && !googleVerified && (
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 min-h-[420px] flex flex-col items-center justify-center text-center space-y-4">
+              <BrandLogo variant="light" size="sm" href={null} />
+              <h1 className="text-xl font-bold text-slate-900">Connecting Google Account</h1>
+              <p className="text-sm text-slate-500">Preparing your registration profile...</p>
+            </div>
+          )}
+
           {/* Step 1: Choose Email or Google */}
-          {!showOtpStep && !verified && !googleVerified && (
+          {!oauthChecking && !showOtpStep && !verified && !googleVerified && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="p-7 sm:p-8 space-y-5">
                 <div className="flex justify-center">

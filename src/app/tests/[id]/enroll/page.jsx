@@ -10,7 +10,11 @@ import tests from "@/data/tests";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthState } from "@/libs/supabase/authClient";
-import confetti from "canvas-confetti";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchCurrentUserDeduped,
+  setUserDetailsPayload,
+} from "@/libs/features/auth/authSlice";
 
 function formatCountdown(seconds) {
   const s = Math.max(0, Number(seconds || 0));
@@ -36,7 +40,9 @@ function normalizeUrlPack(rawPack) {
 }
 
 function EnrollContent() {
-  const [userDetails, setUserDetails] = useState(null);
+  const dispatch = useDispatch();
+  const cachedUser = useSelector((state) => state.auth.userDetails?.user || null);
+  const [userDetails, setUserDetails] = useState(cachedUser);
   const [user, authLoading] = useAuthState();
   const searchParams = useSearchParams();
   const testPack = useMemo(
@@ -46,8 +52,16 @@ function EnrollContent() {
 
   const pageParams = useParams();
   const pageType = typeof pageParams?.id === "string" ? pageParams.id : "";
-  const [testDetails, setTestDetails] = useState(null);
-  const [loadingPage, setLoadingPage] = useState(true);
+  const testDetails = useMemo(
+    () => (pageType ? tests.find((t) => t.id === pageType) || null : null),
+    [pageType]
+  );
+
+  useEffect(() => {
+    if (cachedUser && !userDetails) {
+      setUserDetails(cachedUser);
+    }
+  }, [cachedUser, userDetails]);
 
   const router = useRouter();
   const [paymentRunning, setPaymentRunning] = useState(false);
@@ -77,18 +91,14 @@ function EnrollContent() {
   }, []);
 
   const getUser = useCallback(
-    async (id) => {
+    async (id, { force = false } = {}) => {
       if (!id) return;
       try {
-        const res = await fetch("/api/getUser", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: id }),
-        });
-        const resjson = await res.json();
-        if (res.status === 200 && resjson.user) {
+        const resjson = await fetchCurrentUserDeduped({ uid: id, force });
+        if (resjson?.user) {
           setUserDetails(resjson.user);
-        } else if (resjson.msg === "No user found") {
+          dispatch(setUserDetailsPayload(resjson));
+        } else if (resjson?.msg === "No user found") {
           router.push("/sign-up?oauth=google");
         } else {
           toast.error("Failed to get user details.");
@@ -97,7 +107,7 @@ function EnrollContent() {
         console.error("Error fetching user details:", error);
       }
     },
-    [router]
+    [router, dispatch]
   );
 
   useEffect(() => {
@@ -108,14 +118,6 @@ function EnrollContent() {
       router.push("/sign-in");
     }
   }, [user, authLoading, router, getUser]);
-
-  useEffect(() => {
-    if (!pageType) return;
-    setLoadingPage(true);
-    const found = tests.find((t) => t.id === pageType) || null;
-    setTestDetails(found);
-    setLoadingPage(false);
-  }, [pageType]);
 
   const isValidPack = testPack === "Pack 1" || testPack === "Pack 2" || testPack === "Both Packs";
 
@@ -175,12 +177,17 @@ function EnrollContent() {
     setActiveSession(null);
     setGuardSecondsLeft(0);
     setIsRegistrationSuccess(true);
-    confetti({
-      particleCount: 110,
-      spread: 75,
-      origin: { x: 0.5, y: 0.5 },
-      colors: ["#f59e0b", "#0f4c81", "#10b981"],
-    });
+    import("canvas-confetti")
+      .then((mod) => {
+        const fire = mod.default || mod;
+        fire({
+          particleCount: 110,
+          spread: 75,
+          origin: { x: 0.5, y: 0.5 },
+          colors: ["#f59e0b", "#0f4c81", "#10b981"],
+        });
+      })
+      .catch(() => {});
   }, [closePaymentWindow]);
 
   const verifyTiqrStatus = useCallback(
@@ -202,7 +209,7 @@ function EnrollContent() {
 
         if (res.ok && data?.recovered) {
           toast.success(data.message || "Payment confirmed! Your mock pack is unlocked.");
-          if (user?.uid) await getUser(user.uid);
+          if (user?.uid) await getUser(user.uid, { force: true });
           triggerSuccessState();
           return;
         }
@@ -389,7 +396,7 @@ function EnrollContent() {
       if (data.alreadyCompleted) {
         toast.success(data.message || "Payment already confirmed! Unlocking your pack...");
         setPaymentRunning(false);
-        if (user?.uid) await getUser(user.uid);
+        if (user?.uid) await getUser(user.uid, { force: true });
         triggerSuccessState();
         return;
       }
@@ -409,11 +416,11 @@ function EnrollContent() {
     }
   };
 
-  if (loadingPage || (!userDetails && !authLoading)) {
+  if (!pageType) {
     return (
       <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-black">
         <NavbarLite />
-        <div className="flex-1 flex items-center justify-center py-20">
+        <div className="flex-1 flex items-center justify-center min-h-[560px] py-20">
           <Loader />
         </div>
         <Footer />
@@ -607,29 +614,47 @@ function EnrollContent() {
                 </Link>
               </div>
               <dl className="divide-y divide-slate-100 dark:divide-neutral-800/80 text-xs sm:text-sm">
-                <div className="py-2 flex justify-between gap-4">
+                <div className="py-2 flex justify-between items-center gap-4 min-h-[36px]">
                   <dt className="text-slate-500 dark:text-neutral-400">Name</dt>
                   <dd className="font-medium text-slate-900 dark:text-neutral-100 text-right">
-                    {userDetails?.name}
+                    {userDetails ? (
+                      userDetails.name
+                    ) : (
+                      <span className="inline-block h-4 w-28 rounded bg-slate-200/80 dark:bg-neutral-800 animate-pulse align-middle" />
+                    )}
                   </dd>
                 </div>
-                <div className="py-2 flex justify-between gap-4">
+                <div className="py-2 flex justify-between items-center gap-4 min-h-[36px]">
                   <dt className="text-slate-500 dark:text-neutral-400">Email</dt>
                   <dd className="font-medium text-slate-900 dark:text-neutral-100 text-right break-all">
-                    {userDetails?.email}
+                    {userDetails ? (
+                      userDetails.email
+                    ) : (
+                      <span className="inline-block h-4 w-40 rounded bg-slate-200/80 dark:bg-neutral-800 animate-pulse align-middle" />
+                    )}
                   </dd>
                 </div>
-                <div className="py-2 flex justify-between gap-4">
+                <div className="py-2 flex justify-between items-center gap-4 min-h-[36px]">
                   <dt className="text-slate-500 dark:text-neutral-400">Phone</dt>
                   <dd className="font-mono text-xs text-slate-900 dark:text-neutral-100 text-right">
-                    {userDetails?.mobile}
+                    {userDetails ? (
+                      userDetails.mobile
+                    ) : (
+                      <span className="inline-block h-4 w-24 rounded bg-slate-200/80 dark:bg-neutral-800 animate-pulse align-middle" />
+                    )}
                   </dd>
                 </div>
-                <div className="py-2 flex justify-between gap-4">
+                <div className="py-2 flex justify-between items-center gap-4 min-h-[36px]">
                   <dt className="text-slate-500 dark:text-neutral-400">Stream</dt>
                   <dd className="font-medium text-slate-900 dark:text-neutral-100 text-right">
-                    {userDetails?.branch}
-                    {userDetails?.college ? ` · ${userDetails.college}` : ""}
+                    {userDetails ? (
+                      <>
+                        {userDetails.branch}
+                        {userDetails.college ? ` · ${userDetails.college}` : ""}
+                      </>
+                    ) : (
+                      <span className="inline-block h-4 w-32 rounded bg-slate-200/80 dark:bg-neutral-800 animate-pulse align-middle" />
+                    )}
                   </dd>
                 </div>
               </dl>
@@ -820,10 +845,10 @@ function EnrollContent() {
                 <div className="space-y-3.5">
                   <button
                     type="button"
-                    disabled={paymentRunning}
+                    disabled={paymentRunning || !userDetails}
                     onClick={() => handleContinueToTiqr({ forceNew: false })}
                     className={`w-full py-3.5 px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 ${
-                      paymentRunning
+                      paymentRunning || !userDetails
                         ? "bg-slate-400 dark:bg-neutral-700 text-white cursor-wait"
                         : "bg-[#0f4c81] hover:bg-[#1a6bb5] text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-950 shadow-sm"
                     }`}
@@ -844,6 +869,8 @@ function EnrollContent() {
                     <span className="tabular-nums">
                       {paymentRunning
                         ? "Opening Payment Gateway..."
+                        : !userDetails
+                        ? `Preparing Checkout · ₹${payableAmount}.00`
                         : activeSession && guardSecondsLeft > 0
                         ? `Resume Payment · ₹${payableAmount}.00`
                         : `Pay ₹${payableAmount}.00 Securely`}
@@ -922,7 +949,7 @@ export default function Enroll() {
       fallback={
         <div className="min-h-screen flex flex-col bg-[#f8fafc] dark:bg-black">
           <NavbarLite />
-          <div className="flex-1 flex items-center justify-center py-20">
+          <div className="flex-1 flex items-center justify-center min-h-[560px] py-20">
             <Loader />
           </div>
           <Footer />

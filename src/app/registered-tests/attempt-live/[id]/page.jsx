@@ -9,25 +9,35 @@ import style from "@/components/styles/attemptTest.module.css";
 import NavbarLite from "@/components/NavbarLite";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
-import ExamWhiteNoise from "@/components/ExamWhiteNoise";
+import dynamic from "next/dynamic";
 import tests from "@/data/tests";
 import { parseTestWindow } from "@/utils/dateParser";
 import toast from "react-hot-toast";
-import axios from "axios";
 import useScreenSize from "@/hooks/useMobile";
 import "katex/dist/katex.min.css";
 import { renderMathHtml } from "@/utils/renderMathText";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthState } from "@/libs/supabase/authClient";
+import { useDispatch, useSelector } from "react-redux";
+import {
+    fetchCurrentUserDeduped,
+    setUserDetailsPayload,
+} from "@/libs/features/auth/authSlice";
+
+const ExamWhiteNoise = dynamic(() => import("@/components/ExamWhiteNoise"), {
+    ssr: false,
+});
 
 
 export default function AttemptLive({ params }) {
 
     const isMobile = useScreenSize();
-    const [userDetails, setUserDetails] = useState(null);
+    const dispatch = useDispatch();
+    const cachedUser = useSelector((state) => state.auth.userDetails?.user || null);
+    const [userDetails, setUserDetails] = useState(cachedUser);
     const [user, authLoading] = useAuthState();
-    const [userRole, setUserRole] = useState(null);
-    const [uid, setUid] = useState('');
+    const [userRole, setUserRole] = useState(cachedUser?.role || null);
+    const [uid, setUid] = useState(cachedUser?.userId || '');
     const [isFirstLoad, setIsFirstLoad] = useState(true);
     const pageParams = React.use(params);
     const RegisteredTestId = pageParams.id;
@@ -76,29 +86,31 @@ export default function AttemptLive({ params }) {
 
 
 
+    useEffect(() => {
+        if (cachedUser && !userDetails) {
+            setUserDetails(cachedUser);
+            setUserRole(cachedUser.role);
+            setUid(cachedUser.userId);
+        }
+    }, [cachedUser, userDetails]);
+
     const getUser = useCallback(async (id) => {
         try {
-            const res = await fetch("/api/getUser", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ userId: id }),
-            });
-            const resjson = await res.json();
-            if (res.status === 200 && resjson.user) {
+            const resjson = await fetchCurrentUserDeduped({ uid: id });
+            if (resjson?.user) {
                 setUserDetails(resjson.user);
                 setUserRole(resjson.user.role);
                 setUid(resjson.user.userId);
-            } else if (resjson.msg === "No user found") {
+                dispatch(setUserDetailsPayload(resjson));
+            } else if (resjson?.msg === "No user found") {
                 router.push("/sign-up?oauth=google");
             } else {
-                toast.error("Failed to get user details.")
+                toast.error("Failed to get user details.");
             }
         } catch (error) {
             console.error("Error fetching user details:", error);
         }
-    }, [router]);
+    }, [router, dispatch]);
 
     useEffect(() => {
         if (user) {
@@ -171,9 +183,13 @@ export default function AttemptLive({ params }) {
             const toastId = toast.loading("Saving your progress...");
 
             // Call the API to save responses
-            const response = await axios.post("/api/test/save-test-while-attempting", payload);
+            const response = await fetch("/api/test/save-test-while-attempting", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
 
-            if (response.status === 200) {
+            if (response.ok) {
                 // Dismiss the loading toast and show success message
                 toast.dismiss(toastId);
                 toast.success("Progress saved successfully!");
@@ -185,6 +201,9 @@ export default function AttemptLive({ params }) {
                 if (selectedQuestionIndex < testQuestions.length - 1) {
                     setSelectedQuestionIndex(selectedQuestionIndex + 1);
                 }
+            } else {
+                toast.dismiss(toastId);
+                toast.error("Failed to save your progress. Please try again.");
             }
         } catch (error) {
             console.error("Error saving test progress:", error);
@@ -275,28 +294,6 @@ export default function AttemptLive({ params }) {
     }, []);
 
 
-    const verifyRegisteredTestId = async (RegisteredTestId) => {
-        try {
-            const response = await fetch(`/api/verifyRegisteredTestId`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ RegisteredTestId }),
-            });
-
-            const result = await response.json();
-
-            if (response.ok && result.valid) {
-                return true; // ID is verified
-            } else {
-                return false; // ID is invalid
-            }
-        } catch (error) {
-            return false;
-        }
-    };
-
     const [verified, setVerified] = useState(false);
 
     const checkRegisteredTestId = useCallback(async () => {
@@ -322,10 +319,8 @@ export default function AttemptLive({ params }) {
     }, [pageParams.id]);
 
     useEffect(() => {
-        if (user) {
-            checkRegisteredTestId();
-        }
-    }, [user, checkRegisteredTestId]);
+        checkRegisteredTestId();
+    }, [checkRegisteredTestId]);
 
     // State for storing the specific test details
     const [testDetails, setTestDetails] = useState(null);

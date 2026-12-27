@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
@@ -51,12 +51,15 @@ export default function FloatingPromoPopup() {
   const [visible, setVisible] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [hiddenForSession, setHiddenForSession] = useState(false);
+  const fetchedRef = useRef(false);
 
   const shouldHideOnRoute =
     HIDDEN_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
     /\/tests\/[^/]+\/enroll/.test(pathname);
 
   useEffect(() => {
+    if (shouldHideOnRoute || fetchedRef.current) return;
+    fetchedRef.current = true;
     let cancelled = false;
     (async () => {
       try {
@@ -83,7 +86,7 @@ export default function FloatingPromoPopup() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [shouldHideOnRoute]);
 
   useEffect(() => {
     if (promos.length === 0) return;

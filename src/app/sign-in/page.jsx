@@ -11,6 +11,7 @@ import {
   signOut,
   sendPasswordResetEmail,
 } from "@/libs/supabase/authClient";
+import { fetchCurrentUserDeduped } from "@/libs/features/auth/authSlice";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
@@ -68,16 +69,12 @@ const SignIn = () => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
   }
 
-  const getUser = async () => {
-    const res = await fetch("/api/getUser", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    if (res.status === 200) {
-      return await res.json();
+  const getUser = async (opts = {}) => {
+    try {
+      return await fetchCurrentUserDeduped(opts);
+    } catch {
+      return null;
     }
-    return null;
   };
 
   useEffect(() => {

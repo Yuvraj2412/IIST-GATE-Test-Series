@@ -7,7 +7,10 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchUserDetails } from "@/libs/features/auth/authSlice";
+import {
+  fetchCurrentUserDeduped,
+  setUserDetailsPayload,
+} from "@/libs/features/auth/authSlice";
 import Loader from "@/components/Loader";
 import Link from "next/link";
 import Image from "next/image";
@@ -54,15 +57,11 @@ export default function RegisteredTests() {
   const getUser = useCallback(
     async (id) => {
       try {
-        const res = await fetch("/api/getUser", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: id }),
-        });
-        const resjson = await res.json();
-        if (res.status === 200 && resjson.user) {
+        const resjson = await fetchCurrentUserDeduped({ uid: id });
+        if (resjson?.user) {
           setUserDetails(resjson.user);
-        } else if (resjson.msg === "No user found") {
+          dispatch(setUserDetailsPayload(resjson));
+        } else if (resjson?.msg === "No user found") {
           router.push("/sign-up?oauth=google");
         } else {
           toast.error("Failed to get user details.");
@@ -71,19 +70,16 @@ export default function RegisteredTests() {
         console.error("Error fetching user details:", error);
       }
     },
-    [router]
+    [router, dispatch]
   );
 
   useEffect(() => {
     if (user) {
       getUser(user.uid);
-      if (!cachedUser) {
-        dispatch(fetchUserDetails(user.uid));
-      }
     } else if (!authLoading) {
       router.push("/sign-in");
     }
-  }, [user, authLoading, router, getUser, cachedUser, dispatch]);
+  }, [user, authLoading, router, getUser]);
 
   const findAttemptForTest = (registeredTestId, title, pack, testKey) => {
     const attempts = userDetails?.testAttempts || [];
@@ -242,29 +238,42 @@ export default function RegisteredTests() {
       <PortalSubNav />
 
       <main className="flex-1 max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
-        {userDetails ? (
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="cosmicHeader px-6 sm:px-8 py-5 text-white flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                  IGTS · GATE 2027 Schedule
-                </p>
-                <h1 className="text-xl sm:text-2xl font-bold mt-0.5">Your Mock Tests</h1>
-              </div>
-              <Link
-                href="/dashboard"
-                className="text-xs font-semibold px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition"
-              >
-                ← Back to Dashboard
-              </Link>
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[420px]">
+          <div className="cosmicHeader px-6 sm:px-8 py-5 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                IGTS · GATE 2027 Schedule
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold mt-0.5">Your Mock Tests</h1>
             </div>
-            <div className="p-6 sm:p-8">{renderTestDetails()}</div>
+            <Link
+              href="/dashboard"
+              className="text-xs font-semibold px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition"
+            >
+              ← Back to Dashboard
+            </Link>
           </div>
-        ) : (
-          <div className="bg-white rounded-xl border border-slate-200 p-16 flex justify-center">
-            <Loader />
+          <div className="p-6 sm:p-8">
+            {userDetails ? (
+              renderTestDetails()
+            ) : (
+              <div className="space-y-4 pt-2">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl p-5 border border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-2.5 flex-1">
+                      <div className="h-5 w-64 max-w-full rounded bg-slate-200/80 animate-pulse" />
+                      <div className="h-4 w-80 max-w-full rounded bg-slate-200/70 animate-pulse" />
+                    </div>
+                    <div className="h-9 w-36 rounded-lg bg-slate-200/80 animate-pulse flex-shrink-0" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </main>
 
       <Footer />

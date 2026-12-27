@@ -398,45 +398,15 @@ export default function ResultsAnalysis({ params }) {
 
   const renderLatex = (text) => renderMathHtml(text);
 
-  const getUser = useCallback(
-    async (id) => {
-      try {
-        const res = await fetch("/api/getUser", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: id }),
-        });
-        const resjson = await res.json();
-        if (res.status === 200 && resjson.user) {
-          setUserObjectId(resjson.user._id);
-        } else if (resjson.msg === "No user found") {
-          router.push("/sign-up?oauth=google");
-        } else {
-          toast.error("Failed to get user details.");
-        }
-      } catch (err) {
-        console.error("Error fetching user details:", err);
-      }
-    },
-    [router]
-  );
-
   useEffect(() => {
-    if (user) {
-      getUser(user.uid);
-    } else if (!authLoading) {
-      router.push("/sign-in");
-    }
-  }, [user, authLoading, router, getUser]);
-
-  useEffect(() => {
+    let cancelled = false;
     const fetchUniqueAttempt = async () => {
       try {
         const testPack = searchParams.get("pack");
         const testNumber = searchParams.get("test");
         const domain = searchParams.get("domain");
 
-        if (!userObjectId || !testPack || !testNumber || !domain) {
+        if (!testPack || !testNumber || !domain) {
           throw new Error("Missing required parameters");
         }
 
@@ -446,24 +416,38 @@ export default function ResultsAnalysis({ params }) {
           body: JSON.stringify({ AttemptId, testPack, testNumber, domain }),
         });
 
+        if (cancelled) return;
+
+        if (response.status === 401) {
+          router.push("/sign-in");
+          return;
+        }
+
         if (!response.ok) {
           throw new Error("Failed to fetch unique attempt");
         }
 
         const data = await response.json();
-        setTestAttempt(data);
+        if (!cancelled) {
+          setTestAttempt(data);
+        }
       } catch (err) {
-        console.error("Error fetching unique test attempt:", err);
-        setError("An error occurred while fetching details from server.");
+        if (!cancelled) {
+          console.error("Error fetching unique test attempt:", err);
+          setError("An error occurred while fetching details from server.");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
-    if (userObjectId) {
-      fetchUniqueAttempt();
-    }
-  }, [userObjectId, searchParams, AttemptId]);
+    fetchUniqueAttempt();
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams, AttemptId, router]);
 
   // Flat list of all evaluated questions with status for the Complete Answer Key & Solutions panel
   const allReviewItems = useMemo(() => {
@@ -499,11 +483,14 @@ export default function ResultsAnalysis({ params }) {
 
   if (loading) {
     return (
-      <div className="bg-gray-100 dark:bg-black min-h-screen">
+      <div className="bg-gray-100 dark:bg-black min-h-screen flex flex-col">
         <Navbar />
-        <div className="min-h-[calc(100vh-150px)] container flex flex-col items-center mt-32 max-w-7xl mx-auto px-2">
-          <div className="bg-white dark:bg-[#0c0c0e] font-bold rounded-2xl shadow-lg border border-gray-300 dark:border-neutral-800 p-6 md:py-10 md:px-20">
+        <div className="flex-1 min-h-[640px] container flex flex-col items-center justify-center max-w-7xl mx-auto px-4 py-16">
+          <div className="bg-white dark:bg-[#0c0c0e] font-bold rounded-2xl shadow-lg border border-gray-300 dark:border-neutral-800 p-8 md:py-12 md:px-20 flex flex-col items-center gap-3">
             <Loader />
+            <p className="text-sm font-medium text-slate-500 dark:text-neutral-400">
+              Loading detailed performance report...
+            </p>
           </div>
         </div>
         <Footer />

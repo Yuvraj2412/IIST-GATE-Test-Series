@@ -7,12 +7,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect, useCallback } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchCurrentUserDeduped,
+  setUserDetailsPayload,
+} from "@/libs/features/auth/authSlice";
 import toast from "react-hot-toast";
 import { useAuthState } from "@/libs/supabase/authClient";
 
 export default function DashboardResults() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const cachedUserId = useSelector((state) => state.auth.userDetails?.user?._id || null);
   const [user, authLoading] = useAuthState();
   const [testAttempts, setTestAttempts] = useState([]);
@@ -29,15 +34,11 @@ export default function DashboardResults() {
   const getUser = useCallback(
     async (id) => {
       try {
-        const res = await fetch("/api/getUser", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: id }),
-        });
-        const resjson = await res.json();
-        if (res.status === 200 && resjson.user) {
+        const resjson = await fetchCurrentUserDeduped({ uid: id });
+        if (resjson?.user) {
           setUserObjectId(resjson.user._id);
-        } else if (resjson.msg === "No user found") {
+          dispatch(setUserDetailsPayload(resjson));
+        } else if (resjson?.msg === "No user found") {
           router.push("/sign-up?oauth=google");
         } else {
           toast.error("Failed to get user details.");
@@ -48,7 +49,7 @@ export default function DashboardResults() {
         setLoading(false);
       }
     },
-    [router]
+    [router, dispatch]
   );
 
   useEffect(() => {
@@ -62,30 +63,46 @@ export default function DashboardResults() {
   }, [user, authLoading, router, getUser, cachedUserId]);
 
   useEffect(() => {
-    if (!userObjectId) return;
+    let cancelled = false;
     const fetchTestAttempts = async () => {
       try {
         const response = await fetch("/api/fetchAllAttempts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: userObjectId }),
+          body: JSON.stringify({}),
         });
+
+        if (cancelled) return;
+
+        if (response.status === 401) {
+          router.push("/sign-in");
+          return;
+        }
 
         if (!response.ok) {
           throw new Error("Failed to fetch attempts");
         }
 
         const data = await response.json();
-        setTestAttempts(Array.isArray(data) ? data : []);
+        if (!cancelled) {
+          setTestAttempts(Array.isArray(data) ? data : []);
+        }
       } catch (err) {
-        console.error("Error fetching test attempts:", err);
-        setError("An error occurred while fetching your test attempts.");
+        if (!cancelled) {
+          console.error("Error fetching test attempts:", err);
+          setError("An error occurred while fetching your test attempts.");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
     fetchTestAttempts();
-  }, [userObjectId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] topSection">
@@ -94,8 +111,16 @@ export default function DashboardResults() {
 
       <main className="flex-1 max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
         {loading ? (
-          <div className="bg-white rounded-xl border border-slate-200 p-16 flex justify-center">
-            <Loader />
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[380px]">
+            <div className="cosmicHeader px-6 sm:px-8 py-5 text-white">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                IGTS Analytics
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold mt-0.5">Your Test Attempts</h1>
+            </div>
+            <div className="p-16 flex justify-center">
+              <Loader />
+            </div>
           </div>
         ) : error ? (
           <div className="bg-white rounded-xl border border-rose-200 p-12 text-center">

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback, useMemo } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import Navbar from "@/components/Navbar";
@@ -7,9 +8,24 @@ import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
 import { useAuthState } from "@/libs/supabase/authClient";
 import { TIQR_SHORT_URL } from "@/data/tiqr";
-import { downloadExcelWorkbook } from "@/utils/exportExcel";
-import AdminQuestionEditor from "@/components/AdminQuestionEditor";
-import AdminMerchPromosManager from "@/components/AdminMerchPromosManager";
+
+const AdminQuestionEditor = dynamic(() => import("@/components/AdminQuestionEditor"), {
+  ssr: false,
+  loading: () => (
+    <div className="py-12 flex justify-center">
+      <Loader />
+    </div>
+  ),
+});
+
+const AdminMerchPromosManager = dynamic(() => import("@/components/AdminMerchPromosManager"), {
+  ssr: false,
+  loading: () => (
+    <div className="py-12 flex justify-center">
+      <Loader />
+    </div>
+  ),
+});
 
 const WEBHOOK_EVENTS = [
   { id: "user.registered", label: "Candidate Registered" },
@@ -105,6 +121,10 @@ export default function AdminPage() {
     setLoading(true);
     setAccessError("");
     try {
+      const bulkPromise = fetch("/api/admin/questions/bulk", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+
       const res = await fetch("/api/admin/overview", { cache: "no-store" });
       const json = await res.json();
       if (res.status === 401 || res.status === 403) {
@@ -120,15 +140,9 @@ export default function AdminPage() {
         throw new Error(json.error || "Failed to load admin overview.");
       }
       setData(json);
-      try {
-        const qbRes = await fetch("/api/admin/questions/bulk", { cache: "no-store" });
-        if (qbRes.ok) {
-          const qbJson = await qbRes.json();
-          setQuestionBank(qbJson);
-        }
-      } catch {
-        // non-fatal
-      }
+      bulkPromise.then((qbJson) => {
+        if (qbJson) setQuestionBank(qbJson);
+      });
     } catch (err) {
       toast.error(err.message || "Failed to load admin console.");
     } finally {
@@ -137,15 +151,8 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!authUser) {
-        setAccessError("Please sign in with an administrator account to access the IGTS Admin Console.");
-        setLoading(false);
-      } else {
-        loadOverview();
-      }
-    }
-  }, [authUser, authLoading, loadOverview]);
+    loadOverview();
+  }, [loadOverview]);
 
   const filteredParticipants = useMemo(() => {
     const list = data?.participants || [];
@@ -244,7 +251,7 @@ export default function AdminPage() {
     "Account Created At",
   ];
 
-  const exportEnrolledStudentsExcel = () => {
+  const exportEnrolledStudentsExcel = async () => {
     if (!data) return;
     const enrolledList = (data.participants || []).filter((p) => p.enrolled);
     const dateStamp = new Date().toISOString().slice(0, 10);
@@ -262,11 +269,12 @@ export default function AdminPage() {
       },
     ];
 
+    const { downloadExcelWorkbook } = await import("@/utils/exportExcel");
     downloadExcelWorkbook(`IGTS-2027-Enrolled-Students-${dateStamp}.xlsx`, sheets);
     toast.success(`Downloaded Excel (.xlsx) for ${enrolledList.length} enrolled student(s).`);
   };
 
-  const exportFullAdminExcel = () => {
+  const exportFullAdminExcel = async () => {
     if (!data) return;
     const dateStamp = new Date().toISOString().slice(0, 10);
     const allParticipants = data.participants || [];
@@ -390,6 +398,7 @@ export default function AdminPage() {
       },
     ];
 
+    const { downloadExcelWorkbook } = await import("@/utils/exportExcel");
     downloadExcelWorkbook(`IGTS-2027-Full-Admin-Portal-${dateStamp}.xlsx`, sheets);
     toast.success("Complete 5-sheet Admin Excel (.xlsx) workbook downloaded!");
   };
@@ -801,10 +810,23 @@ export default function AdminPage() {
           </div>
         </section>
 
-        <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
+        <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 min-h-[560px]">
           {loading ? (
-            <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 p-16 flex justify-center">
-              <Loader />
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0e] p-4 space-y-2.5 min-h-[92px]"
+                  >
+                    <div className="h-3 w-20 rounded bg-slate-200/80 dark:bg-neutral-800 animate-pulse" />
+                    <div className="h-7 w-14 rounded bg-slate-200/80 dark:bg-neutral-800 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+              <div className="bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 p-16 min-h-[420px] flex items-center justify-center">
+                <Loader />
+              </div>
             </div>
           ) : accessError ? (
             <div className="max-w-lg mx-auto bg-white dark:bg-[#0c0c0e] rounded-xl border border-slate-200 dark:border-neutral-800 p-8 text-center space-y-4 shadow-sm">

@@ -3,7 +3,13 @@ import "./globals.css";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { Provider, useDispatch } from "react-redux";
-import { setUID, fetchUserDetails, clearAuth } from "@/libs/features/auth/authSlice";
+import {
+  setUID,
+  hydrateCachedAuth,
+  fetchUserDetails,
+  readCachedUserSession,
+  clearAuth,
+} from "@/libs/features/auth/authSlice";
 import store from "@/libs/store";
 import { getAuth, onAuthStateChanged } from "@/libs/supabase/authClient";
 import { useEffect } from "react";
@@ -74,6 +80,11 @@ function LoadAuth() {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    const cached = readCachedUserSession();
+    if (cached) {
+      dispatch(hydrateCachedAuth(cached));
+    }
+
     const auth = getAuth();
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {

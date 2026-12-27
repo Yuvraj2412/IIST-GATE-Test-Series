@@ -5,7 +5,11 @@ import { useAuthState, signOut } from "@/libs/supabase/authClient";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchCurrentUserDeduped,
+  setUserDetailsPayload,
+} from "@/libs/features/auth/authSlice";
 import Loader from "@/components/Loader";
 import PortalSubNav from "@/components/PortalSubNav";
 import Link from "next/link";
@@ -27,6 +31,7 @@ const getBranchName = (branch) => {
 };
 
 export default function Dashboard() {
+  const dispatch = useDispatch();
   const cachedUser = useSelector((state) => state.auth.userDetails?.user || null);
   const [userDetails, setUserDetails] = useState(cachedUser);
   const router = useRouter();
@@ -48,26 +53,32 @@ export default function Dashboard() {
   const [answer, setAnswer] = useState("");
   const [registeredTests, setRegisteredTests] = useState(cachedUser?.registeredTests || []);
 
+  const applyUserRecord = useCallback((u) => {
+    if (!u) return;
+    setUserDetails(u);
+    setUserRole(u.role);
+    setUid(u.userId);
+    setName(u.name || "");
+    setCollegeName(u.college || "");
+    setMobileNumber(u.mobile ? String(u.mobile) : "");
+    setSelectedBranch(STANDARD_BRANCHES.includes(u.branch) ? u.branch : "");
+    setRegisteredTests(u.registeredTests || []);
+  }, []);
+
+  useEffect(() => {
+    if (cachedUser && !userDetails) {
+      applyUserRecord(cachedUser);
+    }
+  }, [cachedUser, userDetails, applyUserRecord]);
+
   const getUser = useCallback(
-    async (id) => {
+    async (id, { force = false } = {}) => {
       try {
-        const res = await fetch("/api/getUser", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: id }),
-        });
-        const resjson = await res.json();
-        if (res.status === 200 && resjson.user) {
-          const u = resjson.user;
-          setUserDetails(u);
-          setUserRole(u.role);
-          setUid(u.userId);
-          setName(u.name || "");
-          setCollegeName(u.college || "");
-          setMobileNumber(u.mobile ? String(u.mobile) : "");
-          setSelectedBranch(STANDARD_BRANCHES.includes(u.branch) ? u.branch : "");
-          setRegisteredTests(u.registeredTests || []);
-        } else if (resjson.msg === "No user found") {
+        const resjson = await fetchCurrentUserDeduped({ uid: id, force });
+        if (resjson?.user) {
+          applyUserRecord(resjson.user);
+          dispatch(setUserDetailsPayload(resjson));
+        } else if (resjson?.msg === "No user found") {
           router.push("/sign-up?oauth=google");
         } else {
           toast.error("Failed to get user details.");
@@ -76,7 +87,7 @@ export default function Dashboard() {
         console.error("Error fetching user details:", error);
       }
     },
-    [router]
+    [router, applyUserRecord, dispatch]
   );
 
   useEffect(() => {
@@ -142,7 +153,7 @@ export default function Dashboard() {
       toast.dismiss(k);
       if (res.status === 200) {
         toast.success("Profile updated.");
-        await getUser(user.uid);
+        await getUser(user.uid, { force: true });
         setCurrOption("account");
       } else {
         toast.error(resjson.msg || "Could not update, please try again.");
@@ -278,8 +289,33 @@ export default function Dashboard() {
           {/* Main Content Panel */}
           <section className="lg:col-span-9">
             {!userDetails ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-16 flex justify-center">
-                <Loader />
+              <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[348px]">
+                <div className="cosmicHeader px-6 py-4 text-white flex items-center justify-between">
+                  <h1 className="text-lg sm:text-xl font-bold">Account Information</h1>
+                  <span className="h-7 w-20 rounded-lg bg-white/10 animate-pulse" />
+                </div>
+                <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-6 text-center min-h-[224px]">
+                    <div className="w-20 h-20 rounded-full bg-slate-200/80 animate-pulse" />
+                    <div className="mt-4 h-5 w-36 rounded bg-slate-200/80 animate-pulse" />
+                    <div className="mt-2 h-4 w-44 rounded bg-slate-200/70 animate-pulse" />
+                    <div className="mt-1.5 h-4 w-28 rounded bg-slate-200/70 animate-pulse" />
+                  </div>
+                  <div className="flex flex-col justify-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-6 min-h-[224px]">
+                    <div className="space-y-2">
+                      <div className="h-3 w-32 rounded bg-slate-200/80 animate-pulse" />
+                      <div className="h-5 w-48 rounded bg-slate-200/80 animate-pulse" />
+                    </div>
+                    <div className="border-t border-slate-200 pt-4 space-y-2">
+                      <div className="h-3 w-32 rounded bg-slate-200/80 animate-pulse" />
+                      <div className="h-5 w-40 rounded bg-slate-200/80 animate-pulse" />
+                    </div>
+                    <div className="border-t border-slate-200 pt-4 flex items-center justify-between">
+                      <div className="h-3 w-24 rounded bg-slate-200/80 animate-pulse" />
+                      <div className="h-6 w-20 rounded-md bg-slate-200/80 animate-pulse" />
+                    </div>
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -298,6 +334,7 @@ export default function Dashboard() {
                     <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-6 text-center">
                         <Image
+                          priority
                           className="w-20 h-20 rounded-full border-2 border-slate-300 object-cover"
                           src="/images/profile.png"
                           alt="Profile"
